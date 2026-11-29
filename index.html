@@ -176,7 +176,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
    DroneStrike — משחק מפעיל רחפנים. קובץ יחיד, בלי ספריות ובלי build.
    ===================================================================== */
 const GAME_NAME = 'DroneStrike';
-const SAVE_KEY = 'dsSave', SET_KEY = 'dsSettings', SAVE_VERSION = 2;
+const SAVE_KEY = 'dsSave', SET_KEY = 'dsSettings', SAVE_VERSION = 3;
 const WORLD = 1500;          // גודל המפה ביחידות (בערך מטרים)
 const VIEW_UNITS = 640;      // כמה יחידות רואים בצד הקצר של המסך בזום x1
 
@@ -281,27 +281,128 @@ const DIFFS = [
   { name: 'מומחה', mult: 5, time: 0.8, en: 2, aa: 4, acc: 1.4, force: 'מסיבי' },
 ];
 function aaLabel(diff, zone) { const v = DIFFS[diff].aa * ZONES[zone].aa; return !v ? 'אין' : v < 0.7 ? 'נמוך' : v < 1.5 ? 'בינוני' : v < 2.5 ? 'גבוה' : 'גבוה מאוד'; }
-const TOD_TXT = { day: 'יום', dusk: 'דמדומים', night: 'לילה' };
+const TOD_TXT = { day: 'יום', dawn: 'שחר', dusk: 'דמדומים', night: 'לילה' };
 const TNAME = { tel: 'משגר טילים בליסטיים', uav: 'אתר שיגור כטב״מים', factory: 'מפעל טילים', launcher: 'משגר רקטות', technical: 'טנדר חמוש', cache: 'מצבור נשק', depot: 'מחסן אמצעי לחימה', shaft: 'פיר מנהרה' };
 const OPNAMES = ['ברק שקט', 'צל ארוך', 'אבן חדה', 'שחר אדום', 'קשת ירוקה', 'רוח צפונית', 'זאב בודד', 'חול נודד', 'כוכב נופל', 'שועל לילה', 'סלע איתן', 'מים עמוקים', 'להב כחול', 'עין חדה', 'נץ אפור', 'אש קרה', 'גשר אור', 'שער ברזל', 'חוט השני', 'ענן נמוך', 'גל שקט', 'יד ארוכה', 'קו אדום', 'מגדל לבן', 'אלון', 'ברוש', 'רימון', 'תאנה', 'צבר', 'דקל'];
-const RANKS = [[0, 'מפעיל מתלמד'], [3, 'מפעיל'], [8, 'מפעיל בכיר'], [15, 'מפקד צוות'], [25, 'מפקד גף'], [40, 'מפקד טייסת']];
+const OPN_A = ['ברק', 'צל', 'אבן', 'שחר', 'קשת', 'רוח', 'זאב', 'חול', 'כוכב', 'שועל', 'סלע', 'להב', 'נץ', 'אש', 'שער', 'חוט', 'ענן', 'גל', 'קו', 'מגדל', 'עין', 'חץ', 'עוגן', 'פטיש', 'מגן', 'צייד', 'נשר', 'ברד', 'סערה', 'יהלום'];
+const OPN_B = ['שקט', 'ארוך', 'חדה', 'אדום', 'ירוקה', 'צפונית', 'בודד', 'נודד', 'נופל', 'לילה', 'איתן', 'כחול', 'אפור', 'קרה', 'ברזל', 'לבן', 'נמוך', 'שחור', 'עמוק', 'זהב', 'רחוק', 'מהיר', 'חם', 'סמוי', 'אחרון', 'ראשון', 'דרומי', 'שבור', 'נסתר', 'בוער'];
+function opName(r) { r = r || Math.random; return r() < 0.3 ? OPNAMES[Math.floor(r() * OPNAMES.length)] : OPN_A[Math.floor(r() * OPN_A.length)] + ' ' + OPN_B[Math.floor(r() * OPN_B.length)]; }
+
+/* ---------- תנאי משימה (מגבירים): מוגרלים לכל משימה ומוסיפים לתגמול ---------- */
+// w = מזג אוויר (לכל היותר אחד), zones = רק באזורים האלה, bonus = חלק מהתגמול הבסיסי
+const MODS = {
+  rain: { name: 'גשם', icon: '☂', w: true, bonus: 0.2, desc: 'טיפות על העדשה וראות נמוכה. פחות אנשים ברחובות, והאויב מדייק פחות.' },
+  fog: { name: 'ערפל', icon: '≋', w: true, bonus: 0.25, desc: 'בגובה רב כמעט לא רואים — צריך לרדת נמוך, לטווח של הנ״מ. התרמי חודר חלקית.' },
+  sand: { name: 'סופת חול', icon: '◌', w: true, bonus: 0.3, zones: ['yemen', 'iran'], desc: 'תמונה חומה וראות נמוכה, גם בתרמי. רוח חזקה, ורימונים ופצצות פחות מדויקים.' },
+  wind: { name: 'רוח חזקה', icon: '➶', bonus: 0.15, desc: 'רימונים ופצצות נסחפים עם הרוח — כוונו נגד הרוח לפי החץ שעל המסך. העשן נסחף מהר.' },
+  gps: { name: 'שיבוש GPS', icon: '⌖', bonus: 0.2, desc: 'נשק מונחה פחות מדויק, נעילות מתנתקות לפעמים, והמפה הקטנה קופצת.' },
+  battery: { name: 'זמן טיסה קצר', icon: '⏱', bonus: 0.25, desc: 'הרחפן חזר ממשימה קודמת: 25% פחות זמן.' },
+  restrict: { name: 'אזור רגיש', icon: '⚠', bonus: 0.6, desc: 'הרבה אזרחים בסביבה: אסור פצצות ואסור תקיפות מטוס. רק נשק מדויק.' },
+};
+const MOD_ORDER = ['rain', 'fog', 'sand', 'wind', 'gps', 'battery', 'restrict'];
+const HEAVY = ['bomb', 'bunker'];
+const NIGHT_BONUS = 0.2;
+function rollMods(zone, type, r) {
+  r = r || Math.random;
+  const q = r(), n = q < 0.35 ? 0 : q < 0.8 ? 1 : 2, out = [];
+  let pool = MOD_ORDER.filter(k => (!MODS[k].zones || MODS[k].zones.includes(zone)) && !(k === 'battery' && type === 'defend'));
+  for (let i = 0; i < n && pool.length; i++) {
+    const k = pool[Math.floor(r() * pool.length)]; out.push(k);
+    pool = pool.filter(x => x !== k && !(MODS[k].w && MODS[x].w) && !(k === 'sand' && x === 'wind') && !(x === 'sand' && k === 'wind'));
+  }
+  return out;
+}
+const hasMod = k => !!(M && M.mods && M.mods.includes(k));
+
+/* ---------- תפניות באמצע משימה ---------- */
+const TWIST_CHANCE = [0.35, 0.5, 0.6, 0.7, 0.8];
+const TWIST_INFO = {
+  tunnel: { name: 'בריחה במנהרה', zones: ['gaza', 'lebanon'], types: ['strike', 'cas', 'defend', 'launch', 'rescue'] },
+  amb: { name: 'אמבולנס חשוד', types: ['strike', 'cas', 'defend', 'launch', 'rescue'] },
+  urgent: { name: 'מטרה דחופה', types: ['strike', 'cas', 'rescue', 'recon', 'convoy', 'defend', 'launch'] },
+  ambush: { name: 'כוח במארב', types: ['strike', 'cas', 'rescue', 'recon', 'defend', 'launch'] },
+  kids: { name: 'ילדים ליד היעד', types: ['strike', 'launch'] },
+  hit: { name: 'הרחפן נפגע', types: ['strike', 'cas', 'rescue', 'recon', 'convoy', 'defend', 'launch'], needAA: true },
+  reinf: { name: 'תגבורת אויב', types: ['strike', 'cas', 'rescue', 'defend', 'launch'] },
+};
+
+/* ---------- אתגר לכוכב השלישי ---------- */
+const CHALLENGES = {
+  fast: { text: 'סיימו עם לפחות 35% מהזמן', types: ['strike', 'cas', 'rescue', 'convoy', 'launch'], ok: () => M.timeLeft / M.total >= 0.35 },
+  nodmg: { text: 'בלי שהרחפן ייפגע', ok: () => !M.dmgTaken },
+  cheap: { text: 'בלי טילים, משוטטות, פצצות ותקיפות מטוס', ok: () => !['missile', 'loiter', 'bomb', 'bunker'].some(k => M.stats.used[k]) && !M.airUsed },
+  nolosses: { text: 'בלי אבדות בכוחותינו', types: ['cas', 'rescue', 'defend'], ok: () => M.stats.friendDead === 0 },
+  mil: { text: 'חסלו את כל החמושים באזור', types: ['strike'], ok: () => M.milK >= M.milN },
+  salvo: { text: 'לא יותר משני מטחים', types: ['launch'], ok: () => M.salvos <= 2 },
+  noesc: { text: 'אף רכב לא בורח', types: ['convoy'], ok: () => !M.escaped },
+  contacts: { text: 'סמנו את כל אנשי הקשר החמושים', types: ['recon'], ok: () => M.contactsArmed > 0 && M.contactsMarked >= M.contactsArmed },
+  hostages: { text: 'כל החטופים חולצו בשלום', types: ['rescue'], ok: () => !!M.hostAllSafe },
+};
+function rollChallenge(type, r) { r = r || Math.random; const l = Object.keys(CHALLENGES).filter(k => !CHALLENGES[k].types || CHALLENGES[k].types.includes(type)); return l[Math.floor(r() * l.length)]; }
+
+/* ---------- דרגות (לפי ניסיון), נקודות יכולת והישגים ---------- */
+const RANKS = [[0, 'מפעיל מתלמד'], [300, 'מפעיל'], [800, 'מפעיל בכיר'], [1600, 'מפעיל מומחה'], [2800, 'מפקד צוות'], [4500, 'מפקד גף'], [7000, 'סגן מפקד טייסת'], [10000, 'מפקד טייסת'], [14000, 'מפקד כנף'], [20000, 'אגדת החמ״ל']];
+const PERKS = [
+  { id: 'payload', name: 'העמסה חכמה', max: 2, desc: '+10% משקל מטען בכל רחפן, לכל רמה.' },
+  { id: 'time', name: 'ניהול סוללה', max: 2, desc: '+10% זמן בכל משימה, לכל רמה.' },
+  { id: 'haggle', name: 'קשרים ברכש', max: 2, desc: '10% הנחה בחנות, לכל רמה.' },
+  { id: 'flares', name: 'נוריות נוספות', max: 2, desc: 'נורית נוספת בכל משימה, לכל רמה.' },
+  { id: 'steady', name: 'יד יציבה', max: 1, desc: 'המצלמה רועדת פחות, והמקלע מתחמם לאט יותר.' },
+  { id: 'lockfast', name: 'נעילה מהירה', max: 1, desc: 'נעילה על מטרה מטווח גדול יותר, ותחמושת משוטטת מגיעה מהר יותר.' },
+  { id: 'intel', name: 'מודיעין מדויק', max: 1, desc: 'עיגולי המודיעין קטנים ב־30%.' },
+  { id: 'eye', name: 'עין חדה', max: 1, desc: 'מזהים אנשים כבר מזום x3, ומבנים מזום x1.5.' },
+  { id: 'repair', name: 'טכנאי צמוד', max: 1, desc: 'תיקון ושיקום הרחפן זולים ב־30%.' },
+];
+const ACH_XP = 150;
+const ACHIEVEMENTS = [
+  { id: 'first', icon: '✈', name: 'טיסה ראשונה', desc: 'השלימו משימה ראשונה.', test: c => c.win },
+  { id: 'stars3', icon: '★', name: 'מושלם', desc: 'שלושה כוכבים במשימה אחת.', test: c => c.stars >= 3 },
+  { id: 'clean10', icon: '✋', name: 'יד נקייה', desc: '10 משימות בלי פגיעה באזרחים.', test: () => S.stats.cleanWins >= 10 },
+  { id: 'night', icon: '☾', name: 'ינשוף', desc: 'השלימו משימת לילה.', test: c => c.win && M.tod === 'night' },
+  { id: 'storm', icon: '☂', name: 'כל מזג אוויר', desc: 'השלימו משימה בגשם, בערפל או בסופת חול.', test: c => c.win && ['rain', 'fog', 'sand'].some(hasMod) },
+  { id: 'extreme', icon: '⚡', name: 'בתנאי קיצון', desc: 'השלימו משימה עם שני תנאים קשים.', test: c => c.win && M.mods.length >= 2 },
+  { id: 'twist5', icon: '↯', name: 'תמיד מוכן', desc: 'השלימו 5 משימות שהייתה בהן תפנית.', test: () => (S.stats.twistWins || 0) >= 5 },
+  { id: 'cheap', icon: '◉', name: 'חסכן', desc: 'השלימו תקיפה רק עם רימונים ומקלעים.', test: c => c.win && M.type === 'strike' && CHALLENGES.cheap.ok() },
+  { id: 'hvt', icon: '☠', name: 'ציד ראשים', desc: 'חסלו מפקד שנמלט.', test: () => !!M.hvtKilled },
+  { id: 'amb', icon: '✚', name: 'עין חדה', desc: 'עצרו אמבולנס מזויף.', test: () => !!M.fakeAmbKilled },
+  { id: 'patience', icon: '⌛', name: 'סבלנות', desc: 'חיכיתם שהילדים יתרחקו, והשמדתם את היעד בלי לפגוע בהם.', test: c => c.win && !!M.kidsSafe },
+  { id: 'flawless', icon: '◆', name: 'בלי שריטה', desc: 'השלימו משימה ברמת ״קשה מאוד״ ומעלה בלי שהרחפן נפגע.', test: c => c.win && M.diff >= 3 && !M.dmgTaken },
+  { id: 'limp', icon: '♥', name: 'נחיתה בשלום', desc: 'השלימו משימה אחרי שהרחפן נפגע קשה באמצעה.', test: c => c.win && M.tw && M.tw.id === 'hit' },
+  { id: 'expert', icon: '♛', name: 'מומחה', desc: 'השלימו משימה ברמת ״מומחה״.', test: c => c.win && M.diff >= 4 },
+  { id: 'camp', icon: '⚑', name: 'מערכה ראשונה', desc: 'השלימו מערכה שלמה באזור אחד.', test: () => ZORDER.some(r => S.camp[r] >= 5) },
+  { id: 'allcamp', icon: '🏅', name: 'כל הגזרות', desc: 'השלימו את המערכות בכל ארבעת האזורים.', test: () => ZORDER.every(r => S.camp[r] >= 5) },
+  { id: 'types', icon: '✦', name: 'רב־תכליתי', desc: 'השלימו כל אחד משבעת סוגי המשימות.', test: () => MORDER.every(t => S.stats.types[t]) },
+  { id: 'streak5', icon: '➹', name: 'רצף', desc: '5 הצלחות ברצף.', test: () => S.stats.streak >= 5 },
+  { id: 'k100', icon: '✕', name: 'מאה', desc: '100 חמושים חוסלו בסך הכול.', test: () => S.stats.kills >= 100 },
+  { id: 'rich', icon: '₪', name: 'תקציב גדול', desc: 'הגיעו לתקציב של ₪50,000.', test: () => S.money >= 50000 },
+];
 
 /* ---------- שמירה ---------- */
 let S = null;
 function newSave() {
   return { v: SAVE_VERSION, money: 1500, drones: { wasp: 1 }, ammo: { gun: 0, missile: 0, loiter: 2, bomb: 0, bunker: 0 }, air: 0, up: {},
-    stats: { done: 0, failed: 0, earned: 0, kills: 0, civ: 0 }, boards: {}, camp: { gaza: 0, lebanon: 0, yemen: 0, iran: 0 }, region: 'gaza', lastDiff: {}, lastDrone: 'wasp' };
+    stats: newStats(), boards: {}, camp: { gaza: 0, lebanon: 0, yemen: 0, iran: 0 }, region: 'gaza', lastDiff: {}, lastDrone: 'wasp',
+    xp: 0, perks: {}, ach: {}, stars: {} };
 }
+function newStats() { return { done: 0, failed: 0, earned: 0, kills: 0, civ: 0, time: 0, stars: 0, streak: 0, bestStreak: 0, cleanWins: 0, twistWins: 0, types: {} }; }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
 function loadSave() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!d) return null;
     if (d.v === 1) { d.v = 2; delete d.board; d.boards = {}; d.camp = { gaza: 0, lebanon: 0, yemen: 0, iran: 0 }; d.region = 'gaza'; } // שדרוג שמירה ישנה
+    if (d.v === 2) { // גרסה 3: ניסיון, יכולות, הישגים, כוכבים ותנאי משימה בכרטיסים
+      d.v = 3; d.xp = (d.stats.done || 0) * 150; d.perks = {}; d.ach = {}; d.stars = {}; d.stats = Object.assign(newStats(), d.stats); d.boards = {};
+    }
     if (d.v === SAVE_VERSION) return d;
   } catch (e) { } return null;
 }
 function upv(id) { const u = UPGRADES.find(x => x.id === id); return u.levels[Math.min((S && S.up[id]) || 0, u.levels.length - 1)].v; }
-function rankOf(done) { let r = RANKS[0][1]; for (const [n, t] of RANKS) if (done >= n) r = t; return r; }
+const perk = id => (S && S.perks && S.perks[id]) || 0;
+function rankIdx(xp) { let i = 0; RANKS.forEach(([n], k) => { if (xp >= n) i = k; }); return i; }
+const rankOf = xp => RANKS[rankIdx(xp)][1];
+const perkPts = () => rankIdx(S.xp) - Object.values(S.perks).reduce((a, b) => a + b, 0);
+const priceOf = p => Math.round(p * (1 - 0.1 * perk('haggle')));
+const payOf = did => Math.round(DRONES[did].pay * (1 + 0.1 * perk('payload')) * 10) / 10;
 function maxOwnedCls() { return Math.max(...Object.keys(S.drones).map(k => DRONES[k].cls)); }
 
 let SET = { sound: true, voice: true, vol: 0.8 };
@@ -693,6 +794,7 @@ function genWorld(seed, zk) {
 }
 
 function buildTileB(T) {
+  T.pwin = null;
   T.pb = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()]; T.pall = new Path2D(); T.psh = new Path2D();
   T.ptank = new Path2D(); T.psol = new Path2D(); T.prubB = new Path2D(); T.prub = new Path2D(); T.hasRub = false;
   for (const b of T.b) {
@@ -733,7 +835,7 @@ let EID = 1;
 const cam = { x: WORLD / 2, y: WORLD / 2, z: 2, zt: 2, slew: null };
 let thermal = false, selW = 0, loadout = [], firing = false, fireCd = 0, orbitMode = false, paused = false;
 let confirmAt = 0, shake = 0, staticT = 0, flashT = 0, aiT = 0;
-const sway = { x: 0, y: 0 }, WIND = { x: 1.2, y: 0.5 };
+const sway = { x: 0, y: 0 }, WIND = { x: 1.2, y: 0.5 }, WX = { drops: [], lens: [] };
 const keys = {};
 const later = (t, fn) => timers.push({ t, fn });
 function HOOK() { return (M && MIS[M.type]) || {}; }
@@ -757,6 +859,7 @@ function mkV(side, role, x, y, o) {
     col: role === 'car' ? pick(['#d8d8d2', '#8a8f96', '#2e3135', '#9b2d2d', '#c9c2a8', '#3c5a7a', '#5b5f46']) : (role === 'target' || role === 'hvt') ? '#ecebe6' : role === 'technical' ? '#c9c0a4' : '#8d8a7c' }, o || {});
   if (role === 'technical') { e.len = 5.6; e.armed = true; }
   if (role === 'truck') { e.len = 7.5; e.wid = 2.6; }
+  if (role === 'amb') { e.len = 6; e.wid = 2.5; e.col = '#f1f0ea'; }
   ents.push(e); return e;
 }
 function mkS(role, x, y, o) {
@@ -765,6 +868,7 @@ function mkS(role, x, y, o) {
   ents.push(e); return e;
 }
 function label(e) {
+  if (e.lbl) return typeof e.lbl === 'function' ? e.lbl(e) : e.lbl;
   if (e.role === 'contact') return e.armed ? (e.gun === 'pistol' ? 'איש קשר עם אקדח' : 'איש קשר חמוש') : 'איש קשר (לא חמוש)';
   if (e.convoy) return e.role === 'truck' ? 'משאית נשק' : 'טנדר ליווי';
   if (e.k === 'p' && e.side === 'enemy' && !e.armed) return 'חשוד לא חמוש';
@@ -934,6 +1038,7 @@ function updFear(e, dt) { // מחזיר true אם האדם עסוק עכשיו �
 /* ---------- בינה: אזרחים ואויבים ---------- */
 function updCiv(e, dt) {
   if (updFear(e, dt)) return;
+  if (e.ai && e.ai(e, dt)) return;   // התנהגות מיוחדת של תפנית (עלייה לרכב, ילדים שמשחקים)
   switch (e.st) {
     case 'walk':
       if (e.pause > 0) { e.pause -= dt; break; }
@@ -949,6 +1054,7 @@ function updCiv(e, dt) {
 const erange = e => e.role === 'rpg' ? 95 : (e.role === 'rifle' || e.role === 'guard') ? (e.gun === 'pistol' ? 45 : 78) : 0;
 function updEnemy(e, dt) {
   if (updFear(e, dt)) return;
+  if (e.ai && e.ai(e, dt)) return;
   if (e.role === 'manpads') tryManpads(e, dt);
   const R0 = erange(e);
   if (R0 && e.st !== 'go' && FR.length) {
@@ -988,7 +1094,7 @@ function enemyShoot(e, t) {
     if (onScreen(e.x, e.y, 0)) SFX.launch();
     return;
   }
-  const hit = chance(0.22 * acc * (t.cover ? 0.65 : 1));
+  const hit = chance(0.22 * acc * (t.cover ? 0.65 : 1) * (M && M.visMul || 1));
   tracer(e.x, e.y, t.x + (hit ? 0 : gauss() * 5), t.y + (hit ? 0 : gauss() * 5), 'e');
   if (hit) damage(t, rnd(10, 20), 'enemy');
   if (onScreen(e.x, e.y, 0)) SFX.far();
@@ -1181,7 +1287,7 @@ function tryManpads(e, dt) {
   if (e.mcd === undefined) { e.mcd = rnd(20, 40); e.ammo = M.diff >= 4 ? 3 : 2; }
   if (e.ammo <= 0) return;
   e.mcd -= dt; if (e.mcd > 0) return;
-  const rng = 380 * drone.stealth * (drone.altF < 0.85 ? 0.85 : 1);
+  const rng = 380 * drone.stealth * (drone.altF < 0.85 ? 0.85 : 1) * (M.tod === 'night' ? 0.8 : 1) * (hasMod('fog') || hasMod('sand') ? 0.8 : 1);
   if (dist(e.x, e.y, drone.x, drone.y) > rng) { e.mcd = 1; return; }
   e.mcd = rnd(40, 60) / M.aaAcc; e.ammo--;
   if (!e.marked) { e.marked = true; later(1.2, () => radio('מקור השיגור סומן — חסלו את צוות טיל הכתף', 'warn')); }
@@ -1213,7 +1319,7 @@ function deployFlares(auto) {
 }
 function hitDrone(a, src) {
   if (drone.down || M.over) return;
-  drone.hp -= a; staticT = Math.max(staticT, 0.45); shake = Math.min(1.5, shake + 0.6); SFX.hit();
+  drone.hp -= a; M.dmgTaken = true; staticT = Math.max(staticT, 0.45); shake = Math.min(1.5, shake + 0.6); SFX.hit();
   if (drone.hp <= 0) { drone.hp = 0; drone.down = true; staticT = 99; humStop(); say('הרחפן הופל'); endMission(false, `הרחפן הופל (${src})`); return; }
   if (!M.flags['h_' + src]) { M.flags['h_' + src] = true; radio(`הרחפן נפגע מ${src}!`, 'bad'); }
   if (drone.hp < drone.mhp * 0.3 && !M.flags.lowhp) { M.flags.lowhp = true; radio('נזק כבד לרחפן! התרחקו מהאיום', 'bad', true); }
@@ -1236,9 +1342,10 @@ function kill(e, src) {
     else if (e.side === 'hostage') radio('חטוף נפגע מהירי שלנו!', 'bad', true);
     else if (e.side === 'enemy') M.stats.kills++;
   }
-  if (e.side === 'friend') { M.stats.friendDead++; if (src !== 'player') radio(pick(['יש לנו נפגע!', 'לוחם נפגע!', 'נפגע בכוח, ממשיכים לפעול']), 'friend'); }
+  if (e.side === 'friend' && !e.tw) { M.stats.friendDead++; if (src !== 'player') radio(pick(['יש לנו נפגע!', 'לוחם נפגע!', 'נפגע בכוח, ממשיכים לפעול']), 'friend'); }
   if (e.side === 'hostage') M.stats.hostDead++;
   if (HOOK().onKill) HOOK().onKill(e, src);
+  if (M.tw && M.tw.onKill) M.tw.onKill(e, src);
 }
 function explode(x, y, Rr, dmg, o) {
   o = o || {}; const src = o.src || 'player', bd = o.bdmg === undefined ? 1 : o.bdmg, lt = o.light === undefined ? 1 : o.light;
@@ -1363,7 +1470,7 @@ const curW = () => loadout[selW];
 const aimPoint = () => ({ x: cam.x + sway.x, y: cam.y + sway.y });
 function canTrack(w) { const W = WEAPONS[w]; return !!(W.track || (W.laser && upv('laser'))); }
 function lockCandidate(px) {
-  const sc = scaleNow(), a = aimPoint(); let best = null, bd = (px || 28) * DPR / sc;
+  const sc = scaleNow(), a = aimPoint(); let best = null, bd = (px || (perk('lockfast') ? 40 : 28)) * DPR / sc;
   for (const e of ents) { if (!e.alive || e.inside || e.gone || e.side === 'friend' || e.side === 'hostage') continue; const d = dist(e.x, e.y, a.x, a.y) - e.r * 0.5; if (d < bd) { bd = d; best = e; } }
   return best;
 }
@@ -1378,6 +1485,7 @@ function fire(auto) {
   if (s.n <= 0) { if (!auto) radio('אין תחמושת מסוג זה — החליפו נשק', 'warn'); return; }
   if (fireCd > 0) return;
   const W = WEAPONS[s.w], a = aimPoint();
+  if (hasMod('restrict') && HEAVY.includes(s.w)) { if (!auto) radio('אזור רגיש — אסור להטיל פצצות', 'warn'); return; }
   if (W.radius > 2) {
     const dc = dangerClose(a.x, a.y, W.radius);
     if (dc && performance.now() - confirmAt > 2500) { confirmAt = performance.now(); radio(`זהירות: ${dc} בטווח הפגיעה! לחצו שוב לאישור`, 'bad'); SFX.alarm(); return; }
@@ -1385,10 +1493,10 @@ function fire(auto) {
   confirmAt = 0;
   const lz = M.laser && M.laser.alive && !W.auto && s.w !== 'grenade';
   const lock = lz ? M.laser : canTrack(s.w) ? lockCandidate() : null;
-  const T = W.flight * (drone.altF < 0.85 ? 1.4 : 1);
-  const sh = { w: s.w, W, x: a.x, y: a.y, lock, t: T, T };
+  const T = W.flight * (drone.altF < 0.85 ? 1.4 : 1) * (s.w === 'loiter' && perk('lockfast') ? 0.8 : 1);
+  const sh = { w: s.w, W, x: a.x, y: a.y, lock, t: T, T, gpsT: lock && hasMod('gps') && chance(0.3) ? T * rnd(0.3, 0.7) : 0 };
   if (W.auto) { // מקלע: פיזור שגדל באש רציפה, נותב כל כדור שלישי, ופרץ קצר בלחיצה
-    M.heat = Math.min(1, (M.heat || 0) + (W.big ? 0.09 : 0.05)); sh.spm = 1 + 1.6 * M.heat; M.shotN = (M.shotN || 0) + 1; sh.tr = M.shotN % 3 === 0;
+    M.heat = Math.min(1, (M.heat || 0) + (W.big ? 0.09 : 0.05) * (perk('steady') ? 0.7 : 1)); sh.spm = 1 + 1.6 * M.heat; M.shotN = (M.shotN || 0) + 1; sh.tr = M.shotN % 3 === 0;
     if (!auto) M.burst = W.big ? 4 : 6; else if (M.burst > 0) M.burst--;
   }
   shots.push(sh);
@@ -1397,7 +1505,7 @@ function fire(auto) {
   if (lock && !W.auto) SFX.lock();
   updWeapRow();
 }
-function ammoLeft() { return loadout.reduce((a, s) => a + s.n, 0) + S.air; }
+function ammoLeft() { return loadout.reduce((a, s) => a + s.n, 0) + (hasMod('restrict') ? 0 : S.air); }
 function checkAmmo(dt) {
   const left = ammoLeft();
   if (left > 0 && left <= 3 && !M.flags.lowAmmo) { M.flags.lowAmmo = true; radio('התחמושת כמעט נגמרה!', 'warn', true); }
@@ -1407,6 +1515,7 @@ function checkAmmo(dt) {
 }
 function callAir() {
   if (!M || M.over || drone.down) return;
+  if (hasMod('restrict')) { radio('אזור רגיש — תקיפות מטוס אסורות במשימה הזו', 'warn'); return; }
   if (S.air <= 0) { radio('אין תקיפות מטוס במלאי — אפשר לקנות בחנות', 'warn'); return; }
   const a = aimPoint(), dc = dangerClose(a.x, a.y, 24);
   if (dc && performance.now() - confirmAt > 2500) { confirmAt = performance.now(); radio(`זהירות: ${dc} בטווח! לחצו שוב לאישור`, 'bad'); SFX.alarm(); return; }
@@ -1417,13 +1526,23 @@ function callAir() {
 function updShots(dt) {
   for (let i = shots.length - 1; i >= 0; i--) {
     const s = shots[i]; s.t -= dt;
+    if (s.lock && s.gpsT && s.t < s.gpsT) { s.lock = null; s.lost = true; radio('שיבוש GPS — הנעילה התנתקה!', 'warn'); }
     if (s.lock) { if (s.lock.alive && !s.lock.inside) { s.x = s.lock.x; s.y = s.lock.y; } else s.lock = null; }
     if (s.t <= 0) { shots.splice(i, 1); impact(s); }
   }
 }
+/* סחיפה ברוח: רימונים ופצצות לא מונחים זזים עם הרוח לפי זמן הנפילה (מקלעים, טילים מונחים ומטוס כמעט לא) */
+function windDrift(s) {
+  if (!s.W || s.air || s.lock || s.W.auto || s.W.track) return { x: 0, y: 0 };
+  const k = (s.w === 'grenade' ? 0.5 : s.w === 'missile' ? 0.12 : 0.3) * (s.T || 1);
+  return { x: WIND.x * k, y: WIND.y * k };
+}
 function impact(s) {
-  const W = s.W; let sp = W.spread * (s.spm || 1) * (s.air ? 1 : upv('stab')) * (drone && drone.altF < 0.85 && !s.air ? 1.3 : 1); if (s.lock) sp *= 0.3;
-  const x = s.x + gauss() * sp, y = s.y + gauss() * sp;
+  const W = s.W; let sp = W.spread * (s.spm || 1) * (s.air ? 1 : upv('stab')) * (drone && drone.altF < 0.85 && !s.air ? 1.3 : 1); if (s.lock) sp *= hasMod('gps') ? 0.9 : 0.3;
+  if (hasMod('gps') && (W.laser || W.track) && !s.lock) sp *= 1.4;
+  if (hasMod('sand') && !W.auto && !W.track) sp *= 1.25;
+  const dr = windDrift(s);
+  const x = s.x + gauss() * sp + dr.x, y = s.y + gauss() * sp + dr.y;
   explode(x, y, W.radius, W.dmg, { src: 'player', bdmg: W.bdmg, light: W.light, small: !!W.auto, big: !!W.big, fx: s.air ? 'air' : s.w === 'loiter' ? 'missile' : s.w });
 }
 
@@ -1436,12 +1555,13 @@ function doMark() {
   const b = WD.bAt(a.x, a.y, 0.5);
   if (best && b && bd > 9 * DPR / sc) best = null;   // מכוונים לתוך מבנה — מסמנים את המבנה, אלא אם מישהו ממש בכוונת
   if (best) {
-    if (best.k === 'p' && z < 4) { radio('קטן מדי לזיהוי — הגדילו זום (לפחות x4)', 'warn'); return; }
-    if (best.k !== 'p' && z < 2) { radio('הגדילו זום כדי לזהות', 'warn'); return; }
+    const zp = perk('eye') ? 3 : 4, zv = perk('eye') ? 1.5 : 2;
+    if (best.k === 'p' && z < zp) { radio(`קטן מדי לזיהוי — הגדילו זום (לפחות x${zp})`, 'warn'); return; }
+    if (best.k !== 'p' && z < zv) { radio('הגדילו זום כדי לזהות', 'warn'); return; }
     markEnt(best, false); return;
   }
   if (b) {
-    if (z < 2) { radio('הגדילו זום כדי לבדוק את המבנה', 'warn'); return; }
+    if (z < (perk('eye') ? 1.5 : 2)) { radio('הגדילו זום כדי לבדוק את המבנה', 'warn'); return; }
     const lbl = HOOK().onMarkB ? HOOK().onMarkB(b) : null; if (lbl === 'skip') return;
     b.label = lbl || 'אין ממצאים'; b.labelT = 7; SFX.lock();
     if (!lbl) radio('המבנה נבדק — לא נמצא ממצא חשוד'); else if (M.type === 'strike') radio('זוהה: ' + lbl, 'good');
@@ -1460,7 +1580,7 @@ function autoId(dt) {
   for (const e of ents) {
     if (!e.alive || e.inside || e.marked || e.gone || e.side !== 'enemy' || !onScreen(e.x, e.y, 0)) continue;
     if (e.k === 'p' && !e.armed) continue;
-    if (e.role === 'target') continue;
+    if (e.role === 'target' || e.role === 'amb') continue;
     markEnt(e, true);
   }
 }
@@ -1468,14 +1588,14 @@ function autoId(dt) {
 /* ---------- אוכלוסייה כללית ---------- */
 function populateCommon() {
   const Z = ZONES[M.zone], night = M.tod === 'night';
-  const civN = Math.round(Z.civ * (night ? 0.35 : 1));
+  const civN = Math.round(Z.civ * (night ? 0.35 : 1) * (M.civMul || 1));
   for (let i = 0; i < civN; i++) { const ed = WD.randEdge(0.2); if (!ed) break; const p = mkP('civ', 'civ', 0, 0, { st: 'walk' }); placeOnEdge(p, ed, rnd(), (chance(.5) ? 1 : -1) * rnd(4.6, 6.2)); }
   for (let i = 0; i < civN / 6; i++) {
     const b = pick(WD.B); if (!b) continue;
     const q = boundaryToward(b, b.x + b.w / 2 + rnd(-30, 30), b.y + b.h / 2 + rnd(-30, 30));
     for (let k = rint(1, 3); k > 0; k--) { let x = q.x + rnd(-2, 2), y = q.y + rnd(-2, 2); if (WD.bAt(x, y, 0.8)) { const f = WD.freeSpot(x, y, 3); x = f.x; y = f.y; } mkP('civ', 'civ', x, y, { st: 'stand', t: rnd(1, 5) }); }
   }
-  const carN = Math.round(Z.cars * (night ? 0.5 : 1));
+  const carN = Math.round(Z.cars * (night ? 0.5 : 1) * Math.min(1, M.civMul || 1));
   for (let i = 0; i < carN; i++) { const ed = WD.randEdge(0); if (!ed) break; const v = mkV('civ', 'car', 0, 0, { st: 'drive' }); placeOnEdge(v, ed, rnd(), 2.6); }
 }
 function placeAA(cx, cy, rad) {
@@ -1516,7 +1636,7 @@ MIS.strike = {
       }
       if (!tg) continue;
       pts.push({ x: tg.x, y: tg.y }); tg.obj = true; tg.idx = M.targets.length + 1;
-      const ir = 38 + M.diff * 12, a = rnd(TAU), o = rnd(0, ir * 0.75);
+      const ir = (38 + M.diff * 12) * (perk('intel') ? 0.7 : 1), a = rnd(TAU), o = rnd(0, ir * 0.75);
       tg.intel = { x: tg.x + Math.cos(a) * o, y: tg.y + Math.sin(a) * o, r: ir };
       M.targets.push(tg);
       const g = Math.round((rint(1, 2) + M.diff * 0.6) * M.Df.en);
@@ -1563,7 +1683,7 @@ MIS.strike = {
   },
   onKill(e, src) {
     if (e.side === 'enemy' && e.k === 'p' && src === 'player') { M.milK++; setObj('mil', { text: `בונוס: חיסול חמושים (${M.milK}/${M.milN})`, done: M.milK >= M.milN }); }
-    if (e.hvt && !M.over) { setObj('hvt', { done: true }); M.bonus.push({ text: 'חיסול מפקד בכיר', f: 0.35 }); radio('המפקד חוסל!', 'good', true); if (M.endAt) M.endAt = Math.min(M.endAt, M.t + 1.5); }
+    if (e.hvt && !M.over) { M.hvtKilled = true; setObj('hvt', { done: true }); M.bonus.push({ text: 'חיסול מפקד בכיר', f: 0.35 }); radio('המפקד חוסל!', 'good', true); if (M.endAt) M.endAt = Math.min(M.endAt, M.t + 1.5); }
   },
   onMarkB(b) { return b.tgt ? b.tgtName : null; },
 };
@@ -1716,7 +1836,7 @@ MIS.rescue = {
     if (M.over) return;
     const sq = M.sq, alive = sq.hos.filter(h => h.alive).length;
     setObj('ext', { done: true });
-    if (alive === M.hostN) { setObj('safe', { done: true }); M.bonus.push({ text: 'כל החטופים חולצו בשלום', f: 0.3 }); }
+    if (alive === M.hostN) { M.hostAllSafe = true; setObj('safe', { done: true }); M.bonus.push({ text: 'כל החטופים חולצו בשלום', f: 0.3 }); }
     if (M.stats.friendDead === 0) M.bonus.push({ text: 'בלי אבדות בכוח', f: 0.15 });
     endMission(true);
     for (const m of sq.mem.concat(sq.hos)) if (m.alive) { m.gone = true; m.alive = false; }
@@ -1898,7 +2018,7 @@ MIS.launch = {
       if (onScreen(e.x, e.y, 200)) SFX.launch();
     });
     e.shots = (e.shots || 0) + 1;
-    const r = [45, 26, 12][Math.min(2, e.shots - 1)], an = rnd(TAU), off = rnd(0, r * 0.6);
+    const r = [45, 26, 12][Math.min(2, e.shots - 1)] * (perk('intel') ? 0.7 : 1), an = rnd(TAU), off = rnd(0, r * 0.6);
     e.intel = { x: e.x + Math.cos(an) * off, y: e.y + Math.sin(an) * off, r };
   },
   update(dt) {
@@ -1921,6 +2041,200 @@ MIS.launch = {
 };
 
 /* =====================================================================
+   תפניות: אירוע אחד באמצע המשימה שמשנה את התוכנית
+   ===================================================================== */
+function planTwist() {
+  M.tw = null; M.twAt = -1; M.twId = null;
+  const ok = Object.keys(TWIST_INFO).filter(k => { const I = TWIST_INFO[k]; return I.types.includes(M.type) && (!I.zones || I.zones.includes(M.zone)) && (!I.needAA || M.Df.aa > 0); });
+  if (!ok.length || !chance(TWIST_CHANCE[M.diff])) return;
+  M.twId = pick(ok); M.twAt = Math.max(30, M.total * rnd(0.2, 0.42));
+}
+function updTwist(dt) {
+  if (!M.tw && M.twAt > 0 && M.t >= M.twAt) startTwist();
+  if (M.tw && M.tw.update) M.tw.update(dt);
+}
+function startTwist() {
+  const id = M.twId; M.twAt = -1;
+  const tw = { id };
+  if (TWISTS[id](tw) === false) return;
+  M.tw = tw; M.twBanner = { text: '⚡ תפנית: ' + TWIST_INFO[id].name, t: 4.5 };
+  SFX.alarm(); later(0.3, SFX.alarm);
+}
+const twCenter = () => M.area || M.focus || { x: drone.ocx, y: drone.ocy };
+function twSpot(c, r0, r1, open) { // נקודה פנויה במרחק r0–r1 מ־c, בתוך המפה
+  for (let t = 0; t < 60; t++) { const a = rnd(TAU), r = rnd(r0, r1), x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r; if (!WD.inside(x, y, 80)) continue; return open ? WD.openSpot(x, y, 15) : WD.freeSpot(x, y, 10); }
+  return WD.freeSpot(c.x + rnd(-r0, r0), c.y + rnd(-r0, r0), 20);
+}
+function twObj(text) { M.objs.push({ id: 'tw', text, opt: true }); renderObjs(); }
+function twDone(text, f) { if (obj('tw').done || obj('tw').fail) return; setObj('tw', { done: true }); if (f) M.bonus.push({ text, f }); }
+function twFail(msg) { if (obj('tw').done || obj('tw').fail) return; setObj('tw', { fail: true }); if (msg) radio(msg, 'warn', true); }
+function farNode(x, y, dmin) { let best = -1; for (let t = 0; t < 120; t++) { const k = WD.randNode(60), N = WD.nodes[k]; if (dist(N.x, N.y, x, y) > dmin) { best = k; break; } } return best; }
+
+const TWISTS = {
+  /* מפקד רץ לפיר מנהרה, נעלם, ויוצא ממקום אחר באזור משוער */
+  tunnel(tw) {
+    const c = twCenter(), A = twSpot(c, 70, 150, true), sh = mkS('shaft', A.x, A.y), s0 = twSpot(A, 45, 70);
+    const e = mkP('enemy', 'rifle', s0.x, s0.y, { passive: true, gun: 'pistol', lbl: 'מפקד בכיר', tag: 'מפקד', marked: true, tw: true });
+    for (let i = 0; i < 2; i++) mkP('enemy', 'guard', s0.x + rnd(-3, 3), s0.y + rnd(-3, 3), { st: 'post' });
+    Object.assign(tw, { e, sh, phase: 'run', esc: 0, arrow: 'מפקד' });
+    e.ai = (e, dt) => {
+      if (tw.phase === 'under') return true;
+      if (tw.phase === 'run') {
+        if (!sh.alive) { e.ai = null; tw.phase = 'hide'; tw.esc = 45; goInside(e, 70, 1e9, true); radio('הפיר הושמד — המפקד נמלט לבניין סמוך. בתרמי רואים אותו בפנים', 'warn'); return true; }
+        e.run = true; if (walkTo(e, sh.x, sh.y, 3.2, dt)) { tw.phase = 'under'; e.gone = true; e.marked = false; tw.t = rnd(12, 18); radio('המפקד נכנס לפיר המנהרה! הוא ייצא ממקום אחר — שימו עין על האזור הכתום', 'bad', true); const B = twSpot(sh, 140, 230, true); tw.B = B; const a = rnd(TAU), o = rnd(0, 30); tw.intel = { x: B.x + Math.cos(a) * o, y: B.y + Math.sin(a) * o, r: 45 }; }
+        return true;
+      }
+      if (tw.phase === 'out') { if (!tw.dst) { const q = twSpot(e, 200, 320); tw.dst = q; } walkTo(e, tw.dst.x, tw.dst.y, 2.6, dt); return true; }
+      return false;
+    };
+    twObj('בונוס: חסלו את המפקד לפני שיברח במנהרה');
+    radio(`מודיעין: מפקד בכיר יצא מבניין ורץ לכיוון פיר מנהרה (${dirName(Math.atan2(s0.y - drone.y, s0.x - drone.x))} לרחפן). עצרו אותו לפני שייעלם!`, 'warn', true);
+    tw.hud = () => tw.phase === 'under' ? 'המפקד במנהרה…' : (tw.phase === 'out' || tw.phase === 'hide') && tw.esc > 0 ? `המפקד בורח: ${Math.ceil(tw.esc)} שניות` : null;
+    tw.update = dt => {
+      if (!e.alive) return;
+      if (tw.phase === 'under') { tw.t -= dt; if (tw.t <= 0) { tw.phase = 'out'; tw.esc = 40; e.gone = false; const p = WD.freeSpot(tw.B.x, tw.B.y, 4); e.x = p.x; e.y = p.y; e.path = null; mkS('shaft', p.x + rnd(-2, 2), p.y + rnd(-2, 2)); radio('המפקד יצא מהמנהרה בתוך העיגול הכתום — אתרו אותו ושימו עליו סימון', 'warn', true); } }
+      else if (tw.esc > 0) { tw.esc -= dt; if (tw.esc <= 0) { e.gone = true; e.alive = false; tw.intel = null; twFail('המפקד נמלט'); } }
+    };
+    tw.onKill = k => { if (k === e) { tw.intel = null; M.hvtKilled = true; radio('המפקד חוסל!', 'good', true); twDone('חיסול המפקד שברח במנהרה', 0.35); } };
+  },
+
+  /* אמבולנס עוצר ואנשים עולים אליו. לפעמים זה רכב מילוט של חמושים — ולפעמים אמבולנס אמיתי */
+  amb(tw) {
+    const c = twCenter(), k0 = (() => { for (let t = 0; t < 80; t++) { const k = WD.randNode(80), N = WD.nodes[k], d = dist(N.x, N.y, c.x, c.y); if (d > 60 && d < 200) return k; } return WD.nodeNear(c.x, c.y); })();
+    const N = WD.nodes[k0], fake = chance(0.55), q = WD.nearestRoad(N.x, N.y); if (!q) return false;
+    const v = mkV(fake ? 'enemy' : 'civ', 'amb', 0, 0, { st: 'stop', stopT: 1e9, vmax: 13, marked: true, tag: 'אמבולנס', passive: true, off: 2.6, load: [] });
+    placeOnEdge(v, q, q.t, 2.6);
+    const bs = WD.bNear(v.x, v.y, 40).filter(b => !b.ruined), b = bs.length ? pick(bs) : null, n = rint(2, 3);
+    tw.v = v; tw.fake = fake; tw.ppl = [];
+    for (let i = 0; i < n; i++) {
+      const p = b ? boundaryToward(b, v.x + rnd(-6, 6), v.y + rnd(-6, 6)) : WD.freeSpot(v.x + rnd(-25, 25), v.y + rnd(-25, 25), 4);
+      const e = fake ? mkP('enemy', 'rifle', p.x, p.y, { passive: true, lbl: 'חמוש עולה לאמבולנס' }) : mkP('civ', 'civ', p.x, p.y, { lbl: i === 0 ? 'פצוע מובל לאמבולנס' : 'אזרח מלווה פצוע', armed: false });
+      e.wait = rnd(1, 6);
+      e.ai = (e, dt) => {
+        if (e.gone) return true;
+        if (!v.alive) { e.ai = null; e.st = e.side === 'civ' ? 'stand' : 'post'; e.t = 3; return false; }
+        if (e.wait > 0) { e.wait -= dt; return true; }
+        if (walkTo(e, v.x, v.y, e.side === 'civ' && i === 0 ? 1.1 : 2, dt) || dist(e.x, e.y, v.x, v.y) < 3) { e.gone = true; v.load.push(e); }
+        return true;
+      };
+      tw.ppl.push(e);
+    }
+    v.lbl = () => tw.left ? 'אמבולנס בנסיעה' : 'אמבולנס עומד';
+    radio(`מודיעין: אמבולנס עצר ${dirName(Math.atan2(v.y - drone.y, v.x - drone.x))} לרחפן. ייתכן שחמושים משתמשים בו כדי להימלט — סמנו את מי שעולה אליו לפני שמחליטים!`, 'warn', true);
+    twObj('בונוס: אם זה רכב מילוט — עצרו אותו. אם זה אמבולנס אמיתי — אל תפגעו בו');
+    tw.t = 0;
+    tw.update = dt => {
+      if (!v.alive || tw.left) return;
+      tw.t += dt;
+      if (tw.ppl.every(e => e.gone || !e.alive) || tw.t > 40) {
+        const ex = farNode(v.x, v.y, 550); const r = ex >= 0 ? WD.route(v.nb, ex) : null;
+        if (!r || r.length < 2) return; tw.left = true;
+        setRoute(v, r); v.st = 'drive'; v.stopT = undefined; radio('האמבולנס יצא לדרך', 'warn');
+        v.onEnd = () => { if (!v.alive || M.over) return; v.gone = true; v.alive = false; if (tw.fake) twFail('רכב המילוט יצא מהגזרה — החמושים ברחו'); else { radio('האמבולנס הגיע לבית החולים', 'good'); twDone('אמבולנס אמיתי לא נפגע', 0.15); } };
+      }
+    };
+    tw.onKill = (k, src) => {
+      if (k !== v) return;
+      for (const e of v.load) { e.alive = false; if (src === 'player') { if (tw.fake) M.stats.kills++; else M.stats.civ++; } }
+      if (src !== 'player') return;
+      if (tw.fake) { M.fakeAmbKilled = true; radio('אושר: האמבולנס היה רכב מילוט של חמושים', 'good', true); twDone('עצירת רכב מילוט מזויף', 0.35); }
+      else { radio('זה היה אמבולנס אמיתי עם פצועים!', 'bad', true); twFail(); M.bonus.push({ text: 'פגיעה באמבולנס אמיתי', f: -0.35 }); }
+    };
+    tw.end = win => { if (win && v.alive && !tw.fake) twDone('אמבולנס אמיתי לא נפגע', 0.15); };
+  },
+
+  /* מטרה בעדיפות עליונה מופיעה לזמן קצר, רחוק מהרחפן */
+  urgent(tw) {
+    const p = twSpot({ x: drone.x, y: drone.y }, 260, 420, true);
+    const role = ['yemen', 'iran'].includes(M.zone) && chance(0.6) ? 'tel' : 'launcher';
+    const e = mkS(role, p.x, p.y, { marked: true, tag: 'מטרה דחופה' });
+    for (let i = rint(1, 2); i > 0; i--) { const q = WD.freeSpot(p.x + rnd(-8, 8), p.y + rnd(-8, 8), 3); mkP('enemy', 'rifle', q.x, q.y, { st: 'post' }); }
+    tw.e = e; tw.t = 60 + (4 - M.diff) * 5; tw.arrow = 'דחוף';
+    const a = rnd(TAU), o = rnd(0, 20); tw.intel = { x: p.x + Math.cos(a) * o, y: p.y + Math.sin(a) * o, r: 35 };
+    radio(`דחוף! ${TNAME[role]} מתכונן לשיגור ${dirName(Math.atan2(p.y - drone.y, p.x - drone.x))} לרחפן. יש לכם ${tw.t} שניות — העבירו לשם את מסלול הרחפן`, 'bad', true);
+    twObj(`בונוס: השמידו את המטרה הדחופה (${TNAME[role]})`);
+    tw.hud = () => e.alive && tw.t > 0 ? `מטרה דחופה: ${Math.ceil(tw.t)} שניות` : null;
+    tw.update = dt => { if (!e.alive) return; tw.t -= dt; if (tw.t <= 0) { e.alive = false; e.gone = true; tw.intel = null; twFail('המטרה הדחופה שיגרה ונעלמה'); for (let i = 0; i < 3; i++) later(i * 0.4, () => flyers.push({ x: p.x, y: p.y, vx: rnd(-30, 30), vy: -45, t: 0 })); } };
+    tw.onKill = k => { if (k === e) { tw.intel = null; radio('המטרה הדחופה הושמדה!', 'good', true); twDone('השמדת מטרה דחופה', 0.35); } };
+  },
+
+  /* כוח שלנו נקלע למארב ומבקש סיוע */
+  ambush(tw) {
+    const p = twSpot({ x: drone.x, y: drone.y }, 200, 340, true), a = rnd(TAU);
+    const sq = mkSquad([{ x: p.x, y: p.y }, { x: p.x + Math.cos(a) * 12, y: p.y + Math.sin(a) * 12 }], 4, 'שועל', 0);
+    sq.prog = sq.total; sq.state = 'hold'; sq.mem.forEach(m => { m.tw = true; m.cover = true; });
+    const n = Math.round((4 + M.diff) * Math.min(1.3, M.Df.en)), d0 = rnd(TAU); tw.att = [];
+    for (let i = 0; i < n; i++) { const b = d0 + gauss() * 0.7, q = WD.freeSpot(p.x + Math.cos(b) * rnd(85, 130), p.y + Math.sin(b) * rnd(85, 130), 8); tw.att.push(mkP('enemy', i === 0 && M.diff >= 1 ? 'rpg' : 'rifle', q.x, q.y, { st: 'hunt', huntSq: sq })); }
+    tw.sq = sq;
+    radio(`כוח ׳שועל׳: נקלענו למארב ${dirName(Math.atan2(p.y - drone.y, p.x - drone.x))} לכם! חמושים מכיוון ${dirName(d0)} — צריכים סיוע!`, 'friend', true);
+    twObj('בונוס: חלצו את כוח ׳שועל׳ מהמארב');
+    tw.hud = () => obj('tw').done || obj('tw').fail ? null : `׳שועל׳ במארב: ${squadAlive(sq)}/4 לוחמים`;
+    tw.update = () => {
+      if (obj('tw').done || obj('tw').fail) return;
+      if (squadAlive(sq) <= 1) { twFail('כוח ׳שועל׳ ספג אבדות כבדות'); return; }
+      if (tw.att.every(e => !e.alive)) { radio('כוח ׳שועל׳: תודה! המארב נוטרל, אנחנו נסוגים', 'friend', true); twDone('חילוץ כוח ׳שועל׳ מהמארב', 0.3); later(6, () => sq.mem.forEach(m => { if (m.alive) { m.gone = true; m.alive = false; } })); }
+    };
+  },
+
+  /* ילדים משחקים ליד יעד או נכנסים אליו: מחכים, או משלמים מחיר */
+  kids(tw) {
+    const tl = (M.targets || []).filter(t => t.k === 'b' ? !t.b.ruined : t.alive); if (!tl.length) return false;
+    const t = tl.find(t => t.k === 'b') || pick(tl), i = M.targets.indexOf(t) + 1, b = t.k === 'b' ? t.b : null;
+    tw.t = rnd(28, 38); tw.kids = [];
+    const s0 = twSpot(t, 25, 40);
+    for (let k = 0; k < 3; k++) {
+      const e = mkP('civ', 'civ', s0.x + rnd(-2, 2), s0.y + rnd(-2, 2), { kid: true, r: 0.65, lbl: 'ילד', marked: true, armed: false, spd: 1.8 });
+      e.ai = (e, dt) => {
+        if (tw.phase === 'go') return false;
+        if (b) { if (b.ruined) { e.ai = null; return false; } if (!e.bt) e.bt = boundaryToward(b, e.x, e.y); if (walkTo(e, e.bt.x, e.bt.y, 2.4, dt)) { enter(e, b, Math.max(4, tw.t)); e.ai = null; } return true; }
+        if (!e.pt || chance(dt * 0.5)) { const q = WD.freeSpot(t.x + rnd(-6, 6), t.y + rnd(-6, 6), 2); e.pt = q; }
+        moveTo(e, e.pt.x, e.pt.y, 1.6, dt); return true;
+      };
+      tw.kids.push(e);
+    }
+    if (b) { b.label = 'ילדים בפנים!'; b.labelT = tw.t + 8; }
+    radio(`עצרו! ילדים ${b ? 'נכנסים ל' : 'משחקים ליד '}יעד ${i} (${TNAME[t.role]}). חכו שיתרחקו לפני שתוקפים`, 'bad', true);
+    twObj(`בונוס: חכו שהילדים יתרחקו מיעד ${i}, ורק אז תקפו`);
+    tw.hud = () => tw.phase !== 'go' ? `ילדים ליד יעד ${i} — המתינו ${Math.ceil(Math.max(0, tw.t))}` : null;
+    tw.update = dt => {
+      if (tw.phase === 'go') return;
+      tw.t -= dt;
+      if (tw.t <= 0) {
+        tw.phase = 'go';
+        for (const e of tw.kids) if (e.alive && !e.inside) { const q = twSpot(e, 70, 110); e.tx = q.x; e.ty = q.y; e.st = 'flee'; e.run = false; e.path = null; e.ai = null; }
+        if (b) b.labelT = 6;
+        later(b ? 6 : 8, () => { if (!M.over && !tw.hurt) radio('הילדים התרחקו מהיעד — אפשר לתקוף', 'good', true); });
+      }
+    };
+    tw.onKill = (k, src) => { if (k.kid && tw.kids.includes(k)) { tw.hurt = true; radio('ילד נפגע!', 'bad', true); twFail(); M.bonus.push({ text: 'פגיעה בילדים', f: -0.3 }); } };
+    tw.end = win => { if (win && !tw.hurt && tw.kids.every(e => e.alive)) { M.kidsSafe = true; twDone('המתנה לפינוי הילדים', 0.15); } };
+  },
+
+  /* רסיס פוגע ברחפן: מצלמה רועדת והפרעות עד סוף המשימה */
+  hit(tw) {
+    const a = Math.min(drone.hp - drone.mhp * 0.3, drone.mhp * 0.35); if (a < drone.mhp * 0.1) return false;
+    hitDrone(a, 'רסיס פגז'); staticT = Math.max(staticT, 1.6); M.shaky = true; tw.next = rnd(5, 9);
+    radio('הרחפן נפגע מרסיס! מערכת הייצוב נפגעה — המצלמה תרעד עד סוף המשימה. סיימו מהר', 'bad', true);
+    twObj('בונוס: השלימו את המשימה עם רחפן פגוע');
+    tw.update = dt => { tw.next -= dt; if (tw.next <= 0) { tw.next = rnd(5, 10); staticT = Math.max(staticT, rnd(0.3, 0.7)); } };
+    tw.end = win => { if (win) twDone('השלמה עם רחפן פגוע', 0.2); };
+  },
+
+  /* תגבורת אויב ברכבים */
+  reinf(tw) {
+    const sq = M.sq && squadLead(M.sq) && M.sq.state === 'move' ? M.sq : null, c = M.post || twCenter();
+    const nV = M.diff >= 2 ? 2 : 1; tw.v = [];
+    for (let i = 0; i < nV; i++) { const v = sq ? spawnTechnical(sq, null) : spawnTechnicalTo(c, null); if (v) { v.marked = true; tw.v.push(v); } }
+    if (!tw.v.length) return false;
+    if (sq) spawnHunters(sq, 2 + M.diff, null);
+    else for (let i = 2 + M.diff; i > 0; i--) { const q = twSpot(c, 180, 260), e = mkP('enemy', 'rifle', q.x, q.y, M.post ? { st: 'hunt', huntPt: { x: c.x, y: c.y } } : { st: 'move', tx: c.x + rnd(-40, 40), ty: c.y + rnd(-40, 40), run: true }); e.hx = e.tx; e.hy = e.ty; }
+    radio(`מודיעין: תגבורת אויב בדרך — ${tw.v.length > 1 ? 'שני טנדרים חמושים' : 'טנדר חמוש'} וחוליית חמושים. הטנדרים מסומנים`, 'bad', true);
+    twObj('בונוס: השמידו את טנדרי התגבורת');
+    tw.update = () => { if (!obj('tw').done && tw.v.every(v => !v.alive)) { radio('התגבורת נעצרה', 'good'); twDone('עצירת התגבורת', 0.2); } };
+  },
+};
+
+/* =====================================================================
    מחזור משימה
    ===================================================================== */
 function resetWorldState() { flyers = []; ents = []; shots = []; emiss = []; rockets = []; parts = []; decals = []; tracers = []; squads = []; helis = []; timers = []; EID = 1; FR.length = 0; }
@@ -1930,18 +2244,24 @@ function startMission(card, diff, droneId, lo) {
   resetWorldState();
   const D = DRONES[droneId];
   M = { card, type: card.type, diff, Df: DIFFS[diff], zone: card.zone, tod: card.tod, t: 0, timeLeft: 0, total: 0, over: false, objs: [], bonus: [], flags: {},
-    stats: { civ: 0, ff: 0, kills: 0, friendDead: 0, hostDead: 0, used: {} } };
+    mods: (card.mods || []).slice(), ch: card.ch, stats: { civ: 0, ff: 0, kills: 0, friendDead: 0, hostDead: 0, used: {} } };
+  M.civMul = (hasMod('rain') ? 0.5 : 1) * (hasMod('sand') ? 0.4 : 1) * (hasMod('fog') ? 0.8 : 1) * (hasMod('restrict') ? 1.5 : 1);
+  M.visMul = hasMod('rain') ? 0.85 : hasMod('sand') ? 0.8 : 1;
   drone = { id: droneId, D, x: 0, y: 0, ocx: 0, ocy: 0, ang: rnd(TAU), orbit: D.orbit, speed: D.speed * upv('engine'), mhp: Math.round(D.hp * upv('armor')), hp: 0,
-    flares: upv('flares'), flareT: 0, altF: 1, altHigh: false, heading: 0, down: false, stealth: D.stealth || 1 };
+    flares: upv('flares') + perk('flares'), flareT: 0, altF: 1, altHigh: false, heading: 0, down: false, stealth: (D.stealth || 1) * (hasMod('fog') ? 0.8 : 1) };
   drone.hp = drone.mhp;
   loadout = lo.map(s => ({ w: s.w, n: s.n, max: s.n }));
   selW = 0; firing = false; fireCd = 0; orbitMode = false; paused = false; shake = 0; staticT = 0; flashT = 0; confirmAt = 0;
   thermal = card.tod === 'night' && upv('thermal') > 0;
-  WIND.x = rnd(-1.6, 1.6); WIND.y = rnd(-1.6, 1.6);
+  { const wa = rnd(TAU), ws = hasMod('wind') ? rnd(4.5, 6.5) : hasMod('sand') ? rnd(3.5, 5) : rnd(0.4, 2.2); WIND.x = Math.cos(wa) * ws; WIND.y = Math.sin(wa) * ws; }
+  WX.drops = []; WX.lens = [];
   M.aaAcc = M.Df.acc * ZONES[M.zone].aaAcc;
   populateCommon();
   MIS[M.type].setup();
+  if (!M.holdWin) M.timeLeft *= (hasMod('battery') ? 0.75 : 1) * (1 + 0.1 * perk('time'));
   M.total = M.timeLeft;
+  if (M.ch) M.objs.push({ id: 'ch', text: '★ אתגר: ' + CHALLENGES[M.ch].text, opt: true });
+  planTwist();
   const f = M.focus;
   drone.ocx = f.x; drone.ocy = f.y; drone.x = f.x + Math.cos(drone.ang) * D.orbit; drone.y = f.y + Math.sin(drone.ang) * D.orbit;
   cam.x = f.x; cam.y = f.y; cam.z = cam.zt = 2; cam.slew = null;
@@ -1950,11 +2270,14 @@ function startMission(card, diff, droneId, lo) {
   const aaN = ents.filter(e => e.alive && (e.aa || e.role === 'manpads')).length;
   radio(aaN ? `מודיעין: יש נ״מ באזור (${aaLabel(diff, card.zone)}). שימו לב להתרעות.` : 'אין איום נ״מ על הרחפן במשימה הזו', aaN ? 'warn' : 'good');
   if (M.tod === 'night' && !upv('thermal')) radio('משימת לילה בלי מצלמה תרמית — יהיה קשה לראות', 'warn');
+  if (M.mods.length) later(2.5, () => radio('תנאי משימה: ' + M.mods.map(k => MODS[k].name).join(' · ') + (hasMod('wind') ? ` — הרוח נושבת מ${dirName(Math.atan2(-WIND.y, -WIND.x))}` : ''), 'warn'));
+  if (hasMod('fog')) later(5, () => radio('ערפל: בגובה רב כמעט לא רואים — רדו נמוך כדי לזהות', 'warn'));
   humStart();
 }
 function endMission(win, reason) {
   if (!M || M.over) return;
   M.over = true; M.win = win; M.reason = reason || ''; firing = false;
+  if (M.tw && M.tw.end) M.tw.end(win);
   $('fireBtn').classList.remove('held');
   radio(win ? 'המשימה הושלמה!' : 'המשימה נכשלה: ' + reason, win ? 'good' : 'bad');
   say(win ? 'המשימה הושלמה' : 'המשימה נכשלה');
@@ -1996,8 +2319,9 @@ function updCam(dt) {
   }
   cam.x = clamp(cam.x, 0, WORLD); cam.y = clamp(cam.y, 0, WORLD);
   const t = performance.now() / 1000;
-  sway.x = (Math.sin(t * 0.7) * 0.22 + Math.sin(t * 1.9 + 1) * 0.08) * (drone ? 1 + (1 - drone.altF) : 1);
-  sway.y = (Math.cos(t * 0.6) * 0.22 + Math.sin(t * 2.3) * 0.08) * (drone ? 1 + (1 - drone.altF) : 1);
+  const sm = (drone ? 1 + (1 - drone.altF) : 1) * (perk('steady') ? 0.6 : 1) * (M && M.shaky ? 3.2 : 1) * (hasMod('wind') || hasMod('sand') ? 1.4 : 1);
+  sway.x = (Math.sin(t * 0.7) * 0.22 + Math.sin(t * 1.9 + 1) * 0.08 + (M && M.shaky ? Math.sin(t * 7.3) * 0.12 : 0)) * sm;
+  sway.y = (Math.cos(t * 0.6) * 0.22 + Math.sin(t * 2.3) * 0.08 + (M && M.shaky ? Math.cos(t * 6.1) * 0.12 : 0)) * sm;
 }
 const maxZoom = () => upv('zoom');
 
@@ -2037,6 +2361,8 @@ function update(dt) {
   updShots(dt); updRockets(dt); updFlyers(dt); updEmiss(dt); updHelis(dt); updParts(dt);
   for (let i = timers.length - 1; i >= 0; i--) { if (i >= timers.length) continue; timers[i].t -= dt; if (timers[i].t <= 0) { const f = timers[i].fn; timers.splice(i, 1); f(); } }
   if (!M.over && MIS[M.type].update) MIS[M.type].update(dt);
+  if (!M.over) updTwist(dt);
+  if (M.twBanner) { M.twBanner.t -= dt; if (M.twBanner.t <= 0) M.twBanner = null; }
   if (M.hurryCd > 0) M.hurryCd -= dt;
   if (M.laser && (!M.laser.alive || M.laser.inside || M.laser.gone || !inView(M.laser.x, M.laser.y, 0))) { M.laser = null; $('laserBtn').classList.remove('on'); radio('הסימון בלייזר אבד', 'warn'); }
   if (!M.over && M.type !== 'recon') checkAmmo(dt);
@@ -2045,7 +2371,26 @@ function update(dt) {
   M.aaAlert = Math.max(0, (M.aaAlert || 0) - dt);
   for (const d of decals) d.t += dt;
   for (const b of WD.B) if (b.labelT > 0) b.labelT -= dt;
+  updWeather(dt);
   hudTick();
+}
+
+/* ---------- מזג אוויר: טיפות, גרגרי חול וטיפות על העדשה (בקואורדינטות מסך) ---------- */
+function updWeather(dt) {
+  const rain = hasMod('rain'), sand = hasMod('sand'), w = cv.width, h = cv.height, D = WX.drops;
+  if (!rain && !sand) { D.length = 0; WX.lens.length = 0; return; }
+  const want = rain ? 170 : 110;
+  while (D.length < want) D.push({ x: Math.random() * w, y: Math.random() * h, l: rnd(0.6, 1.4), s: rnd(0.7, 1.3) });
+  const vx = rain ? WIND.x * 30 * DPR : WIND.x * 70 * DPR, vy = rain ? 950 * DPR : WIND.y * 70 * DPR;
+  for (const d of D) {
+    d.x += vx * d.s * dt; d.y += vy * d.s * dt;
+    if (d.y > h + 40) { d.y = -40; d.x = Math.random() * w; } if (d.y < -40) d.y = h + 40;
+    if (d.x > w + 40) d.x = -40; if (d.x < -40) d.x = w + 40;
+  }
+  if (rain) {
+    if (chance(dt * 1.4) && WX.lens.length < 9) WX.lens.push({ x: Math.random() * w, y: Math.random() * h, r: rnd(10, 26) * DPR, t: 0, life: rnd(2.5, 5) });
+    for (let i = WX.lens.length - 1; i >= 0; i--) { const L = WX.lens[i]; L.t += dt; L.y += dt * 6 * DPR; if (L.t > L.life) WX.lens.splice(i, 1); }
+  }
 }
 
 /* ---------- מצב הדגמה ברקע התפריט ---------- */
@@ -2192,12 +2537,34 @@ function drawWorld(sc) {
   }
   for (const hl of helis) drawHeli(hl, th);
   drawSmoke(th, inV);
-  /* לילה/דמדומים במצלמת יום */
-  if (!th && (night || dusk)) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = night ? 'rgba(2,6,10,0.86)' : 'rgba(30,18,40,0.36)'; ctx.fillRect(0, 0, w, h); setW(); }
+  /* לילה/דמדומים/שחר במצלמת יום */
+  if (!th && (night || dusk)) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = night ? 'rgba(2,6,10,0.86)' : 'rgba(30,18,40,0.36)'; ctx.fillRect(0, 0, w, h); setW(); drawLights(vis, night, inV); }
+  if (!th && M && M.tod === 'dawn') { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(255,145,70,0.15)'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = 'rgba(40,25,40,0.12)'; ctx.fillRect(0, 0, w, h); setW(); }
   drawEmissive(sc, th, night || dusk, inV);
   if (M) drawOverlays(sc);
 }
 
+/* אורות בחושך: פנסי רחוב לאורך כבישים ראשיים, וחלונות מוארים */
+const LAMP = sprite([[0, 'rgba(255,214,150,0.9)'], [0.3, 'rgba(255,190,110,0.35)'], [1, 'rgba(255,170,80,0)']], 64);
+const hash = (a, b) => { let x = Math.imul(Math.round(a * 13) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(Math.round(b * 7) + 0x632be5ab, 0xc2b2ae35); x ^= x >>> 15; return ((x >>> 0) % 1000) / 1000; };
+function drawLights(vis, night, inV) {
+  if (!WD.lamps) {
+    WD.lamps = [];
+    for (const e of WD.edges) { if (!e.main) continue; const A = WD.nodes[e.a], B = WD.nodes[e.b], L = dist(A.x, A.y, B.x, B.y), n = Math.floor(L / 42); for (let i = 0; i <= n; i++) { const t = n ? i / n : 0.5, dx = (B.x - A.x) / (L || 1), dy = (B.y - A.y) / (L || 1); WD.lamps.push({ x: A.x + (B.x - A.x) * t - dy * 6.5, y: A.y + (B.y - A.y) * t + dx * 6.5 }); } }
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = night ? 0.5 : 0.22;
+  for (const l of WD.lamps) if (inV(l.x, l.y, 12)) ctx.drawImage(LAMP, l.x - 10, l.y - 10, 20, 20);
+  for (const T of vis) {
+    if (!T.pwin) { T.pwin = new Path2D(); T.glow = []; for (const b of T.b) { if (b.ruined || hash(b.x, b.y) > 0.38) continue; const k = hash(b.y, b.x); T.pwin.rect(b.x + b.w * (0.2 + k * 0.5), b.y - 0.15, 1, 0.5); T.pwin.rect(b.x + b.w + -0.35, b.y + b.h * (0.25 + k * 0.4), 0.5, 1); T.glow.push(b); } }
+    ctx.globalAlpha = night ? 0.18 : 0.08;
+    for (const b of T.glow) { if (b.ruined) continue; const r = Math.max(b.w, b.h) * 0.9; ctx.drawImage(LAMP, b.x + b.w / 2 - r, b.y + b.h / 2 - r, r * 2, r * 2); }
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = night ? 0.85 : 0.45; ctx.fillStyle = 'rgb(255,205,130)';
+  for (const T of vis) ctx.fill(T.pwin);
+  ctx.globalAlpha = 1;
+}
 function drawPeople(sc, th, inV) {
   const minR = 1.3 * DPR / sc;
   for (const e of ents) {
@@ -2223,7 +2590,7 @@ function drawFigure(e, th, sc) {
   const st = e.st, prone = st === 'prone', crouch = st === 'cower' || (st === 'fight' && e.side !== 'friend');
   const walk = e.moving && !prone ? Math.sin(e.wp || 0) : 0, run = e.run || st === 'flee';
   const col = th ? '#f2f2f2' : e.col, dark = th ? '#d0d0d0' : e.pants, headC = th ? '#ffffff' : e.side === 'friend' ? '#4b5a37' : e.hair;
-  ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.ang);
+  ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.ang); if (e.kid) ctx.scale(0.68, 0.68);
   if (prone) { // שוכב על הקרקע
     if (!th) { ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0.3, 0.35, 1.25, 0.5, 0, 0, TAU); ctx.fill(); }
     ctx.fillStyle = dark; ctx.fillRect(-1.25, -0.32, 0.8, 0.26); ctx.fillRect(-1.25, 0.06, 0.8, 0.26);
@@ -2325,6 +2692,12 @@ function drawVeh(e, th) {
     } else if (e.role === 'truck') { // משאית: תא נהג וארגז מכוסה ברזנט
       ctx.fillStyle = '#5f6150'; ctx.fillRect(-L / 2, -W / 2, L - 2.1, W);
       ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 0.15; for (let x = -L / 2 + 0.9; x < L / 2 - 2.3; x += 1.1) { ctx.beginPath(); ctx.moveTo(x, -W / 2); ctx.lineTo(x, W / 2); ctx.stroke(); }
+    } else if (e.role === 'amb') { // אמבולנס: לבן, מגן דוד אדום/צלב על הגג, ופנסים מהבהבים בנסיעה
+      ctx.fillStyle = '#d9d7cf'; ctx.fillRect(-L / 2 + 0.3, -W / 2 + 0.25, L - 2.3, W - 0.5);
+      ctx.fillStyle = '#c8202a'; ctx.fillRect(-0.9, -0.22, 1.8, 0.44); ctx.fillRect(-0.22, -0.9, 0.44, 1.8);
+      ctx.fillRect(-L / 2 + 0.3, -W / 2 + 0.25, L - 2.3, 0.22); ctx.fillRect(-L / 2 + 0.3, W / 2 - 0.47, L - 2.3, 0.22);
+      const bl = (e.st === 'drive' || (M && M.tod !== 'day')) && Math.sin(performance.now() / 90) > 0;
+      ctx.fillStyle = bl ? '#4aa3ff' : '#20262b'; ctx.fillRect(L / 2 - 2.1, -W / 2 + 0.3, 0.3, W - 0.6);
     } else { ctx.fillStyle = 'rgba(255,255,255,0.13)'; ctx.fillRect(-L / 2 + 1.3, -W / 2 + 0.3, L - 3, W - 0.6); ctx.fillStyle = '#20262b'; ctx.fillRect(-L / 2 + 0.45, -W / 2 + 0.3, 0.5, W - 0.6); }
     ctx.fillStyle = '#20262b'; ctx.fillRect(L / 2 - 1.75, -W / 2 + 0.25, 0.75, W - 0.5);
   }
@@ -2484,6 +2857,7 @@ function drawOverlays(sc) {
     const e = sq.pts[sq.pts.length - 1]; ctx.beginPath(); ctx.arc(e.x, e.y, 6, 0, TAU); ctx.stroke();
   }
   if (M.lz) { ctx.strokeStyle = 'rgba(94,245,154,0.9)'; ctx.beginPath(); ctx.arc(M.lz.x, M.lz.y, 9, 0, TAU); ctx.stroke(); }
+  if (M.tw && M.tw.intel) { const I = M.tw.intel; ctx.strokeStyle = 'rgba(255,180,70,0.95)'; ctx.lineWidth = 2 * px; ctx.beginPath(); ctx.arc(I.x, I.y, I.r, 0, TAU); ctx.stroke(); ctx.lineWidth = 1.5 * px; }
   if (M.type === 'recon' && !M.lock && M.lastSeen) { ctx.strokeStyle = 'rgba(255,180,70,0.8)'; ctx.beginPath(); ctx.arc(M.lastSeen.x, M.lastSeen.y, 14, 0, TAU); ctx.stroke(); }
   ctx.setLineDash([]);
 }
@@ -2496,6 +2870,7 @@ function drawPost() {
   ctx.save(); ctx.globalAlpha = thermal ? (lv >= 2 ? 0.05 : 0.1) : 0.055;
   ctx.translate((Math.random() * 256) | 0, (Math.random() * 256) | 0); ctx.fillStyle = POST.noise; ctx.fillRect(-256, -256, w + 256, h + 256); ctx.restore();
   ctx.globalAlpha = 0.22; ctx.fillStyle = POST.scan; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1;
+  if (M && drone) drawWeather(w, h);
   ctx.drawImage(POST.vig, 0, 0);
   if (!drone) return;
   const dmg = 1 - drone.hp / drone.mhp, st = staticT > 0 ? Math.min(1, staticT * 1.6) : dmg > 0.7 ? 0.08 : 0;
@@ -2507,6 +2882,31 @@ function drawPost() {
   if (drone.down) {
     ctx.save(); ctx.globalAlpha = 0.92; ctx.translate((Math.random() * 256) | 0, (Math.random() * 256) | 0); ctx.fillStyle = POST.noise; ctx.fillRect(-256, -256, w + 256, h + 256); ctx.restore();
     tag('אות אבד — הרחפן הופל', w / 2, h / 2, '#ff5a4f', 24);
+  }
+}
+
+function drawWeather(w, h) {
+  const th = thermal, night = M.tod === 'night';
+  if (hasMod('fog')) { // ערפל: סמיך יותר בגובה רב, התרמי חודר חלקית
+    const dens = lerp(0.36, 0.76, clamp((1 - drone.altF) / 0.4, 0, 1)) * (th ? 0.55 : 1);
+    ctx.fillStyle = th ? `rgba(128,128,128,${dens})` : night ? `rgba(26,30,34,${dens * 0.7})` : `rgba(200,204,198,${dens})`; ctx.fillRect(0, 0, w, h);
+    ctx.save(); ctx.globalAlpha = 0.12; ctx.globalCompositeOperation = th || night ? 'source-over' : 'screen'; ctx.translate(-(M.t * 6 * DPR) % (256 * 6), 0); ctx.scale(6, 6); ctx.fillStyle = POST.noise; ctx.fillRect(0, 0, w / 6 + 512, h / 6 + 64); ctx.restore();
+  }
+  if (hasMod('sand')) { ctx.fillStyle = th ? 'rgba(110,110,110,0.32)' : night ? 'rgba(60,42,22,0.4)' : 'rgba(168,124,70,0.46)'; ctx.fillRect(0, 0, w, h); }
+  if (hasMod('rain')) { ctx.fillStyle = th ? 'rgba(90,90,90,0.16)' : 'rgba(40,50,60,0.2)'; ctx.fillRect(0, 0, w, h); }
+  const D = WX.drops;
+  if (D.length) {
+    const rain = hasMod('rain'), m = Math.hypot(WIND.x, WIND.y) || 1, ux = rain ? WIND.x * 0.03 : WIND.x / m, uy = rain ? 1 : WIND.y / m, len = (rain ? 22 : 14) * DPR;
+    ctx.strokeStyle = rain ? (th ? 'rgba(220,220,220,0.28)' : 'rgba(190,205,220,0.32)') : th ? 'rgba(200,200,200,0.22)' : 'rgba(225,190,140,0.35)';
+    ctx.lineWidth = (rain ? 1 : 1.4) * DPR; ctx.beginPath();
+    for (const d of D) { ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - ux * len * d.l, d.y - uy * len * d.l); }
+    ctx.stroke();
+  }
+  for (const L of WX.lens) { // טיפות על העדשה
+    const a = Math.min(1, L.t * 3) * (1 - L.t / L.life);
+    const g = ctx.createRadialGradient(L.x - L.r * 0.3, L.y - L.r * 0.3, L.r * 0.1, L.x, L.y, L.r);
+    g.addColorStop(0, `rgba(255,255,255,${0.22 * a})`); g.addColorStop(0.7, `rgba(180,200,210,${0.08 * a})`); g.addColorStop(1, `rgba(20,30,40,${0.25 * a})`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(L.x, L.y, L.r, 0, TAU); ctx.fill();
   }
 }
 
@@ -2574,13 +2974,13 @@ function drawHUD(sc) {
   }
   for (const e of ents) {
     if (!e.alive || !e.marked || e.inside || e.gone || (e.obj && e.revealed)) continue;
-    const special = e.hvt || (e.role === 'target');
+    const special = e.hvt || (e.role === 'target') || e.tag;
     const col = special ? '#ffd166' : e.side === 'enemy' ? '#ff5a4f' : e.side === 'civ' ? '#a6f0bf' : '#5cc2ff';
-    if (special && edgeArrow(e.x, e.y, col, e.hvt ? 'מפקד' : 'מטרה')) continue;
+    if (special && edgeArrow(e.x, e.y, col, e.tag || (e.hvt ? 'מפקד' : 'מטרה'))) continue;
     const p = w2s(e.x, e.y); if (p.x < -30 || p.y < -30 || p.x > w + 30 || p.y > h + 30) continue;
     const q = Math.max(8 * u, e.r * sc * 1.7);
     brackets(p.x, p.y, q, q, q * 0.45, col, 1.3);
-    if (special || sc > 2.2 || e.side === 'enemy') tag(special ? (e.hvt ? 'מפקד' : 'מטרה') : label(e), p.x, p.y + q + 9 * u, col, 10);
+    if (special || sc > 2.2 || e.side === 'enemy') tag(special ? (e.tag || (e.hvt ? 'מפקד' : 'מטרה')) : label(e), p.x, p.y + q + 9 * u, col, 10);
   }
   /* תחמושת בדרך */
   for (const s of shots) {
@@ -2613,6 +3013,15 @@ function drawHUD(sc) {
     const lc = lockCandidate();
     if (lc) { const p = w2s(lc.x, lc.y), q = Math.max(9 * u, lc.r * sc * 1.9); ctx.strokeStyle = '#ff5a4f'; ctx.lineWidth = 1.6 * u; ctx.beginPath(); ctx.moveTo(p.x, p.y - q); ctx.lineTo(p.x + q, p.y); ctx.lineTo(p.x, p.y + q); ctx.lineTo(p.x - q, p.y); ctx.closePath(); ctx.stroke(); tag('נעילה', p.x, p.y - q - 8 * u, '#ff5a4f', 10); }
   }
+  /* סחיפה ברוח: איפה הרימון/הפצצה ינחתו בפועל */
+  if (W && !W.auto && !W.track && !(s && canTrack(s.w) && lockCandidate())) {
+    const d = windDrift({ W, w: s.w, T: W.flight * (drone.altF < 0.85 ? 1.4 : 1) });
+    if (Math.hypot(d.x, d.y) * sc > 6 * u) {
+      const p = w2s(a.x + d.x, a.y + d.y); ctx.strokeStyle = 'rgba(120,200,255,0.75)'; ctx.lineWidth = 1.2 * u; ctx.setLineDash([3 * u, 3 * u]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5 * u, 0, TAU); ctx.stroke(); tag('נחיתה', p.x, p.y + 13 * u, 'rgba(150,215,255,0.95)', 9);
+    }
+  }
   /* טלמטריה */
   const alt = Math.round(lerp(1800, 420, (drone.altF - 0.6) / 0.4));
   const dcol = th ? 'rgba(235,235,235,0.85)' : 'rgba(200,240,212,0.85)';
@@ -2624,6 +3033,12 @@ function drawHUD(sc) {
   const bw = 120 * u, bx = cx - bw / 2, by = 48 * u, f = drone.hp / drone.mhp;
   ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(bx - u, by - u, bw + 2 * u, 7 * u);
   ctx.fillStyle = f > 0.6 ? '#5ef59a' : f > 0.3 ? '#ffb347' : '#ff5a4f'; ctx.fillRect(bx, by, bw * f, 5 * u);
+  /* חץ רוח ותנאים */
+  { const ws = Math.hypot(WIND.x, WIND.y), wx = bx + bw + 30 * u, wy0 = by + 3 * u, an = Math.atan2(WIND.y, WIND.x), strong = ws > 3;
+    ctx.save(); ctx.translate(wx, wy0); ctx.rotate(an); ctx.strokeStyle = strong ? '#7cc8ff' : 'rgba(200,240,212,0.6)'; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 2 * u;
+    ctx.beginPath(); ctx.moveTo(-9 * u, 0); ctx.lineTo(7 * u, 0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(10 * u, 0); ctx.lineTo(4 * u, -4 * u); ctx.lineTo(4 * u, 4 * u); ctx.closePath(); ctx.fill(); ctx.restore();
+    tag(`רוח ${Math.round(ws * 3)} קשר`, wx + 26 * u, wy0, strong ? '#7cc8ff' : 'rgba(200,240,212,0.7)', 9, 'left');
+    if (M.mods.length) tag(M.mods.map(k => MODS[k].icon + ' ' + MODS[k].name).join(' · '), bx - 10 * u, wy0, '#ffb347', 9, 'right'); }
   /* אזהרות */
   let wy = cy - 92 * u;
   if (emiss.length) {
@@ -2640,6 +3055,9 @@ function drawHUD(sc) {
     tag(`אובדן מגע — ${left.toFixed(1)} שניות למציאת המטרה`, cx, wy, left < 5 ? '#ff5a4f' : '#ffb347', 15);
     if (M.lastSeen) edgeArrow(M.lastSeen.x, M.lastSeen.y, '#ffb347', 'נראתה לאחרונה');
   }
+  if (M.tw && M.tw.intel && !M.over) edgeArrow(M.tw.intel.x, M.tw.intel.y, '#ffb347', M.tw.arrow || '');
+  if (M.tw && M.tw.hud && !M.over) { const t = M.tw.hud(); if (t) { tag(t, cx, wy, '#ffd166', 14); wy -= 20 * u; } }
+  if (M.twBanner) { const b = M.twBanner, al = Math.min(1, b.t * 1.5, (4.5 - b.t) * 4); ctx.globalAlpha = al; tag(b.text, cx, h * 0.3, '#ffd166', 22); ctx.globalAlpha = 1; }
   if (M.type === 'rescue' && M.phase === 'breach') tag(`הכוח בתוך הבניין — ${Math.max(0, M.breachT).toFixed(0)}`, cx, wy, '#5cc2ff', 14);
   if (M.type === 'recon' && M.finalT !== undefined && M.finalT > 0) tag(`חלון תקיפה: ${M.finalT.toFixed(0)} שניות`, cx, wy, '#ffd166', 14);
   if (M.endAt && !M.over && M.type === 'strike' && M.hvt && M.hvt.alive && !M.hvt.gone) tag(`בונוס מפקד: ${Math.max(0, M.endAt - M.t).toFixed(0)} שניות`, cx, wy, '#ffd166', 14);
@@ -2662,12 +3080,16 @@ function drawMini() {
     const L = squadLead(sq); if (L) dot(L.x, L.y, 4, '#5cc2ff');
   }
   if (M.lz) dot(M.lz.x, M.lz.y, 5, '#5ef59a');
+  if (M.tw && M.tw.intel) { m.strokeStyle = '#ffb347'; m.lineWidth = 3 * lw; m.beginPath(); m.arc(M.tw.intel.x, M.tw.intel.y, M.tw.intel.r, 0, TAU); m.stroke(); }
+  if (M.tw && M.tw.sq) { const L = squadLead(M.tw.sq); if (L) dot(L.x, L.y, 5, '#5cc2ff'); }
+  for (const e of ents) if (e.alive && e.tag && !e.gone && !e.inside && e.marked) dot(e.x, e.y, 4.5, '#ffd166');
   if (M.hvt && M.hvt.alive && !M.hvt.gone) dot(M.hvt.x, M.hvt.y, 4, '#ffd166');
   if (M.type === 'recon') { if (M.lock) dot(M.tcar.x, M.tcar.y, 4, '#ffd166'); else if (M.lastSeen) dot(M.lastSeen.x, M.lastSeen.y, 4, '#ffb347'); }
   for (const e of ents) if (e.alive && e.marked && e.side === 'enemy' && !e.inside && !e.gone && !e.hvt && e.role !== 'target') dot(e.x, e.y, 2.2, '#ff5a4f');
-  const hw = cv.width / 2 / VX.sc, hh = cv.height / 2 / VX.sc;
-  m.strokeStyle = '#5ef59a'; m.lineWidth = 2 * lw; m.strokeRect(VX.cx - hw, VX.cy - hh, hw * 2, hh * 2);
-  m.save(); m.translate(drone.x, drone.y); m.rotate(drone.heading); m.fillStyle = '#fff';
+  const hw = cv.width / 2 / VX.sc, hh = cv.height / 2 / VX.sc, gj = hasMod('gps') ? 1 : 0, jx = gj * Math.sin(M.t * 1.7) * 40 + gj * gauss() * 8, jy = gj * Math.cos(M.t * 1.3) * 40 + gj * gauss() * 8;
+  m.strokeStyle = '#5ef59a'; m.lineWidth = 2 * lw; m.strokeRect(VX.cx - hw + jx, VX.cy - hh + jy, hw * 2, hh * 2);
+  if (gj) { m.setTransform(1, 0, 0, 1, 0, 0); m.fillStyle = 'rgba(255,180,70,0.9)'; m.font = 'bold 22px system-ui'; m.textAlign = 'center'; m.fillText('GPS ✕', 120, 230); m.setTransform(k, 0, 0, k, 0, 0); }
+  m.save(); m.translate(drone.x + jx, drone.y + jy); m.rotate(drone.heading); m.fillStyle = '#fff';
   m.beginPath(); m.moveTo(9 * lw, 0); m.lineTo(-6 * lw, -6 * lw); m.lineTo(-3 * lw, 0); m.lineTo(-6 * lw, 6 * lw); m.closePath(); m.fill(); m.restore();
 }
 
@@ -2696,16 +3118,24 @@ function confirmBox(text, okText, onOk) {
 }
 
 /* ---------- לוח משימות ואזורים ---------- */
-function newCard(type, zone) {
-  const r = Math.random, th = S && upv('thermal') > 0, q = r();
-  return { type, zone, tod: q < 0.6 ? 'day' : (q < 0.82 || !th) ? 'dusk' : 'night', seed: (r() * 2 ** 31) | 0, name: OPNAMES[Math.floor(r() * OPNAMES.length)] };
+function newCard(type, zone, r) {
+  r = r || Math.random; const th = S && upv('thermal') > 0, q = r();
+  const tod = q < 0.5 ? 'day' : q < 0.62 ? 'dawn' : (q < 0.82 || !th) ? 'dusk' : 'night';
+  return { type, zone, tod, seed: (r() * 2 ** 31) | 0, name: opName(r), mods: rollMods(zone, type, r), ch: rollChallenge(type, r) };
 }
+const starKey = (r, i) => r + ':' + i;
+const starsTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const cardBonus = c => (c.mods || []).reduce((a, k) => a + MODS[k].bonus, 0) + (c.tod === 'night' ? NIGHT_BONUS : 0);
+const modTags = c => (c.mods || []).map(k => `<span class="tag w" title="${esc(MODS[k].desc)}">${MODS[k].icon} ${MODS[k].name}</span>`).join('');
 function boardTypes(r) { const t = REGION_TYPES[r].slice(); while (t.length < 3) t.push('strike'); return t; }
 function ensureBoard(r) { r = r || S.region; if (!S.boards[r] || !S.boards[r].length) S.boards[r] = boardTypes(r).map(t => newCard(t, r)); }
-function campCard(r) {
-  const st = CAMPAIGN[r].stages[S.camp[r]]; if (!st) return null;
-  const c = newCard(st.type, r); c.name = st.name; c.camp = true; c.stage = S.camp[r]; c.diff = st.diff;
-  c.seed = (ZORDER.indexOf(r) * 1000 + S.camp[r] * 37 + 12345) | 0; if (c.tod === 'night' && !upv('thermal')) c.tod = 'dusk';
+function campCard(r, i) {
+  if (i === undefined) i = S.camp[r];
+  const st = CAMPAIGN[r].stages[i]; if (!st) return null;
+  const seed = (ZORDER.indexOf(r) * 1000 + i * 37 + 12345) | 0, c = newCard(st.type, r, mulberry32(seed * 7 + 3));
+  c.name = st.name; c.camp = true; c.stage = i; c.diff = st.diff; c.replay = i < S.camp[r];
+  c.seed = seed; if (c.tod === 'night' && !upv('thermal')) c.tod = 'dusk';
+  if (r === 'gaza' && i === 0) { c.mods = []; c.tod = 'day'; } // השלב הראשון ביום ובלי תנאים קשים
   return c;
 }
 /* ---------- תפריט ראשי ---------- */
@@ -2737,11 +3167,11 @@ function showBase(tab) {
   M = null; drone = null; $('hud').classList.add('hidden'); hideModal();
   if (!WD) demoInit();
   const hdr = `<div class="hdr"><div class="t">${GAME_NAME}</div><div class="chips">
-    <span class="chip">${rankOf(S.stats.done)}</span><span class="chip">משימות: <b>${S.stats.done}</b></span>
+    <button class="chip" onclick="showBase('pilot')">${rankOf(S.xp)}${perkPts() > 0 ? ` <b style="color:var(--acc)">+${perkPts()}</b>` : ''}</button><span class="chip">משימות: <b>${S.stats.done}</b></span>
     <span class="chip">תקציב: <b class="${S.money < 0 ? 'neg' : ''}">${fmtMoney(S.money)}</b></span>
     <button class="btn sm" onclick="UI.settings()" aria-label="הגדרות">⚙</button><button class="btn sm" onclick="UI.help()" aria-label="עזרה">?</button><button class="btn sm" onclick="showMenu()">תפריט</button></div></div>`;
-  const tabs = `<div class="tabs">${[['missions', 'משימות'], ['hangar', 'האנגר'], ['shop', 'חנות']].map(([k, n]) => `<button class="tab ${TAB === k ? 'on' : ''}" onclick="showBase('${k}')">${n}</button>`).join('')}</div>`;
-  const body = TAB === 'missions' ? missionsHTML() : TAB === 'hangar' ? hangarHTML() : shopHTML();
+  const tabs = `<div class="tabs">${[['missions', 'משימות'], ['hangar', 'האנגר'], ['shop', 'חנות'], ['pilot', 'טייס' + (perkPts() > 0 ? ' •' : '')]].map(([k, n]) => `<button class="tab ${TAB === k ? 'on' : ''}" onclick="showBase('${k}')">${n}</button>`).join('')}</div>`;
+  const body = TAB === 'missions' ? missionsHTML() : TAB === 'hangar' ? hangarHTML() : TAB === 'pilot' ? pilotHTML() : shopHTML();
   showScreen(`<div class="wrap">${hdr}${tabs}${body}</div>`, same);
 }
 function missionsHTML() {
@@ -2750,25 +3180,26 @@ function missionsHTML() {
   const chips = ZORDER.map(r => { const open = regionOpen(r);
     return `<button class="tab ${r === reg ? 'on' : ''}" ${open ? `onclick="UI.region('${r}')"` : ''} style="${open ? '' : 'opacity:.45'}">${open ? '' : '🔒 '}${ZONES[r].name}${open ? ` <small class="note">${S.camp[r]}/5</small>` : ''}</button>`; }).join('');
   const locked = ZORDER.filter(r => !regionOpen(r)).map(r => `${ZONES[r].name} — נפתח אחרי ${CAMPAIGN[r].need[1]} שלבים ב${ZONES[CAMPAIGN[r].need[0]].name}`);
-  const stages = st.map((x, i) => `<span class="tag ${i < done ? 'g' : i === done ? 'w' : ''}">${i < done ? '✔' : i + 1} ${x.name}</span>`).join('');
-  const cc = done < st.length ? (() => { const x = st[done], T = MTYPES[x.type]; return `<div class="card click" onclick="UI.briefCamp()" style="border-color:var(--acc2)">
+  const stages = st.map((x, i) => { const sn = S.stars[starKey(reg, i)] || 0; return i < done ? `<button class="tag g" onclick="UI.briefCamp(${i})" title="משחק חוזר לשיפור הכוכבים">${x.name} <span style="color:var(--gold)">${starsTxt(sn)}</span></button>` : `<span class="tag ${i === done ? 'w' : ''}">${i + 1} ${x.name}</span>`; }).join('');
+  const cc = done < st.length ? (() => { const x = st[done], T = MTYPES[x.type], c = campCard(reg); return `<div class="card click" onclick="UI.briefCamp()" style="border-color:var(--acc2)">
       <h3><span class="ic">${T.icon}</span>שלב ${done + 1}: ${x.name}</h3>
-      <div class="tags"><span class="tag">${T.name}</span><span class="tag">${DIFFS[x.diff].name}</span><span class="tag ${Z.aa >= 1 ? 'w' : ''}">איום נ״מ: ${aaLabel(x.diff, reg)}</span></div>
-      <p>${T.desc}</p><div class="row"><span class="note">תגמול מערכה (×${CAMP_MULT})</span><span class="price">${fmtMoney(T.base * DIFFS[x.diff].mult * CAMP_MULT)}</span></div></div>`; })()
+      <div class="tags"><span class="tag">${T.name}</span><span class="tag">${DIFFS[x.diff].name}</span><span class="tag ${Z.aa >= 1 ? 'w' : ''}">איום נ״מ: ${aaLabel(x.diff, reg)}</span><span class="tag ${c.tod === 'night' ? 'n' : c.tod !== 'day' ? 'w' : ''}">${TOD_TXT[c.tod]}</span>${modTags(c)}</div>
+      <p>${T.desc}</p><div class="row"><span class="note">תגמול מערכה (×${CAMP_MULT})${cardBonus(c) ? ` + ${Math.round(cardBonus(c) * 100)}% תנאים` : ''}</span><span class="price">${fmtMoney(T.base * DIFFS[x.diff].mult * CAMP_MULT)}</span></div></div>`; })()
     : `<div class="card"><h3>✔ המערכה ב${Z.name} הושלמה</h3><p>אפשר להמשיך במשימות הנוספות למטה.</p></div>`;
   return `<div class="tabs" style="border:0;margin-bottom:6px">${chips}</div>
   ${locked.length ? `<p class="note">${locked.join(' · ')}</p>` : ''}
   <p class="note">${Z.name}: ${Z.desc} · איום נ״מ ${Z.threat}</p>
   ${S.money < 0 ? '<p class="note" style="color:var(--bad)">התקציב במינוס — רימונים תמיד זמינים בחינם, אז אפשר להמשיך במשימות ולהחזיר את החוב.</p>' : ''}
   <div class="sec">מערכה: ${Z.name} — שלב ${Math.min(done + 1, st.length)}/${st.length}</div><div class="tags" style="margin-bottom:8px">${stages}</div>
+  ${done ? '<p class="note" style="margin:0 0 8px">אפשר לשחק שוב שלב שהושלם (לחיצה עליו) כדי לשפר כוכבים. כל כוכב חדש שווה בונוס.</p>' : ''}
   <div class="grid">${cc}</div>
   <div class="row" style="margin-top:16px;flex-wrap:wrap"><div class="sec" style="margin:0">משימות נוספות ב${Z.name} — אתם בוחרים את הקושי</div><button class="btn sm" onclick="UI.reroll()">רענון משימות</button></div>
   <div class="grid" style="margin-top:8px">${S.boards[reg].map((c, i) => {
     const T = MTYPES[c.type];
     return `<div class="card click" onclick="UI.brief(${i})"><h3><span class="ic">${T.icon}</span>${T.name}</h3>
-      <div class="tags"><span class="tag">מבצע ׳${esc(c.name)}׳</span><span class="tag ${c.tod === 'night' ? 'n' : c.tod === 'dusk' ? 'w' : ''}">${TOD_TXT[c.tod]}</span></div>
+      <div class="tags"><span class="tag">מבצע ׳${esc(c.name)}׳</span><span class="tag ${c.tod === 'night' ? 'n' : c.tod !== 'day' ? 'w' : ''}">${TOD_TXT[c.tod]}</span>${modTags(c)}</div>
       <p>${T.desc}</p>
-      <div class="row"><span class="note">תגמול</span><span class="price">${fmtMoney(T.base)} – ${fmtMoney(T.base * 5)}</span></div></div>`;
+      <div class="row"><span class="note">תגמול${cardBonus(c) ? ` (+${Math.round(cardBonus(c) * 100)}% תנאים)` : ''}</span><span class="price">${fmtMoney(T.base * (1 + cardBonus(c)))} – ${fmtMoney(T.base * 5 * (1 + cardBonus(c)))}</span></div></div>`;
   }).join('')}</div>`;
 }
 UI.region = r => { if (!regionOpen(r)) return; S.region = r; ensureBoard(r); save(); SFX.click(); showBase('missions'); };
@@ -2776,45 +3207,67 @@ function hangarHTML() {
   const dr = DORDER.filter(k => S.drones[k]).map(k => {
     const D = DRONES[k];
     return `<div class="card"><h3><span class="ic">✈</span>${D.name} <small class="note">${D.type}</small></h3><p>${D.desc}</p>
-      <div class="stat"><div><span>מטען:</span> ${D.pay} ק״ג</div><div><span>עמידות:</span> ${Math.round(D.hp * upv('armor'))}</div><div><span>טווח חיישן:</span> ${D.sensor} מ׳</div><div><span>מהירות:</span> ${D.speed}</div>
-      <div><span>שיקום אחרי הפלה:</span> ${fmtMoney(D.repair * upv('crew'))}</div>${D.stealth < 1 ? '<div><span>חמקנות:</span> גבוהה</div>' : ''}</div></div>`;
+      <div class="stat"><div><span>מטען:</span> ${payOf(k)} ק״ג</div><div><span>עמידות:</span> ${Math.round(D.hp * upv('armor'))}</div><div><span>טווח חיישן:</span> ${D.sensor} מ׳</div><div><span>מהירות:</span> ${D.speed}</div>
+      <div><span>שיקום אחרי הפלה:</span> ${fmtMoney(D.repair * upv('crew') * (perk('repair') ? 0.7 : 1))}</div>${D.stealth < 1 ? '<div><span>חמקנות:</span> גבוהה</div>' : ''}</div></div>`;
   }).join('');
   const am = WORDER.map(k => { const W = WEAPONS[k]; return `<div class="slotRow"><div class="nm">${W.name}<small>${W.desc}</small></div><b>${W.free ? '∞' : S.ammo[k] || 0}</b></div>`; }).join('');
   const ups = UPGRADES.map(u => `<div class="slotRow"><div class="nm">${u.name}</div><span class="note">${u.show(upv(u.id))}</span></div>`).join('');
   return `<div class="sec">הרחפנים שלך</div><div class="grid">${dr}</div>
     <div class="sec">מלאי תחמושת</div><div class="card">${am}<div class="slotRow"><div class="nm">תקיפת מטוס<small>פצצה כבדה ממטוס קרב, 7 שניות אחרי הקריאה</small></div><b>${S.air}</b></div></div>
     <div class="sec">מערכות מותקנות</div><div class="card">${ups}</div>
-    <div class="sec">סטטיסטיקה</div><div class="card"><div class="stat"><div><span>הצלחות:</span> ${S.stats.done}</div><div><span>כישלונות:</span> ${S.stats.failed}</div><div><span>הרווחתם:</span> ${fmtMoney(S.stats.earned)}</div><div><span>חוסלו:</span> ${S.stats.kills}</div></div></div>`;
+    <p class="note">דרגה, יכולות, הישגים וסטטיסטיקה — בלשונית ״טייס״.</p>`;
 }
+function pilotHTML() {
+  const i = rankIdx(S.xp), cur = RANKS[i][0], nx = RANKS[i + 1], pts = perkPts();
+  const bar = nx ? (S.xp - cur) / (nx[0] - cur) : 1;
+  const perks = PERKS.map(p => { const lv = perk(p.id), can = pts > 0 && lv < p.max;
+    return `<div class="card"><h3>${p.name}</h3><p>${p.desc}</p><div class="row"><div class="lvl">${Array.from({ length: p.max }, (_, k) => `<i class="${k < lv ? 'f' : ''}"></i>`).join('')}</div>
+      ${lv >= p.max ? '<span class="tag g">רמה מרבית</span>' : `<button class="btn sm pri" ${can ? '' : 'disabled'} onclick="UI.perk('${p.id}')">שדרוג (נקודה)</button>`}</div></div>`; }).join('');
+  const got = ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
+  const ach = ACHIEVEMENTS.map(a => { const on = !!S.ach[a.id]; return `<div class="card" style="${on ? 'border-color:var(--acc2)' : 'opacity:.55'}"><h3><span class="ic" style="${on ? 'color:var(--gold)' : 'color:var(--dim)'}">${on ? a.icon : '🔒'}</span>${a.name}</h3><p>${a.desc}</p></div>`; }).join('');
+  const st = S.stats, h = Math.floor(st.time / 3600), m = Math.floor(st.time % 3600 / 60), totStars = Object.values(S.stars).reduce((a, b) => a + b, 0);
+  const types = MORDER.map(t => `<div><span>${MTYPES[t].name}:</span> ${st.types[t] || 0}</div>`).join('');
+  return `<div class="card"><h3><span class="ic">✪</span>${rankOf(S.xp)}</h3>
+      <div class="row"><span class="note">ניסיון: ${S.xp.toLocaleString('en-US')}${nx ? ` / ${nx[0].toLocaleString('en-US')} — הדרגה הבאה: ${nx[1]}` : ' — הדרגה הגבוהה ביותר'}</span></div>
+      <div style="height:8px;border-radius:4px;background:#1b2822;overflow:hidden"><div style="height:100%;width:${Math.round(bar * 100)}%;background:var(--acc2)"></div></div>
+      <p class="note">ניסיון מקבלים על כל משימה — יותר על קושי גבוה, כוכבים והישגים. כל דרגה חדשה נותנת נקודת יכולת.</p></div>
+    <div class="sec">יכולות — ${pts > 0 ? `<span style="color:var(--gold)">${pts} נקודות פנויות</span>` : 'אין נקודות פנויות'}</div><div class="grid">${perks}</div>
+    <div class="sec">הישגים — ${got}/${ACHIEVEMENTS.length} <small class="note">(כל הישג: +${ACH_XP} ניסיון)</small></div><div class="grid">${ach}</div>
+    <div class="sec">סטטיסטיקה</div><div class="card"><div class="stat"><div><span>הצלחות:</span> ${st.done}</div><div><span>כישלונות:</span> ${st.failed}</div><div><span>זמן טיסה:</span> ${h ? h + ' ש׳ ' : ''}${m} דק׳</div><div><span>הרווחתם:</span> ${fmtMoney(st.earned)}</div>
+      <div><span>חמושים שחוסלו:</span> ${st.kills}</div><div><span>אזרחים שנפגעו:</span> ${st.civ}</div><div><span>כוכבים שנאספו:</span> ${st.stars}</div><div><span>כוכבי מערכה:</span> ${totStars}/${ZORDER.length * 15}</div>
+      <div><span>רצף נוכחי:</span> ${st.streak}</div><div><span>רצף שיא:</span> ${st.bestStreak}</div><div><span>משימות נקיות:</span> ${st.cleanWins}</div><div><span>הצלחות עם תפנית:</span> ${st.twistWins}</div></div>
+      <div class="sec" style="margin-top:6px">הצלחות לפי סוג</div><div class="stat">${types}</div></div>`;
+}
+UI.perk = id => { const p = PERKS.find(x => x.id === id); if (perkPts() <= 0 || perk(id) >= p.max) return; S.perks[id] = perk(id) + 1; SFX.buy(); save(); toast(`${p.name}: רמה ${S.perks[id]}`); showBase('pilot'); };
 function shopHTML() {
   const m = S.money, cls = maxOwnedCls();
   const drones = DORDER.filter(k => !S.drones[k]).map(k => {
     const D = DRONES[k];
     return `<div class="card"><h3><span class="ic">✈</span>${D.name} <small class="note">${D.type}</small></h3><p>${D.desc}</p>
       <div class="tags"><span class="tag">מטען ${D.pay} ק״ג</span><span class="tag">עמידות ${D.hp}</span><span class="tag">חיישן ${D.sensor} מ׳</span>${D.cls >= 2 ? '<span class="tag g">טילים ומקלע</span>' : ''}${D.cls >= 3 ? '<span class="tag g">פצצות</span>' : ''}${D.stealth < 1 ? '<span class="tag g">חמקן</span>' : ''}</div>
-      <div class="row"><span class="price">${fmtMoney(D.price)}</span><button class="btn sm pri" ${m < D.price ? 'disabled' : ''} onclick="UI.buyDrone('${k}')">קנייה</button></div></div>`;
+      <div class="row"><span class="price">${fmtMoney(priceOf(D.price))}</span><button class="btn sm pri" ${m < priceOf(D.price) ? 'disabled' : ''} onclick="UI.buyDrone('${k}')">קנייה</button></div></div>`;
   }).join('') || '<p class="note">יש לכם את כל הרחפנים.</p>';
   const clsTxt = ['', 'כל רחפן', 'מ״בז״ ומעלה', 'מ״עיט״ ומעלה'];
   const ammo = WORDER.filter(k => !WEAPONS[k].free).map(k => {
     const W = WEAPONS[k];
     return `<div class="card"><h3>${W.name}</h3><p>${W.desc}</p>
       <div class="tags"><span class="tag">במלאי: ${S.ammo[k] || 0}</span><span class="tag ${cls < W.cls ? 'w' : ''}">${clsTxt[W.cls]}</span></div>
-      <div class="row"><span class="price">${fmtMoney(W.price)} ל־${W.pack}</span><button class="btn sm pri" ${m < W.price ? 'disabled' : ''} onclick="UI.buyAmmo('${k}')">קנייה</button></div></div>`;
+      <div class="row"><span class="price">${fmtMoney(priceOf(W.price))} ל־${W.pack}</span><button class="btn sm pri" ${m < priceOf(W.price) ? 'disabled' : ''} onclick="UI.buyAmmo('${k}')">קנייה</button></div></div>`;
   }).join('') + `<div class="card"><h3>תקיפת מטוס</h3><p>מטוס קרב מטיל פצצה כבדה על נקודת הכוונת, 7 שניות אחרי הקריאה. הרס גדול — היזהרו מכוחות קרובים.</p>
       <div class="tags"><span class="tag">במלאי: ${S.air}</span><span class="tag">כל רחפן</span></div>
-      <div class="row"><span class="price">${fmtMoney(AIRSTRIKE_PRICE)}</span><button class="btn sm pri" ${m < AIRSTRIKE_PRICE ? 'disabled' : ''} onclick="UI.buyAir()">קנייה</button></div></div>`;
+      <div class="row"><span class="price">${fmtMoney(priceOf(AIRSTRIKE_PRICE))}</span><button class="btn sm pri" ${m < priceOf(AIRSTRIKE_PRICE) ? 'disabled' : ''} onclick="UI.buyAir()">קנייה</button></div></div>`;
   const upCard = u => {
     const lv = S.up[u.id] || 0, nx = u.levels[lv + 1];
     return `<div class="card"><h3>${u.name}</h3><p>${u.desc}</p>
       <div class="row"><div class="lvl">${u.levels.slice(1).map((_, i) => `<i class="${i < lv ? 'f' : ''}"></i>`).join('')}</div><span class="note">${u.show(upv(u.id))}${nx ? ' ← ' + u.show(nx.v) : ''}</span></div>
-      <div class="row">${nx ? `<span class="price">${fmtMoney(nx.price)}</span><button class="btn sm pri" ${m < nx.price ? 'disabled' : ''} onclick="UI.buyUp('${u.id}')">${lv ? 'שדרוג' : 'קנייה'}</button>` : '<span class="tag g">רמה מרבית</span>'}</div></div>`;
+      <div class="row">${nx ? `<span class="price">${fmtMoney(priceOf(nx.price))}</span><button class="btn sm pri" ${m < priceOf(nx.price) ? 'disabled' : ''} onclick="UI.buyUp('${u.id}')">${lv ? 'שדרוג' : 'קנייה'}</button>` : '<span class="tag g">רמה מרבית</span>'}</div></div>`;
   };
-  return `<div class="sec">רחפנים</div><div class="grid">${drones}</div>
+  return `${perk('haggle') ? `<p class="note" style="color:var(--acc)">קשרים ברכש: ${perk('haggle') * 10}% הנחה על הכול</p>` : ''}<div class="sec">רחפנים</div><div class="grid">${drones}</div>
     <div class="sec">נשק ותחמושת</div><div class="grid">${ammo}</div>
     <div class="sec">חיישנים ומצלמות</div><div class="grid">${UPGRADES.filter(u => u.cat === 'sensor').map(upCard).join('')}</div>
     <div class="sec">תמיכה ועמידות</div><div class="grid">${UPGRADES.filter(u => u.cat === 'support').map(upCard).join('')}</div>`;
 }
-function pay(price) { if (S.money < price) return false; S.money -= price; SFX.buy(); save(); return true; }
+function pay(price) { price = priceOf(price); if (S.money < price) return false; S.money -= price; SFX.buy(); save(); return true; }
 UI.buyDrone = k => { if (pay(DRONES[k].price)) { S.drones[k] = 1; toast(`נקנה: ${DRONES[k].name}`); showBase('shop'); } };
 UI.buyAmmo = k => { const W = WEAPONS[k]; if (pay(W.price)) { S.ammo[k] = (S.ammo[k] || 0) + W.pack; toast(`נקנו ${W.pack} × ${W.name}`); showBase('shop'); } };
 UI.buyAir = () => { if (pay(AIRSTRIKE_PRICE)) { S.air++; toast('נקנתה תקיפת מטוס'); showBase('shop'); } };
@@ -2823,12 +3276,13 @@ UI.reroll = () => { S.boards[S.region] = null; ensureBoard(); save(); SFX.click(
 
 /* ---------- תדריך ---------- */
 let BR = null;
-const compatible = did => WORDER.filter(k => WEAPONS[k].cls <= DRONES[did].cls);
+const restricted = card => !!(card && (card.mods || []).includes('restrict'));
+const compatible = (did, card) => WORDER.filter(k => WEAPONS[k].cls <= DRONES[did].cls && !(restricted(card) && HEAVY.includes(k)));
 const kgTxt = v => (Math.round(v * 10) / 10).toLocaleString('en-US');
 const loadKg = L => Object.entries(L).reduce((a, [k, n]) => a + n * WEAPONS[k].wt, 0);
 const stockOf = k => WEAPONS[k].free ? Infinity : (S.ammo[k] || 0);
-function defaultLoad(did) { // החימוש האחרון שנבחר לרחפן הזה; אם אין — קצת מכל מה שיש במלאי, ואת השאר ברימונים
-  const D = DRONES[did], c = compatible(did), L = {};
+function defaultLoad(did, card) { // החימוש האחרון שנבחר לרחפן הזה; אם אין — קצת מכל מה שיש במלאי, ואת השאר ברימונים
+  const D = { pay: payOf(did) }, c = compatible(did, card), L = {};
   const last = S.lastLoad && S.lastLoad[did];
   if (last) { // מתאימים למלאי ולמשקל הנוכחיים
     for (const k of WORDER) { if (!last[k] || !c.includes(k)) continue; let n = Math.min(last[k], stockOf(k)); while (n > 0 && loadKg(L) + n * WEAPONS[k].wt > D.pay + 1e-9) n -= WEAPONS[k].step; if (n > 0) L[k] = n; }
@@ -2839,35 +3293,42 @@ function defaultLoad(did) { // החימוש האחרון שנבחר לרחפן �
   add('grenade', Math.min(10, Math.floor(D.pay - loadKg(L))));
   return L;
 }
-function maxAdd(k) { const W = WEAPONS[k], free = DRONES[BR.drone].pay - loadKg(BR.load) + 1e-9, n = BR.load[k] || 0; return Math.max(0, Math.min(Math.floor(free / (W.wt * W.step)) * W.step, stockOf(k) - n)); }
+function maxAdd(k) { const W = WEAPONS[k], free = payOf(BR.drone) - loadKg(BR.load) + 1e-9, n = BR.load[k] || 0; return Math.max(0, Math.min(Math.floor(free / (W.wt * W.step)) * W.step, stockOf(k) - n)); }
 UI.brief = i => {
   auInit();
   const card = S.boards[S.region][i], did = S.drones[S.lastDrone] ? S.lastDrone : 'wasp';
-  BR = { i, card, diff: S.lastDiff[card.type] || 0, drone: did, load: defaultLoad(did) };
+  BR = { i, card, diff: S.lastDiff[card.type] || 0, drone: did, load: defaultLoad(did, card) };
   renderBrief(false);
 };
-UI.briefCamp = () => {
+UI.briefCamp = i => {
   auInit();
-  const card = campCard(S.region); if (!card) return; const did = S.drones[S.lastDrone] ? S.lastDrone : 'wasp';
-  BR = { camp: true, card, diff: card.diff, drone: did, load: defaultLoad(did) };
+  const card = campCard(S.region, i); if (!card) return; const did = S.drones[S.lastDrone] ? S.lastDrone : 'wasp';
+  BR = { camp: true, card, diff: card.diff, drone: did, load: defaultLoad(did, card) };
   renderBrief(false);
 };
 function renderBrief(keep) {
-  const { card, diff } = BR, T = MTYPES[card.type], Df = DIFFS[diff], D = DRONES[BR.drone], used = loadKg(BR.load), night = card.tod === 'night';
+  const { card, diff } = BR, T = MTYPES[card.type], Df = DIFFS[diff], D = Object.assign({}, DRONES[BR.drone], { pay: payOf(BR.drone) }), used = loadKg(BR.load), night = card.tod === 'night';
+  for (const k of Object.keys(BR.load)) if (!compatible(BR.drone, card).includes(k)) delete BR.load[k];
   const diffs = BR.camp ? `<button class="diff on" style="grid-column:span 5">${Df.name} — קבוע בשלב מערכה</button>` : DIFFS.map((d, i) => `<button class="diff ${i === diff ? 'on' : ''}" onclick="UI.setDiff(${i})">${d.name}</button>`).join('');
   const drones = DORDER.filter(k => S.drones[k]).map(k => { const d = DRONES[k]; return `<button class="dopt ${k === BR.drone ? 'on' : ''}" onclick="UI.setDrone('${k}')"><span><b>${d.name}</b> <small>${d.type}</small></span><small>מטען ${d.pay} ק״ג · עמידות ${Math.round(d.hp * upv('armor'))}</small></button>`; }).join('');
-  const rows = compatible(BR.drone).map(k => {
+  const rows = compatible(BR.drone, card).map(k => {
     const W = WEAPONS[k], n = BR.load[k] || 0, st = stockOf(k), can = maxAdd(k) >= W.step;
     return `<div class="slotRow"><div class="nm">${W.name}<small>${W.free ? 'ללא הגבלה במלאי' : 'במלאי: ' + st} · ${W.step > 1 ? `${kgTxt(W.wt * W.step)} ק״ג ל־${W.step} כדורים` : `${kgTxt(W.wt)} ק״ג ליחידה`}</small></div>
       <div class="step"><button onclick="UI.load('${k}',-1)" ${n <= 0 ? 'disabled' : ''}>−</button><b style="min-width:30px">${n}</b><button onclick="UI.load('${k}',1)" ${can ? '' : 'disabled'}>+</button><button onclick="UI.load('${k}',99)" ${can ? '' : 'disabled'} style="width:auto;padding:0 8px;font-size:12px">מקס</button></div>
       <span class="note" style="min-width:52px;text-align:left">${kgTxt(n * W.wt)} ק״ג</span></div>`;
   }).join('');
   const missing = WORDER.filter(k => WEAPONS[k].cls > D.cls).map(k => WEAPONS[k].short);
+  const cb = cardBonus(card), best = card.camp ? S.stars[starKey(card.zone, card.stage)] || 0 : 0;
+  const conds = (card.mods || []).map(k => `<div class="slotRow"><div class="nm"><b style="color:var(--warn)">${MODS[k].icon} ${MODS[k].name}</b><small>${MODS[k].desc}</small></div><span class="price">+${Math.round(MODS[k].bonus * 100)}%</span></div>`).join('')
+    + (night ? `<div class="slotRow"><div class="nm"><b style="color:#a9b8ff">☾ לילה</b><small>חושך — המצלמה התרמית חיונית. טילי כתף מתקשים לאתר את הרחפן.</small></div><span class="price">+${Math.round(NIGHT_BONUS * 100)}%</span></div>` : '');
   showModal(`<button class="x" onclick="hideModal()" aria-label="סגירה">✕</button><h2>${T.icon} ${T.name} — ${card.camp ? `שלב ${card.stage + 1}: ` : 'מבצע '}׳${esc(card.name)}׳</h2>
-    <div class="tags" style="margin:6px 0 10px"><span class="tag">${ZONES[card.zone].name} · ${ZONES[card.zone].desc}</span><span class="tag ${night ? 'n' : ''}">${TOD_TXT[card.tod]}</span></div>
+    <div class="tags" style="margin:6px 0 10px"><span class="tag">${ZONES[card.zone].name} · ${ZONES[card.zone].desc}</span><span class="tag ${night ? 'n' : card.tod !== 'day' ? 'w' : ''}">${TOD_TXT[card.tod]}</span>${card.replay ? `<span class="tag g">משחק חוזר · שיא: ${starsTxt(best)}</span>` : ''}</div>
     <p class="note" style="font-size:14px;color:#c4d2c8">${T.desc}</p>
+    ${conds ? `<div class="sec">תנאי משימה</div><div class="card" style="padding:4px 12px">${conds}</div>` : ''}
+    <div class="sec">כוכבים</div><div class="card" style="padding:8px 12px;gap:3px;font-size:13.5px"><div>★ השלמת המשימה</div><div>★ בלי פגיעה באזרחים ובכוחותינו</div><div>★ אתגר: ${CHALLENGES[card.ch || 'nodmg'].text}</div></div>
+    <p class="note">ניסיון לדרגה הבאה, ובמשימות מערכה — בונוס על כל כוכב חדש.${restricted(card) ? ' <b style="color:var(--warn)">אזור רגיש: פצצות ותקיפות מטוס לא זמינות.</b>' : ''}</p>
     <div class="sec">רמת קושי</div><div class="diffs">${diffs}</div>
-    <div class="stat"><div><span>תגמול:</span> <b class="price">${fmtMoney(T.base * Df.mult * (card.camp ? CAMP_MULT : 1))}</b> + בונוסים</div><div><span>כוח אויב:</span> ${Df.force}</div><div><span>נ״מ:</span> ${aaLabel(diff, card.zone)}</div><div><span>זמן:</span> ${diff <= 1 ? 'נדיב' : diff <= 2 ? 'רגיל' : 'לחוץ'}</div></div>
+    <div class="stat"><div><span>תגמול:</span> <b class="price">${fmtMoney(T.base * Df.mult * (card.camp && !card.replay ? CAMP_MULT : 1))}</b> + ${cb ? `${Math.round(cb * 100)}% תנאים + ` : ''}בונוסים</div><div><span>כוח אויב:</span> ${Df.force}</div><div><span>נ״מ:</span> ${aaLabel(diff, card.zone)}</div><div><span>זמן:</span> ${diff <= 1 ? 'נדיב' : diff <= 2 ? 'רגיל' : 'לחוץ'}</div></div>
     ${night && !upv('thermal') ? '<p class="note" style="color:var(--warn)">משימת לילה — בלי מצלמה תרמית כמעט לא רואים.</p>' : ''}
     ${Df.aa * ZONES[card.zone].aa >= 1.5 ? '<p class="note" style="color:var(--warn)">ייתכנו טילי כתף באזור — כשמופיעה התרעה, לוחצים על ״נוריות״.</p>' : ''}
     <p class="note">רמת הנ״מ תלויה באזור: בעזה לאויב כמעט אין אמצעים, בלבנון הרבה, ובתימן ובאיראן בינוני.</p>
@@ -2875,11 +3336,11 @@ function renderBrief(keep) {
     <div class="sec">חימוש — משקל ${kgTxt(used)}/${D.pay} ק״ג</div>
     <div style="height:8px;border-radius:4px;background:#1b2822;overflow:hidden;margin-bottom:6px"><div style="height:100%;width:${Math.min(100, used / D.pay * 100)}%;background:${used / D.pay > 0.9 ? 'var(--warn)' : 'var(--acc2)'}"></div></div>${rows}
     ${missing.length ? `<p class="note">לא נתמך ב״${D.name}״: ${missing.join(', ')}</p>` : ''}
-    <p class="note">תחמושת שלא תנוצל תחזור למלאי. נוריות: ${upv('flares')} · תקיפות מטוס במלאי: ${S.air}</p>
+    <p class="note">תחמושת שלא תנוצל תחזור למלאי. נוריות: ${upv('flares') + perk('flares')} · תקיפות מטוס במלאי: ${restricted(card) ? 'אסורות במשימה' : S.air}</p>
     <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" style="flex:1" ${used < 1 ? 'disabled' : ''} onclick="UI.launch()">המראה ▶</button><button class="btn" onclick="hideModal()">ביטול</button></div>`, keep);
 }
 UI.setDiff = i => { BR.diff = i; renderBrief(true); };
-UI.setDrone = k => { BR.drone = k; BR.load = defaultLoad(k); renderBrief(true); };
+UI.setDrone = k => { BR.drone = k; BR.load = defaultLoad(k, BR.card); renderBrief(true); };
 UI.load = (k, d) => { // d: 1 / -1 צעד אחד, 99 = כמה שנכנס
   const W = WEAPONS[k], n = BR.load[k] || 0;
   if (d < 0) BR.load[k] = Math.max(0, n - W.step); else BR.load[k] = n + (d === 99 ? maxAdd(k) : Math.min(W.step, maxAdd(k)));
@@ -2890,53 +3351,80 @@ UI.launch = () => {
   if (!lo.length) return;
   if (!BR.camp) S.lastDiff[BR.card.type] = BR.diff; S.lastDrone = BR.drone; S.lastLoad = S.lastLoad || {}; S.lastLoad[BR.drone] = Object.assign({}, BR.load); save();
   hideModal(); hideScreen();
-  startMission(BR.card, BR.diff, BR.drone, lo); M.src = BR.camp ? { camp: S.region } : { board: S.region, i: BR.i };
+  startMission(BR.card, BR.diff, BR.drone, lo); M.src = BR.camp ? { camp: S.region, stage: BR.card.stage } : { board: S.region, i: BR.i };
 };
 
 /* ---------- סיכום משימה ---------- */
+const STAR_BONUS = 250;
+function computeStars() {
+  if (!M.win) return [false, false, false];
+  return [true, M.stats.civ === 0 && M.stats.ff === 0, !!(M.ch && CHALLENGES[M.ch].ok())];
+}
 function computeResult() {
   const base = Math.round(MTYPES[M.type].base * M.Df.mult), lines = []; let total = 0;
+  const stars = computeStars(), sn = stars.filter(Boolean).length;
   if (M.win) {
     lines.push([`תגמול משימה (${M.Df.name})`, base]); total += base;
-    if (M.card.camp) { const cb = Math.round(base * (CAMP_MULT - 1)); lines.push(['תוספת שלב מערכה', cb]); total += cb;
+    const first = M.card.camp && !M.card.replay;
+    if (first) { const cb = Math.round(base * (CAMP_MULT - 1)); lines.push(['תוספת שלב מערכה', cb]); total += cb;
       if (M.card.stage === CAMPAIGN[M.zone].stages.length - 1 && S.camp[M.zone] <= M.card.stage) { lines.push([`סיום המערכה ב${ZONES[M.zone].name}`, CAMP_BONUS]); total += CAMP_BONUS; } }
     if (M.type !== 'recon') { const tb = Math.round(base * 0.25 * clamp(M.timeLeft / M.total, 0, 1)); if (tb > 0) { lines.push(['בונוס זמן', tb]); total += tb; } }
     for (const b of M.bonus) { const v = Math.round(base * b.f); lines.push([b.text, v]); total += v; }
+    for (const k of M.mods) { const v = Math.round(base * MODS[k].bonus); lines.push([`תנאי משימה: ${MODS[k].name}`, v]); total += v; }
+    if (M.tod === 'night') { const v = Math.round(base * NIGHT_BONUS); lines.push(['משימת לילה', v]); total += v; }
+    if (M.card.camp) { const prev = S.stars[starKey(M.zone, M.card.stage)] || 0, nw = Math.max(0, sn - prev); if (nw) { const v = nw * STAR_BONUS * (M.diff + 1); lines.push([`כוכבים חדשים במערכה (${nw})`, v]); total += v; } }
     if (M.stats.civ) { const p = -Math.round(base * Math.min(0.4, M.stats.civ * 0.08)); lines.push([`פגיעה באזרחים (${M.stats.civ})`, p]); total += p; }
     if (M.stats.ff) { const p = -Math.round(base * Math.min(0.6, M.stats.ff * 0.15)); lines.push([`ירי על כוחותינו (${M.stats.ff})`, p]); total += p; }
   } else lines.push(['המשימה נכשלה — אין תגמול', 0]);
-  const rep = Math.round((drone.down ? drone.D.repair : drone.D.repair * (1 - drone.hp / drone.mhp)) * upv('crew'));
+  const rep = Math.round((drone.down ? drone.D.repair : drone.D.repair * (1 - drone.hp / drone.mhp)) * upv('crew') * (perk('repair') ? 0.7 : 1));
   if (rep > 0) { lines.push([drone.down ? 'שיקום הרחפן שהופל' : 'תיקון נזקים לרחפן', -rep]); total -= rep; }
-  return { lines, total };
+  const xp = M.win ? Math.round((60 + 50 * M.diff) * (1 + 0.3 * sn) + (M.tw ? 40 : 0) + M.mods.length * 25) : 20;
+  return { lines, total, stars, sn, xp };
 }
 function showDebrief() {
   if (!M || M.applied) return; M.applied = true;
   paused = false; hideModal();
-  const r = computeResult(), before = rankOf(S.stats.done);
+  const r = computeResult(), rk0 = rankIdx(S.xp), st = S.stats;
   S.money += r.total;
   const used = [];
   for (const s of loadout) { const u = s.max - s.n; if (u > 0) used.push(`${WEAPONS[s.w].short} ${u}`); if (!WEAPONS[s.w].free) S.ammo[s.w] = Math.max(0, (S.ammo[s.w] || 0) - u); }
   if (M.airUsed) used.push(`מטוס ${M.airUsed}`);
-  if (M.win) { S.stats.done++; S.stats.earned += Math.max(0, r.total); if (M.src && M.src.camp) { const r = M.src.camp, before = ZORDER.filter(regionOpen); S.camp[r] = Math.max(S.camp[r], M.card.stage + 1); M.newRegions = ZORDER.filter(x => regionOpen(x) && !before.includes(x)); }
-    else if (M.src) S.boards[M.src.board][M.src.i] = newCard(M.type, M.src.board); } else S.stats.failed++;
-  S.stats.kills += M.stats.kills; S.stats.civ += M.stats.civ;
+  let prevStars = 0;
+  if (M.win) { st.done++; st.earned += Math.max(0, r.total); st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); st.types[M.type] = (st.types[M.type] || 0) + 1; st.stars += r.sn;
+    if (!M.stats.civ && !M.stats.ff) st.cleanWins++; if (M.tw) st.twistWins++;
+    if (M.src && M.src.camp) { const z = M.src.camp, k = starKey(z, M.card.stage), before = ZORDER.filter(regionOpen); prevStars = S.stars[k] || 0; S.stars[k] = Math.max(prevStars, r.sn); S.camp[z] = Math.max(S.camp[z], M.card.stage + 1); M.newRegions = ZORDER.filter(x => regionOpen(x) && !before.includes(x)); }
+    else if (M.src) S.boards[M.src.board][M.src.i] = newCard(M.type, M.src.board); } else { st.failed++; st.streak = 0; }
+  st.kills += M.stats.kills; st.civ += M.stats.civ; st.time += M.t;
+  S.xp += r.xp;
+  const ctx = { win: M.win, stars: r.sn }, newAch = [];
+  for (const a of ACHIEVEMENTS) { if (S.ach[a.id]) continue; let ok = false; try { ok = a.test(ctx); } catch (e) { } if (ok) { S.ach[a.id] = Date.now(); S.xp += ACH_XP; newAch.push(a); } }
+  const rk1 = rankIdx(S.xp);
   save();
-  const after = rankOf(S.stats.done);
   $('hud').classList.add('hidden');
+  const CH = M.ch ? CHALLENGES[M.ch].text : '';
+  const starRows = [['השלמת המשימה', r.stars[0]], ['בלי פגיעה באזרחים ובכוחותינו', r.stars[1]], ['אתגר: ' + CH, r.stars[2]]]
+    .map(([t, ok]) => `<div style="color:${ok ? 'var(--gold)' : 'var(--dim)'}">${ok ? '★' : '☆'} ${esc(t)}</div>`).join('');
   showScreen(`<div class="wrap" style="max-width:560px"><div class="card" style="margin-top:5vh">
     <h2 class="${M.win ? 'pos' : 'neg'}" style="margin:0">${M.win ? '✔ המשימה הושלמה' : '✖ המשימה נכשלה'}</h2>
     ${!M.win ? `<p style="margin:2px 0">${esc(M.reason)}</p>` : ''}
-    <p class="note">מבצע ׳${esc(M.card.name)}׳ · ${MTYPES[M.type].name} · ${M.Df.name}</p>
+    <p class="note">מבצע ׳${esc(M.card.name)}׳ · ${MTYPES[M.type].name} · ${M.Df.name}${M.mods.length ? ' · ' + M.mods.map(k => MODS[k].name).join(', ') : ''}${M.tw ? ' · תפנית: ' + TWIST_INFO[M.tw.id].name : ''}</p>
+    <div style="font-size:34px;letter-spacing:6px;color:var(--gold);text-align:center;line-height:1.1">${starsTxt(r.sn)}</div>
+    <div style="font-size:13.5px;display:flex;flex-direction:column;gap:2px;margin:4px 0 2px">${starRows}</div>
+    ${M.card.camp && M.win && r.sn > prevStars && prevStars ? `<p class="pos" style="margin:2px 0;font-weight:700">שיא חדש לשלב: ${starsTxt(r.sn)}</p>` : ''}
     <table class="res">${r.lines.map(([t, v]) => `<tr><td>${esc(t)}</td><td class="${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}">${v > 0 ? '+' : ''}${fmtMoney(v)}</td></tr>`).join('')}
       <tr><td><b>סה״כ</b></td><td class="${r.total >= 0 ? 'pos' : 'neg'}"><b>${r.total > 0 ? '+' : ''}${fmtMoney(r.total)}</b></td></tr></table>
-    <div class="stat"><div><span>חוסלו:</span> ${M.stats.kills}</div><div><span>אזרחים שנפגעו:</span> ${M.stats.civ}</div><div><span>תחמושת:</span> ${used.join(', ') || 'לא נורתה'}</div><div><span>תקציב:</span> ${fmtMoney(S.money)}</div></div>
-    ${after !== before ? `<p class="pos" style="font-weight:700">דרגה חדשה: ${after}!</p>` : ''}
+    <div class="stat"><div><span>חוסלו:</span> ${M.stats.kills}</div><div><span>אזרחים שנפגעו:</span> ${M.stats.civ}</div><div><span>תחמושת:</span> ${used.join(', ') || 'לא נורתה'}</div><div><span>תקציב:</span> ${fmtMoney(S.money)}</div>
+      <div><span>ניסיון:</span> <b class="pos">+${r.xp + newAch.length * ACH_XP}</b></div><div><span>דרגה:</span> ${rankOf(S.xp)}</div></div>
+    ${rk1 > rk0 ? `<p class="pos" style="font-weight:700">דרגה חדשה: ${rankOf(S.xp)}! קיבלתם ${rk1 - rk0 > 1 ? rk1 - rk0 + ' נקודות' : 'נקודת'} יכולת — בלשונית ״טייס״.</p>` : ''}
+    ${newAch.map(a => `<p style="margin:4px 0;font-weight:700;color:var(--gold)">${a.icon} הישג חדש: ${a.name} <small class="note">— ${a.desc}</small></p>`).join('')}
     ${M.newRegions && M.newRegions.length ? `<p class="pos" style="font-weight:700">נפתח אזור חדש: ${M.newRegions.map(r => ZONES[r].name).join(', ')}!</p>` : ''}
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" style="flex:1" onclick="UI.toBase()">חזרה לבסיס</button>${!M.win && M.src ? '<button class="btn" onclick="UI.retry()">ניסיון חוזר</button>' : ''}</div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" style="flex:1" onclick="UI.toBase()">חזרה לבסיס</button>${M.src && (!M.win || M.src.camp) ? `<button class="btn" onclick="UI.retry()">${M.win ? 'שוב, לשיפור כוכבים' : 'ניסיון חוזר'}</button>` : ''}${rk1 > rk0 ? '<button class="btn" onclick="UI.toPilot()">יכולות</button>' : ''}</div>
   </div></div>`);
+  if (newAch.length) setTimeout(() => SFX.buy(), 400);
 }
 UI.toBase = () => { demoInit(); showBase('missions'); };
-UI.retry = () => { const src = M && M.src; demoInit(); showBase('missions'); if (!src) return; if (src.camp) UI.briefCamp(); else UI.brief(src.i); };
+UI.toPilot = () => { demoInit(); showBase('pilot'); };
+UI.retry = () => { const src = M && M.src; demoInit(); showBase('missions'); if (!src) return; if (src.camp) { if (S.region !== src.camp) S.region = src.camp; UI.briefCamp(src.stage); } else UI.brief(src.i); };
 
 /* ---------- הגדרות, עזרה, הפסקה ---------- */
 UI.settings = () => {
@@ -2969,6 +3457,16 @@ UI.help = () => showModal(`<button class="x" onclick="closeModal()" aria-label="
   <li>ארבעה אזורים: עזה, לבנון, תימן ואיראן. בכל אזור מערכה של 5 שלבים, וכל אזור נפתח אחרי 3 שלבים באזור הקודם.</li>
   <li>בשלבי מערכה הקושי קבוע והתגמול גבוה יותר. במשימות הנוספות אתם בוחרים את הקושי.</li>
   <li>אם נגמרת כל התחמושת לפני שהשלמתם את היעדים — המשימה נכשלת. קחו מספיק!</li></ul>
+  <h3>תנאי משימה ותפניות</h3><ul>
+  <li>לכל משימה יכולים להיות תנאים קשים: גשם, ערפל, סופת חול, רוח חזקה, שיבוש GPS, זמן קצר או ״אזור רגיש״ בלי פצצות. כל תנאי מוסיף לתגמול.</li>
+  <li>ברוח חזקה רימונים ופצצות נסחפים. העיגול הכחול ״נחיתה״ מראה איפה הם ייפלו בפועל — כוונו כך שהוא יהיה על המטרה.</li>
+  <li>בערפל רואים רק מגובה נמוך. בלילה ובערפל טילי כתף מתקשים לאתר את הרחפן.</li>
+  <li>באמצע משימה יכולה להגיע תפנית: מפקד שבורח במנהרה, אמבולנס חשוד, מטרה דחופה, כוח במארב, ילדים ליד היעד, פגיעה ברחפן או תגבורת. היא מוסיפה יעד בונוס.</li>
+  <li>אמבולנס חשוד: סמנו את מי שעולה אליו. אם עלו חמושים — עצרו אותו. אם פצועים — תנו לו לעבור.</li></ul>
+  <h3>כוכבים, דרגות והישגים</h3><ul>
+  <li>בכל משימה שלושה כוכבים: השלמה, בלי פגיעה באזרחים ובכוחותינו, ואתגר שמופיע בתדריך.</li>
+  <li>אפשר לשחק שוב שלבי מערכה שהושלמו כדי לשפר כוכבים — כל כוכב חדש שווה בונוס.</li>
+  <li>כל משימה נותנת ניסיון. דרגה חדשה נותנת נקודת יכולת (לשונית ״טייס״), והישגים נותנים עוד ניסיון.</li></ul>
   <h3>טיפים</h3><ul>
   <li>לכל נשק יש זמן מעוף, והמטרה יכולה לזוז בינתיים. לרכבים בתנועה עדיפה תחמושת משוטטת, או טיל עם מסמן לייזר.</li>
   <li>רק בזום רואים מי מחזיק נשק. פגיעה באזרחים מורידה מהתגמול.</li>
