@@ -49,7 +49,14 @@
   `kids` (ילדים ליד יעד — מחכים), `hit` (רסיס, מצלמה רועדת `M.shaky`), `reinf` (טנדרי תגבורת). התנהגות מיוחדת של ישות: `e.ai(e, dt)`; תווית: `e.lbl`; סימון מיוחד: `e.tag`; כוחות של תפנית: `e.tw`.
 - **כוכבים** (`computeStars`, `CHALLENGES`, `card.ch`): השלמה, בלי פגיעה באזרחים/בכוחותינו, ואתגר. כוכבי מערכה נשמרים ב־`S.stars['אזור:שלב']`; שלב שהושלם אפשר לשחק שוב (`campCard(r, i)`), כוכב חדש = `STAR_BONUS`.
 - **ניסיון ודרגות** (`S.xp`, `RANKS`, `rankIdx`): כל דרגה נותנת נקודת יכולת (`perkPts`). **יכולות** (`PERKS`, `perk(id)`, `S.perks`). **הישגים** (`ACHIEVEMENTS`, `S.ach`, +`ACH_XP`). לשונית ״טייס״ (`pilotHTML`) עם סטטיסטיקה (`S.stats`).
-- **שמירה**: `localStorage` (`dsSave`, גרסה 3: `xp`, `perks`, `ach`, `stars`, ו־`stats` מורחב; שמירות גרסה 1–2 משודרגות), הגדרות ב־`dsSettings`.
+- **תחבולות אויב**: פיתיונות (`addDecoy`, `e.decoy`, זיהוי ב־`identify` — קר בתרמי או זום x8), רשתות הסוואה (`t.camo`), תצפיתנים (`placeSpotters`, `updSpotters`, `M.heard` לפי `droneNoise`),
+  מגן אנושי (`placeShields`), החלפת רכב בסיור (`MIS.recon.swap`, `v.riOff`), שיבוש (`placeEW`, `updJam`, `M.jam`, `jamLock`), רחפני נפץ (`spawnEDrones`, `role: 'edrone'`).
+- **ציוד חדש**: `smoke` (`M.smokes`, `smokeBlocks` — האויב לא רואה דרכו), `illum` (`M.illums`, `darkOverlay`), `decoyd` (`M.decoyD` מושך נ״מ), `swarm`, `blade` (פגיעה רק בנעול), `glide`.
+  רחפן `fiber` (חסין לשיבוש/GPS — `gpsOn`, רצועה `leashClamp`). חיישנים: `radar`, `sigint`, `quiet`. מצלמת FPV (`fpvShot`, `drawFPV`), פלטות תרמי (`SET.thPal`, `thermalPalette`).
+- **פרטים**: עקבות (`M.tracks`), שריפות (`M.fires`, `igniteNear`), ציפורים (`M.birds`), קישוטים (`buildDeco`), רטט (`vib`), הילוך איטי (`slowmo`, `M.slowT`), הערכת נזק לפני/אחרי (`snap`, `M.bda`).
+- **סיפור**: מפקד יריב לכל אזור (`S.nem`, `nemOf`, `nemEscaped`, `nemKilled`), לוח מודיעין (`S.intel`, `INTEL_PIECES`) שפותח את `MIS.boss` (״ראש הרשת״, `bossCard`).
+  דמויות בקשר: `hq()` (מגדלור) ו־`sop()` (עין). לחץ בינלאומי `S.pressure` → `pressureLvl`, `heavyBanned`, `airBanned`.
+- **שמירה**: `localStorage` (`dsSave`, גרסה 4: `xp`, `perks`, `ach`, `stars`, `nem`, `intel`, `pressure`; שמירות גרסה 1–3 משודרגות), הגדרות ב־`dsSettings` (כולל `fpv`, `vib`, `thPal`).
 
 ## הנחיות
 - ממשק בעברית, ערכת צבעים כהה טקטית, חייב לעבוד טוב בטלפון (מגע, צביטה לזום, לאורך ולרוחב) וגם במחשב (עכבר ומקלדת).

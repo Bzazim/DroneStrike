@@ -41,6 +41,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #msgs{position:absolute;top:calc(56px + env(safe-area-inset-top));left:calc(132px + env(safe-area-inset-left));right:calc(6px + env(safe-area-inset-right));display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .msg{background:rgba(6,12,9,.84);border-inline-start:3px solid var(--acc);padding:5px 10px;border-radius:6px;font-size:12.5px;line-height:1.35;transition:opacity .6s}
 @media (min-width:900px) and (min-height:521px){#msgs{left:50%;right:auto;transform:translateX(-50%);width:min(480px,46vw);top:calc(98px + env(safe-area-inset-top));align-items:center}.msg{font-size:13px;text-align:center}}
+.msg.hq{border-color:#b48cff;color:#e8dcff}.msg.sop{border-color:#7cc8ff;color:#d8efff}
 .msg.warn{border-color:var(--warn)}.msg.bad{border-color:var(--bad);color:#ffd6d3}.msg.friend{border-color:var(--friend);color:#d5eeff}.msg.good{border-color:var(--acc);color:#d4ffe4}
 #mini{position:absolute;left:calc(6px + env(safe-area-inset-left));top:calc(56px + env(safe-area-inset-top));width:118px;height:118px;border:1px solid var(--line2);border-radius:8px;background:#000}
 #leftCol{position:absolute;left:calc(6px + env(safe-area-inset-left));top:calc(182px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
@@ -176,7 +177,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
    DroneStrike — משחק מפעיל רחפנים. קובץ יחיד, בלי ספריות ובלי build.
    ===================================================================== */
 const GAME_NAME = 'DroneStrike';
-const SAVE_KEY = 'dsSave', SET_KEY = 'dsSettings', SAVE_VERSION = 3;
+const SAVE_KEY = 'dsSave', SET_KEY = 'dsSettings', SAVE_VERSION = 4;
 const WORLD = 1500;          // גודל המפה ביחידות (בערך מטרים)
 const VIEW_UNITS = 640;      // כמה יחידות רואים בצד הקצר של המסך בזום x1
 
@@ -221,7 +222,21 @@ const WEAPONS = {
 Object.assign(WEAPONS.gun, { radius: 1.3, dmg: 45, light: 0.12, spread: 1.1, cd: 0.085 });
 WEAPONS.hmg50 = { name: 'מקלע 0.5', short: '0.5', cls: 2, radius: 1.8, dmg: 95, light: 0.55, bdmg: 0.1, flight: 0.55, spread: 1.0, cd: 0.16, wt: 0.12, step: 25, price: 160, pack: 100, auto: true, big: true,
   desc: 'מקלע כבד 12.7 מ״מ: הורג בבטחה, פוגע גם ברכבים קלים ובמשגרים. כל כדור שוקל יותר.' };
-const WORDER = ['grenade', 'gun', 'hmg50', 'missile', 'loiter', 'bomb', 'bunker'];
+Object.assign(WEAPONS, {
+  smoke: { name: 'רימון עשן', short: 'עשן', cls: 1, radius: 0, dmg: 0, light: 0, bdmg: 0, flight: 2.4, spread: 1.5, cd: 1, wt: 1, step: 1, price: 120, pack: 4, smoke: true,
+    desc: 'מסך עשן לחיפוי על כוחותינו: האויב לא רואה ולא פוגע דרכו כ־45 שניות. נסחף עם הרוח.' },
+  illum: { name: 'זיקוק תאורה', short: 'תאורה', cls: 1, radius: 0, dmg: 0, light: 0, bdmg: 0, flight: 1.5, spread: 3, cd: 1, wt: 0.5, step: 1, price: 100, pack: 4, illum: true,
+    desc: 'מאיר אזור גדול בלילה למשך 40 שניות — רואים בלי תרמי.' },
+  decoyd: { name: 'רחפן פיתיון', short: 'פיתיון', cls: 1, radius: 0, dmg: 0, light: 0, bdmg: 0, flight: 0.1, spread: 0, cd: 2, wt: 2, step: 1, price: 350, pack: 1, decoyd: true,
+    desc: 'רחפן קטן שחג מעל נקודת הכוונת 30 שניות ומושך אליו את ירי הנ״מ וטילי הכתף.' },
+  swarm: { name: 'נחיל FPV', short: 'נחיל', cls: 2, radius: 3.5, dmg: 210, light: 1, bdmg: 0.4, flight: 3.6, spread: 0.3, cd: 3, wt: 7, step: 1, price: 900, pack: 1, track: true, swarm: 4,
+    desc: 'ארבעה רחפני FPV מתאבדים בבת אחת: כל אחד ננעל על מטרה אחרת סביב הכוונת.' },
+  blade: { name: 'טיל ״להבים״', short: 'להבים', cls: 2, radius: 1, dmg: 520, light: 1, bdmg: 0.15, flight: 2.4, spread: 0.2, cd: 1.6, wt: 5, step: 1, price: 700, pack: 1, track: true, blade: true,
+    desc: 'בלי ראש נפץ: פוגע רק במטרה שננעל עליה, בלי פיצוץ ובלי נזק לסביבה. מצוין ליד אזרחים.' },
+  glide: { name: 'פצצת דאייה', short: 'דאייה', cls: 3, radius: 13, dmg: 400, light: 1.1, bdmg: 1.4, flight: 8, spread: 1.1, cd: 3, wt: 9, step: 1, price: 450, pack: 1, glide: true,
+    desc: 'קלה וזולה מפצצה רגילה ולא מאבדת דיוק מגובה רב, אבל דואה זמן רב ונסחפת עם הרוח.' },
+});
+const WORDER = ['grenade', 'gun', 'hmg50', 'missile', 'loiter', 'blade', 'swarm', 'bomb', 'glide', 'bunker', 'smoke', 'illum', 'decoyd'];
 
 const DRONES = {
   wasp: { name: 'צרעה', type: 'רחפן סיור קטן', cls: 1, pay: 14, hp: 60, speed: 30, orbit: 110, sensor: 400, price: 0, repair: 250, stealth: 1,
@@ -243,19 +258,26 @@ Object.assign(DRONES, {
   phantom: { name: 'רפאים', type: 'מזל״ט חמקן מתקדם', cls: 3, pay: 100, hp: 200, speed: 62, orbit: 210, sensor: 760, price: 42000, repair: 3200, stealth: 0.4, autoFlare: true,
     desc: 'הטוב ביותר: כמעט בלתי נראה, מהיר, מטען גדול, חיישן לטווח ארוך ונוריות אוטומטיות.' },
 });
-const DORDER = ['wasp', 'kite', 'hawk', 'viper', 'eagle', 'thunder', 'shadow', 'phantom'];
+DRONES.fiber = { name: 'סיב', type: 'רחפן סיב אופטי', cls: 2, pay: 22, hp: 80, speed: 34, orbit: 110, sensor: 440, price: 6500, repair: 500, stealth: 0.9, fiber: true, leash: 650, noise: 0.8,
+  desc: 'מחובר בכבל: חסין לשיבוש אלקטרוני ולשיבוש GPS, אבל לא יכול להתרחק יותר מ־650 מ׳ מנקודת השיגור.' };
+Object.assign(DRONES.kite, { noise: 0.75 }); Object.assign(DRONES.thunder, { noise: 1.4 }); Object.assign(DRONES.eagle, { noise: 1.2 });
+Object.assign(DRONES.shadow, { noise: 0.6 }); Object.assign(DRONES.phantom, { noise: 0.5 });
+const DORDER = ['wasp', 'kite', 'hawk', 'fiber', 'viper', 'eagle', 'thunder', 'shadow', 'phantom'];
 
 const UPGRADES = [
   { id: 'zoom', cat: 'sensor', name: 'זום אופטי', desc: 'הגדלה מרבית של המצלמה. זום גבוה מאפשר לזהות נשק מגובה.', levels: [{ v: 8 }, { v: 12, price: 1500 }, { v: 20, price: 4500 }], show: v => 'x' + v },
   { id: 'thermal', cat: 'sensor', name: 'מצלמה תרמית', desc: 'רואים חום: אנשים מתחת לעצים ובלילה. ב־HD רואים גם אנשים בתוך מבנים בבירור. פותח משימות לילה.', levels: [{ v: 0 }, { v: 1, price: 2200 }, { v: 2, price: 4800 }], show: v => ['אין', 'רגילה', 'HD'][v] },
   { id: 'laser', cat: 'sensor', name: 'מסמן לייזר', desc: 'טילים ננעלים על מטרה בתנועה שבכוונת.', levels: [{ v: 0 }, { v: 1, price: 2600 }], show: v => v ? 'מותקן' : 'אין' },
   { id: 'ai', cat: 'sensor', name: 'זיהוי אוטומטי', desc: 'מסמן לבד חמושים ורכבי אויב שנמצאים במסך (בזום מספיק).', levels: [{ v: 0 }, { v: 1, price: 5500 }], show: v => v ? 'מותקן' : 'אין' },
+  { id: 'radar', cat: 'sensor', name: 'מכ״ם SAR', desc: 'מכ״ם שרואה דרך ערפל, גשם וסופת חול: מזג האוויר כמעט לא מסתיר את התמונה.', levels: [{ v: 0 }, { v: 1, price: 5200 }], show: v => v ? 'מותקן' : 'אין' },
+  { id: 'sigint', cat: 'sensor', name: 'יירוט תקשורת', desc: 'מראה מי מדבר בטלפון עכשיו: תצפיתנים, אנשי קשר ומפקדים מסומנים בגל ובסימון אוטומטי.', levels: [{ v: 0 }, { v: 1, price: 3800 }], show: v => v ? 'מותקן' : 'אין' },
   { id: 'stab', cat: 'sensor', name: 'מייצב ירי', desc: 'מקטין בחצי את הפיזור של כל הנשקים.', levels: [{ v: 1 }, { v: 0.55, price: 1800 }], show: v => v < 1 ? 'מותקן' : 'אין' },
   { id: 'armor', cat: 'support', name: 'מיגון', desc: 'הרחפן עמיד יותר לפגיעות.', levels: [{ v: 1 }, { v: 1.25, price: 2000 }, { v: 1.5, price: 5000 }], show: v => '+' + Math.round((v - 1) * 100) + '%' },
   { id: 'flares', cat: 'support', name: 'מטען נוריות', desc: 'נוריות מטעות טילי כתף. יותר נוריות בכל משימה.', levels: [{ v: 3 }, { v: 5, price: 1200 }, { v: 8, price: 3200 }], show: v => v + ' נוריות' },
   { id: 'maws', cat: 'support', name: 'התרעת טילים', desc: 'התרעה מוקדמת יותר על טיל, והנוריות מטעות כמעט תמיד.', levels: [{ v: 0 }, { v: 1, price: 3000 }], show: v => v ? 'מותקן' : 'אין' },
   { id: 'ew', cat: 'support', name: 'לוחמה אלקטרונית', desc: 'מקלעי נ״מ מתקשים לפגוע ברחפן.', levels: [{ v: 1 }, { v: 0.5, price: 4500 }], show: v => v < 1 ? 'מותקן' : 'אין' },
   { id: 'battery', cat: 'support', name: 'סוללה מוגדלת', desc: 'יותר זמן אוויר בכל משימה.', levels: [{ v: 1 }, { v: 1.2, price: 2500 }, { v: 1.4, price: 6000 }], show: v => '+' + Math.round((v - 1) * 100) + '%' },
+  { id: 'quiet', cat: 'support', name: 'מנוע שקט', desc: 'קשה יותר לשמוע את הרחפן: תצפיתנים מגלים אותו רק מקרוב.', levels: [{ v: 1 }, { v: 0.55, price: 3500 }], show: v => v < 1 ? 'מותקן' : 'אין' },
   { id: 'engine', cat: 'support', name: 'מנוע משופר', desc: 'הרחפן מגיע מהר יותר למסלול חדש.', levels: [{ v: 1 }, { v: 1.4, price: 2200 }], show: v => v > 1 ? 'מותקן' : 'אין' },
   { id: 'crew', cat: 'support', name: 'צוות טכני', desc: 'תיקון הרחפן זול ב־40%.', levels: [{ v: 1 }, { v: 0.6, price: 3000 }], show: v => v < 1 ? 'מותקן' : 'אין' },
 ];
@@ -282,7 +304,7 @@ const DIFFS = [
 ];
 function aaLabel(diff, zone) { const v = DIFFS[diff].aa * ZONES[zone].aa; return !v ? 'אין' : v < 0.7 ? 'נמוך' : v < 1.5 ? 'בינוני' : v < 2.5 ? 'גבוה' : 'גבוה מאוד'; }
 const TOD_TXT = { day: 'יום', dawn: 'שחר', dusk: 'דמדומים', night: 'לילה' };
-const TNAME = { tel: 'משגר טילים בליסטיים', uav: 'אתר שיגור כטב״מים', factory: 'מפעל טילים', launcher: 'משגר רקטות', technical: 'טנדר חמוש', cache: 'מצבור נשק', depot: 'מחסן אמצעי לחימה', shaft: 'פיר מנהרה' };
+const TNAME = { hq: 'מפקדה', tel: 'משגר טילים בליסטיים', uav: 'אתר שיגור כטב״מים', factory: 'מפעל טילים', launcher: 'משגר רקטות', technical: 'טנדר חמוש', cache: 'מצבור נשק', depot: 'מחסן אמצעי לחימה', shaft: 'פיר מנהרה' };
 const OPNAMES = ['ברק שקט', 'צל ארוך', 'אבן חדה', 'שחר אדום', 'קשת ירוקה', 'רוח צפונית', 'זאב בודד', 'חול נודד', 'כוכב נופל', 'שועל לילה', 'סלע איתן', 'מים עמוקים', 'להב כחול', 'עין חדה', 'נץ אפור', 'אש קרה', 'גשר אור', 'שער ברזל', 'חוט השני', 'ענן נמוך', 'גל שקט', 'יד ארוכה', 'קו אדום', 'מגדל לבן', 'אלון', 'ברוש', 'רימון', 'תאנה', 'צבר', 'דקל'];
 const OPN_A = ['ברק', 'צל', 'אבן', 'שחר', 'קשת', 'רוח', 'זאב', 'חול', 'כוכב', 'שועל', 'סלע', 'להב', 'נץ', 'אש', 'שער', 'חוט', 'ענן', 'גל', 'קו', 'מגדל', 'עין', 'חץ', 'עוגן', 'פטיש', 'מגן', 'צייד', 'נשר', 'ברד', 'סערה', 'יהלום'];
 const OPN_B = ['שקט', 'ארוך', 'חדה', 'אדום', 'ירוקה', 'צפונית', 'בודד', 'נודד', 'נופל', 'לילה', 'איתן', 'כחול', 'אפור', 'קרה', 'ברזל', 'לבן', 'נמוך', 'שחור', 'עמוק', 'זהב', 'רחוק', 'מהיר', 'חם', 'סמוי', 'אחרון', 'ראשון', 'דרומי', 'שבור', 'נסתר', 'בוער'];
@@ -300,7 +322,7 @@ const MODS = {
   restrict: { name: 'אזור רגיש', icon: '⚠', bonus: 0.6, desc: 'הרבה אזרחים בסביבה: אסור פצצות ואסור תקיפות מטוס. רק נשק מדויק.' },
 };
 const MOD_ORDER = ['rain', 'fog', 'sand', 'wind', 'gps', 'battery', 'restrict'];
-const HEAVY = ['bomb', 'bunker'];
+const HEAVY = ['bomb', 'bunker', 'glide'];
 const NIGHT_BONUS = 0.2;
 function rollMods(zone, type, r) {
   r = r || Math.random;
@@ -313,6 +335,11 @@ function rollMods(zone, type, r) {
   return out;
 }
 const hasMod = k => !!(M && M.mods && M.mods.includes(k));
+const gpsOn = () => hasMod('gps') && !(drone && drone.D.fiber);
+/* לחץ בינלאומי: פגיעה באזרחים מעלה אותו, ומעליו הדרג המדיני מגביל נשק */
+const pressureLvl = () => S && S.pressure >= 65 ? 2 : S && S.pressure >= 35 ? 1 : 0;
+const heavyBanned = () => hasMod('restrict') || pressureLvl() >= 2;
+const airBanned = () => heavyBanned() || pressureLvl() >= 1;
 
 /* ---------- תפניות באמצע משימה ---------- */
 const TWIST_CHANCE = [0.35, 0.5, 0.6, 0.7, 0.8];
@@ -373,6 +400,8 @@ const ACHIEVEMENTS = [
   { id: 'allcamp', icon: '🏅', name: 'כל הגזרות', desc: 'השלימו את המערכות בכל ארבעת האזורים.', test: () => ZORDER.every(r => S.camp[r] >= 5) },
   { id: 'types', icon: '✦', name: 'רב־תכליתי', desc: 'השלימו כל אחד משבעת סוגי המשימות.', test: () => MORDER.every(t => S.stats.types[t]) },
   { id: 'streak5', icon: '➹', name: 'רצף', desc: '5 הצלחות ברצף.', test: () => S.stats.streak >= 5 },
+  { id: 'nemesis', icon: '☠', name: 'סוף הדרך', desc: 'חסלו מפקד יריב בשמו.', test: () => (S.stats.nemKills || 0) >= 1 },
+  { id: 'network', icon: '🕸', name: 'ראש הרשת', desc: 'השלימו משימת ״ראש הרשת״.', test: c => c.win && M.type === 'boss' },
   { id: 'k100', icon: '✕', name: 'מאה', desc: '100 חמושים חוסלו בסך הכול.', test: () => S.stats.kills >= 100 },
   { id: 'rich', icon: '₪', name: 'תקציב גדול', desc: 'הגיעו לתקציב של ₪50,000.', test: () => S.money >= 50000 },
 ];
@@ -382,7 +411,7 @@ let S = null;
 function newSave() {
   return { v: SAVE_VERSION, money: 1500, drones: { wasp: 1 }, ammo: { gun: 0, missile: 0, loiter: 2, bomb: 0, bunker: 0 }, air: 0, up: {},
     stats: newStats(), boards: {}, camp: { gaza: 0, lebanon: 0, yemen: 0, iran: 0 }, region: 'gaza', lastDiff: {}, lastDrone: 'wasp',
-    xp: 0, perks: {}, ach: {}, stars: {} };
+    xp: 0, perks: {}, ach: {}, stars: {}, nem: {}, intel: {}, pressure: 0 };
 }
 function newStats() { return { done: 0, failed: 0, earned: 0, kills: 0, civ: 0, time: 0, stars: 0, streak: 0, bestStreak: 0, cleanWins: 0, twistWins: 0, types: {} }; }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
@@ -393,6 +422,7 @@ function loadSave() {
     if (d.v === 2) { // גרסה 3: ניסיון, יכולות, הישגים, כוכבים ותנאי משימה בכרטיסים
       d.v = 3; d.xp = (d.stats.done || 0) * 150; d.perks = {}; d.ach = {}; d.stars = {}; d.stats = Object.assign(newStats(), d.stats); d.boards = {};
     }
+    if (d.v === 3) { d.v = 4; d.nem = {}; d.intel = {}; d.pressure = 0; } // גרסה 4: מפקדים יריבים, לוח מודיעין ולחץ בינלאומי
     if (d.v === SAVE_VERSION) return d;
   } catch (e) { } return null;
 }
@@ -405,7 +435,7 @@ const priceOf = p => Math.round(p * (1 - 0.1 * perk('haggle')));
 const payOf = did => Math.round(DRONES[did].pay * (1 + 0.1 * perk('payload')) * 10) / 10;
 function maxOwnedCls() { return Math.max(...Object.keys(S.drones).map(k => DRONES[k].cls)); }
 
-let SET = { sound: true, voice: true, vol: 0.8 };
+let SET = { sound: true, voice: true, vol: 0.8, fpv: true, vib: true, thPal: 'wh' };
 try { Object.assign(SET, JSON.parse(localStorage.getItem(SET_KEY)) || {}); } catch (e) { }
 function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) { } }
 
@@ -874,7 +904,7 @@ function label(e) {
   if (e.k === 'p' && e.side === 'enemy' && !e.armed) return 'חשוד לא חמוש';
   if (e.k === 'p' && e.side === 'enemy' && e.gun === 'pistol' && e.role !== 'contact') return 'חמוש באקדח';
   return { civ: 'אזרח', rifle: 'חמוש', guard: 'חמוש', rpg: 'נושא RPG', manpads: 'טיל כתף!', soldier: 'כוחותינו', hostage: 'חטוף', car: 'רכב אזרחי', technical: 'טנדר חמוש', truck: 'משאית',
-    target: 'רכב המטרה', hvt: 'מפקד בכיר', launcher: 'משגר רקטות', tel: 'משגר טילים בליסטיים', uav: 'אתר שיגור כטב״מים', hmg: 'מקלע נ״מ', cache: 'מצבור נשק', shaft: 'פיר מנהרה', crates: 'ארגזי תחמושת' }[e.role] || '?';
+    target: 'רכב המטרה', hvt: 'מפקד בכיר', ew: 'רכב לוחמה אלקטרונית', edrone: 'רחפן נפץ', amb: 'אמבולנס', spotter: 'תצפיתן', launcher: 'משגר רקטות', tel: 'משגר טילים בליסטיים', uav: 'אתר שיגור כטב״מים', hmg: 'מקלע נ״מ', cache: 'מצבור נשק', shaft: 'פיר מנהרה', crates: 'ארגזי תחמושת' }[e.role] || '?';
 }
 
 /* ---------- תנועה על כבישים ---------- */
@@ -963,6 +993,8 @@ function boundaryToward(b, x, y) {
   if (d < 0.01) return { x: clamp(x, b.x, b.x + b.w), y: b.y + b.h + 1.3 };
   return { x: cx + dx / d * 1.3, y: cy + dy / d * 1.3 };
 }
+function smokeBlocks(ax, ay, bx, by) { if (!M || !M.smokes) return false; for (const s of M.smokes) if (s.r > 4 && segDist(s.x, s.y, ax, ay, bx, by).d < s.r * 0.85) return true; return false; }
+function nearestSeen(e, R0) { let best = null, bd = R0; for (const f of FR) { if (!f.alive || f.inside) continue; const d = dist(f.x, f.y, e.x, e.y); if (d < bd && !smokeBlocks(e.x, e.y, f.x, f.y)) { bd = d; best = f; } } return best; }
 function nearestOf(list, x, y, r) { let best = null, bd = r; for (const e of list) { if (!e.alive || e.inside) continue; const d = dist(e.x, e.y, x, y); if (d < bd) { bd = d; best = e; } } return best; }
 function nearestEnemy(x, y, r) { let best = null, bd = r; for (const e of ents) { if (!e.alive || e.inside || e.side !== 'enemy' || e.passive) continue; if (e.k === 'v' && !e.armed) continue; const d = dist(e.x, e.y, x, y); if (d < bd) { bd = d; best = e; } } return best; }
 
@@ -1059,7 +1091,7 @@ function updEnemy(e, dt) {
   const R0 = erange(e);
   if (R0 && e.st !== 'go' && FR.length) {
     if (e.st !== 'fight' || !e.tgt || !e.tgt.alive || e.tgt.inside) {
-      const f = nearestOf(FR, e.x, e.y, R0);
+      const f = nearestSeen(e, R0);
       if (f) { e.st = 'fight'; e.tgt = f; } else if (e.st === 'fight') { e.st = 'post'; e.tgt = null; }
     }
   }
@@ -1071,7 +1103,7 @@ function updEnemy(e, dt) {
     case 'move': if (walkTo(e, e.tx, e.ty, e.run ? 3.3 : 1.4, dt)) { e.st = 'post'; e.run = false; } break;
     case 'fight': {
       const t = e.tgt;
-      if (!t || !t.alive || t.inside || dist(e.x, e.y, t.x, t.y) > R0 * 1.25) { e.st = 'post'; e.tgt = null; break; }
+      if (!t || !t.alive || t.inside || dist(e.x, e.y, t.x, t.y) > R0 * 1.25 || smokeBlocks(e.x, e.y, t.x, t.y)) { e.st = 'post'; e.tgt = null; break; }
       e.ang = angLerp(e.ang, Math.atan2(t.y - e.y, t.x - e.x), dt * 8);
       e.cd -= dt; if (e.cd <= 0) { enemyShoot(e, t); e.cd = e.role === 'rpg' ? rnd(6, 9) : rnd(0.8, 1.6); }
       break;
@@ -1135,7 +1167,7 @@ function updVeh(e, dt) {
       break;
     }
     case 'fight': {
-      const t = nearestOf(FR, e.x, e.y, 140);
+      const t = nearestSeen(e, 140);
       if (!t) { reHunt(e); break; }
       e.cd -= dt;
       if (e.cd <= 0) {
@@ -1268,9 +1300,10 @@ function updAA(e, dt) {
   if (e.burst > 0) {
     e.burst -= dt; e.ft = (e.ft || 0) - dt;
     if (e.ft <= 0) {
-      e.ft = 0.09; const a = Math.atan2(drone.y - e.y, drone.x - e.x) + gauss() * 0.08;
+      const tg = M.decoyD && dist(e.x, e.y, M.decoyD.x, M.decoyD.y) < 450 ? M.decoyD : drone;
+      e.ft = 0.09; const a = Math.atan2(tg.y - e.y, tg.x - e.x) + gauss() * 0.08;
       tracer(e.x, e.y, e.x + Math.cos(a) * 95, e.y + Math.sin(a) * 95, 'aa');
-      if (low && d < rng && chance(0.07 * M.aaAcc * upv('ew') * drone.stealth)) hitDrone(rnd(2, 4), 'מקלע נ״מ');
+      if (tg === drone && low && d < rng && chance(0.07 * M.aaAcc * upv('ew') * drone.stealth)) hitDrone(rnd(2, 4), 'מקלע נ״מ');
     }
     return;
   }
@@ -1291,7 +1324,7 @@ function tryManpads(e, dt) {
   if (dist(e.x, e.y, drone.x, drone.y) > rng) { e.mcd = 1; return; }
   e.mcd = rnd(40, 60) / M.aaAcc; e.ammo--;
   if (!e.marked) { e.marked = true; later(1.2, () => radio('מקור השיגור סומן — חסלו את צוות טיל הכתף', 'warn')); }
-  emiss.push({ sx: e.x, sy: e.y, x: e.x, y: e.y, t: 0, T: upv('maws') ? 5 : 3.4, flared: drone.flareT > 0 });
+  emiss.push({ sx: e.x, sy: e.y, x: e.x, y: e.y, t: 0, T: upv('maws') ? 5 : 3.4, flared: drone.flareT > 0, dec: !!(M.decoyD && dist(e.x, e.y, M.decoyD.x, M.decoyD.y) < 500) });
   SFX.launch(); radio('טיל באוויר! הפעילו נוריות!', 'bad', true); $('objBox').classList.add('hidden');
   for (let i = 0; i < 6; i++) parts.push({ k: 'smoke', x: e.x + gauss(), y: e.y + gauss(), vx: gauss() * 2, vy: gauss() * 2, r: 1.2, gr: 1.4, t: 0, life: rnd(2, 4), a: 0.6 });
   if (drone.D.autoFlare) later(0.7, () => deployFlares(true));
@@ -1299,10 +1332,12 @@ function tryManpads(e, dt) {
 function updEmiss(dt) {
   for (let i = emiss.length - 1; i >= 0; i--) {
     const m = emiss[i]; m.t += dt; const p = Math.pow(Math.min(1, m.t / m.T), 1.3);
-    m.x = lerp(m.sx, drone.x, p); m.y = lerp(m.sy, drone.y, p);
+    const tg = m.dec && M.decoyD ? M.decoyD : drone; if (m.dec && !M.decoyD) m.dec = false;
+    m.x = lerp(m.sx, tg.x, p); m.y = lerp(m.sy, tg.y, p);
     if (chance(dt * 45)) parts.push({ k: 'trail', x: m.x, y: m.y, vx: 0, vy: 0, r: 1.1, gr: 1.4, t: 0, life: 3.5, a: 0.55 });
     if (m.t >= m.T) {
       emiss.splice(i, 1); if (drone.down || M.over) continue;
+      if (m.dec && M.decoyD) { fxExplosion(m.x, m.y, 3, true, 'grenade'); M.decoyD = null; sop('טיל הכתף פגע ברחפן הפיתיון — הרחפן שלנו בסדר', 'good'); continue; }
       if (m.flared && chance(upv('maws') ? 0.98 : 0.9)) radio('הטיל הוטעה ע״י הנוריות', 'good');
       else hitDrone(rnd(28, 38), 'טיל כתף');
     }
@@ -1319,7 +1354,7 @@ function deployFlares(auto) {
 }
 function hitDrone(a, src) {
   if (drone.down || M.over) return;
-  drone.hp -= a; M.dmgTaken = true; staticT = Math.max(staticT, 0.45); shake = Math.min(1.5, shake + 0.6); SFX.hit();
+  drone.hp -= a; M.dmgTaken = true; vib([40, 30, 60]); staticT = Math.max(staticT, 0.45); shake = Math.min(1.5, shake + 0.6); SFX.hit();
   if (drone.hp <= 0) { drone.hp = 0; drone.down = true; staticT = 99; humStop(); say('הרחפן הופל'); endMission(false, `הרחפן הופל (${src})`); return; }
   if (!M.flags['h_' + src]) { M.flags['h_' + src] = true; radio(`הרחפן נפגע מ${src}!`, 'bad'); }
   if (drone.hp < drone.mhp * 0.3 && !M.flags.lowhp) { M.flags.lowhp = true; radio('נזק כבד לרחפן! התרחקו מהאיום', 'bad', true); }
@@ -1330,6 +1365,8 @@ function damage(e, a, src) { if (!e.alive || e.gone) return; e.hp -= a; e.hitT =
 function kill(e, src) {
   if (!e.alive) return;
   e.alive = false; e.hp = 0; e.deadT = 0; e.killedBy = src; e.moving = false;
+  if (e.role === 'edrone') { e.gone = true; fxExplosion(e.x, e.y, 2.5, true, 'grenade'); if (M && src === 'player') { M.stats.kills++; sop(pick(['רחפן הנפץ יורט!', 'יירוט! הרחפן נפל']), 'good'); } return; }
+  if (e.decoy) { fxPuff(e.x, e.y, true); for (let i = 0; i < 10; i++) parts.push({ k: 'smoke', c: 'l', x: e.x + gauss() * 2, y: e.y + gauss() * 2, vx: gauss() * 3, vy: gauss() * 3, r: rnd(1, 2), gr: 1, t: 0, life: rnd(1.5, 3), a: 0.4 }); if (M && src === 'player') sop('זה היה פיתיון מתנפח — התחמושת בוזבזה', 'warn', true); return; }
   if (e.k !== 'p') {
     e.burn = rnd(15, 30); fxExplosion(e.x, e.y, e.k === 'v' ? 6 : 5, true, e.k === 'v' ? 'vehicle' : 'sec');
     if (e.role === 'tel') later(0.4, () => explode(e.x, e.y, 12, 200, { src: 'sec', bdmg: 0.6, fx: 'bomb' }));
@@ -1346,6 +1383,13 @@ function kill(e, src) {
   if (e.side === 'hostage') M.stats.hostDead++;
   if (HOOK().onKill) HOOK().onKill(e, src);
   if (M.tw && M.tw.onKill) M.tw.onKill(e, src);
+  if ((e.hvt || e.tag === 'מפקד' || e.nem || e.boss) && src === 'player') slowmo(1.2);
+  if (e.nem && !M.nemDone) nemKilled();
+  if (src === 'player') {
+    if (e.side === 'civ' && !M.over) { M.civTalk = (M.civTalk || 0) + 1; if (M.civTalk === 1) hq('נפגעו אזרחים. כל העולם מסתכל עלינו — היזהרו!', 'bad', true); else if (M.civTalk === 3) hq('עוד פגיעות באזרחים יגבילו אותנו במשימות הבאות. עצרו וחשבו', 'bad', true); }
+    if (e.side === 'friend' && !M.flags.ffTalk) { M.flags.ffTalk = true; hq('ירי על כוחותינו! לפני כל ירי — בדקו את הכוונת', 'bad', true); }
+    if (e.side === 'enemy' && e.k === 'p') { M.kt = (M.kt || []).filter(t => M.t - t < 4); M.kt.push(M.t); if (M.kt.length === 3) sop(pick(['שלושה בבת אחת — פגיעה מצוינת!', 'יפה מאוד. האזור נקי יותר', 'ירי מדויק!']), 'good'); }
+  }
 }
 function explode(x, y, Rr, dmg, o) {
   o = o || {}; const src = o.src || 'player', bd = o.bdmg === undefined ? 1 : o.bdmg, lt = o.light === undefined ? 1 : o.light;
@@ -1411,7 +1455,8 @@ function fxExplosion(x, y, Rr, quiet, kind) {
   decals.push({ x, y, r: Rr * P.decal, t: 0, crater: P.heave }); if (decals.length > 90) decals.shift();
   const vis = onScreen(x, y, 80);
   if (!quiet || vis) { if (d0) later(d0, () => SFX.boom(Rr * 1.3)); else SFX.boom(Rr); if (!big) SFX.crack(); }
-  if (vis) { const k = () => { shake = Math.min(1.4, shake + Rr / 14); flashT = Math.max(flashT, Math.min(0.3, Rr / 55)); }; if (d0) later(d0, k); else k(); }
+  if (vis) { const k = () => { shake = Math.min(1.4, shake + Rr / 14); flashT = Math.max(flashT, Math.min(0.3, Rr / 55)); if (Rr >= 5) vib(Rr >= 12 ? 70 : 25); }; if (d0) later(d0, k); else k(); }
+  if (M) { scareBirds(x, y, 60 + Rr * 8); if (Rr >= 12 && M.fires) igniteNear(x, y, Rr + 4, 0.3); }
   trimParts();
 }
 function fxPuff(x, y, big) { // פגיעת כדור: אבק שניתז, ניצוצות, ובכבד גם רסיסי קרקע
@@ -1470,6 +1515,7 @@ const curW = () => loadout[selW];
 const aimPoint = () => ({ x: cam.x + sway.x, y: cam.y + sway.y });
 function canTrack(w) { const W = WEAPONS[w]; return !!(W.track || (W.laser && upv('laser'))); }
 function lockCandidate(px) {
+  if (jamLock()) return null;
   const sc = scaleNow(), a = aimPoint(); let best = null, bd = (px || (perk('lockfast') ? 40 : 28)) * DPR / sc;
   for (const e of ents) { if (!e.alive || e.inside || e.gone || e.side === 'friend' || e.side === 'hostage') continue; const d = dist(e.x, e.y, a.x, a.y) - e.r * 0.5; if (d < bd) { bd = d; best = e; } }
   return best;
@@ -1485,16 +1531,28 @@ function fire(auto) {
   if (s.n <= 0) { if (!auto) radio('אין תחמושת מסוג זה — החליפו נשק', 'warn'); return; }
   if (fireCd > 0) return;
   const W = WEAPONS[s.w], a = aimPoint();
-  if (hasMod('restrict') && HEAVY.includes(s.w)) { if (!auto) radio('אזור רגיש — אסור להטיל פצצות', 'warn'); return; }
+  if (heavyBanned() && HEAVY.includes(s.w)) { if (!auto) radio('אסור להטיל פצצות במשימה הזו', 'warn'); return; }
   if (W.radius > 2) {
     const dc = dangerClose(a.x, a.y, W.radius);
-    if (dc && performance.now() - confirmAt > 2500) { confirmAt = performance.now(); radio(`זהירות: ${dc} בטווח הפגיעה! לחצו שוב לאישור`, 'bad'); SFX.alarm(); return; }
+    if (dc && performance.now() - confirmAt > 2500) { confirmAt = performance.now(); radio(`זהירות: ${dc} בטווח הפגיעה! לחצו שוב לאישור`, 'bad'); say(dc === 'כוחותינו' ? 'כוחותינו בקרבת מקום' : 'זהירות, חטופים'); SFX.alarm(); return; }
   }
   confirmAt = 0;
   const lz = M.laser && M.laser.alive && !W.auto && s.w !== 'grenade';
   const lock = lz ? M.laser : canTrack(s.w) ? lockCandidate() : null;
-  const T = W.flight * (drone.altF < 0.85 ? 1.4 : 1) * (s.w === 'loiter' && perk('lockfast') ? 0.8 : 1);
-  const sh = { w: s.w, W, x: a.x, y: a.y, lock, t: T, T, gpsT: lock && hasMod('gps') && chance(0.3) ? T * rnd(0.3, 0.7) : 0 };
+  const T = W.flight * (drone.altF < 0.85 && !W.glide ? 1.4 : 1) * (s.w === 'loiter' && perk('lockfast') ? 0.8 : 1);
+  if (W.decoyd) { // רחפן פיתיון: חג מעל הכוונת ומושך את הנ״מ
+    M.decoyD = { x: a.x, y: a.y, cx: a.x, cy: a.y, t: 30, ang: rnd(TAU) }; s.n--; fireCd = W.cd; M.stats.used[s.w] = (M.stats.used[s.w] || 0) + 1; SFX.launch(); updWeapRow();
+    sop('רחפן הפיתיון באוויר — הנ״מ יירה עליו כ־30 שניות', 'good'); return;
+  }
+  if (W.swarm) { // נחיל: כל רחפן ננעל על מטרה אחרת סביב הכוונת
+    if (jamLock()) { radio('שיבוש אלקטרוני — הנחיל לא יכול להינעל', 'warn'); return; }
+    const c = ents.filter(e => e.alive && !e.inside && !e.gone && e.side === 'enemy' && !e.decoy && (e.k !== 'p' || e.armed) && dist(e.x, e.y, a.x, a.y) < 45).sort((p, q) => (q.marked - p.marked) || dist(p.x, p.y, a.x, a.y) - dist(q.x, q.y, a.x, a.y));
+    for (let i = 0; i < W.swarm; i++) { const L = c.length ? c[i % c.length] : null, t = W.flight + i * 0.35; shots.push({ w: s.w, W, x: L ? L.x : a.x + rnd(-6, 6), y: L ? L.y : a.y + rnd(-6, 6), lock: L, t, T: t, fpv: i === 0 }); }
+    s.n--; fireCd = W.cd; M.stats.used[s.w] = (M.stats.used[s.w] || 0) + 1; SFX.launch(); later(0.2, SFX.launch); SFX.lock(); updWeapRow();
+    sop(c.length ? `נחיל באוויר — ננעל על ${Math.min(c.length, W.swarm)} מטרות` : 'נחיל באוויר — אין מטרות נעולות, פוגע סביב הכוונת', 'good'); return;
+  }
+  if (W.blade && !lock) { radio('טיל ״להבים״ חייב נעילה — כוונו על מטרה', 'warn'); return; }
+  const sh = { w: s.w, W, x: a.x, y: a.y, lock, t: T, T, gpsT: lock && gpsOn() && chance(0.3) ? T * rnd(0.3, 0.7) : 0, fpv: s.w === 'loiter' };
   if (W.auto) { // מקלע: פיזור שגדל באש רציפה, נותב כל כדור שלישי, ופרץ קצר בלחיצה
     M.heat = Math.min(1, (M.heat || 0) + (W.big ? 0.09 : 0.05) * (perk('steady') ? 0.7 : 1)); sh.spm = 1 + 1.6 * M.heat; M.shotN = (M.shotN || 0) + 1; sh.tr = M.shotN % 3 === 0;
     if (!auto) M.burst = W.big ? 4 : 6; else if (M.burst > 0) M.burst--;
@@ -1505,7 +1563,7 @@ function fire(auto) {
   if (lock && !W.auto) SFX.lock();
   updWeapRow();
 }
-function ammoLeft() { return loadout.reduce((a, s) => a + s.n, 0) + (hasMod('restrict') ? 0 : S.air); }
+function ammoLeft() { return loadout.reduce((a, s) => a + s.n, 0) + (airBanned() ? 0 : S.air); }
 function checkAmmo(dt) {
   const left = ammoLeft();
   if (left > 0 && left <= 3 && !M.flags.lowAmmo) { M.flags.lowAmmo = true; radio('התחמושת כמעט נגמרה!', 'warn', true); }
@@ -1515,7 +1573,7 @@ function checkAmmo(dt) {
 }
 function callAir() {
   if (!M || M.over || drone.down) return;
-  if (hasMod('restrict')) { radio('אזור רגיש — תקיפות מטוס אסורות במשימה הזו', 'warn'); return; }
+  if (airBanned()) { radio(heavyBanned() && hasMod('restrict') ? 'אזור רגיש — תקיפות מטוס אסורות במשימה הזו' : 'הלחץ הבינלאומי גבוה — הדרג המדיני לא מאשר תקיפות מטוס', 'warn'); return; }
   if (S.air <= 0) { radio('אין תקיפות מטוס במלאי — אפשר לקנות בחנות', 'warn'); return; }
   const a = aimPoint(), dc = dangerClose(a.x, a.y, 24);
   if (dc && performance.now() - confirmAt > 2500) { confirmAt = performance.now(); radio(`זהירות: ${dc} בטווח! לחצו שוב לאישור`, 'bad'); SFX.alarm(); return; }
@@ -1534,15 +1592,23 @@ function updShots(dt) {
 /* סחיפה ברוח: רימונים ופצצות לא מונחים זזים עם הרוח לפי זמן הנפילה (מקלעים, טילים מונחים ומטוס כמעט לא) */
 function windDrift(s) {
   if (!s.W || s.air || s.lock || s.W.auto || s.W.track) return { x: 0, y: 0 };
-  const k = (s.w === 'grenade' ? 0.5 : s.w === 'missile' ? 0.12 : 0.3) * (s.T || 1);
+  const k = (s.w === 'grenade' || s.w === 'smoke' ? 0.5 : s.w === 'missile' ? 0.12 : s.w === 'glide' ? 0.17 : s.w === 'illum' ? 0.8 : 0.3) * (s.T || 1);
   return { x: WIND.x * k, y: WIND.y * k };
 }
 function impact(s) {
-  const W = s.W; let sp = W.spread * (s.spm || 1) * (s.air ? 1 : upv('stab')) * (drone && drone.altF < 0.85 && !s.air ? 1.3 : 1); if (s.lock) sp *= hasMod('gps') ? 0.9 : 0.3;
-  if (hasMod('gps') && (W.laser || W.track) && !s.lock) sp *= 1.4;
+  if (s.fpv && SET.fpv !== false && s === fpvShot()) { staticT = Math.max(staticT, 0.5); flashT = Math.max(flashT, 0.15); }
+  const W = s.W; let sp = W.spread * (s.spm || 1) * (s.air ? 1 : upv('stab')) * (drone && drone.altF < 0.85 && !s.air && !W.glide ? 1.3 : 1); if (s.lock) sp *= gpsOn() ? 0.9 : 0.3;
+  if (gpsOn() && (W.laser || W.track) && !s.lock) sp *= 1.4;
+  if (W.blade) { // בלי פיצוץ: פגיעה רק במטרה הנעולה
+    const t = s.lock && s.lock.alive ? s.lock : nearestOf(ents.filter(e => !e.gone), s.x, s.y, 1.5);
+    fxPuff(s.x, s.y, true); SFX.crack(); if (t) { damage(t, W.dmg, 'player'); if (t.k === 'v' && !t.alive) radio('פגיעה ישירה ברכב — בלי נזק לסביבה', 'good'); } return;
+  }
   if (hasMod('sand') && !W.auto && !W.track) sp *= 1.25;
+  if (M && M.jam) sp *= 1 + M.jam * 0.8;
   const dr = windDrift(s);
   const x = s.x + gauss() * sp + dr.x, y = s.y + gauss() * sp + dr.y;
+  if (W.smoke) { M.smokes.push({ x, y, r: 0.5, R: 17, t: 45 }); fxPuff(x, y, false); sop('מסך עשן מתפתח', 'good'); return; }
+  if (W.illum) { M.illums.push({ x, y, z: 1, t: 40 }); SFX.flare(); sop('זיקוק תאורה באוויר', 'good'); return; }
   explode(x, y, W.radius, W.dmg, { src: 'player', bdmg: W.bdmg, light: W.light, small: !!W.auto, big: !!W.big, fx: s.air ? 'air' : s.w === 'loiter' ? 'missile' : s.w });
 }
 
@@ -1570,6 +1636,7 @@ function doMark() {
   radio('אין מטרה בכוונת — כוונו על אדם, רכב או מבנה', 'warn');
 }
 function markEnt(e, silent) {
+  if (!silent && ((e.k === 's' && e.decoy) || (e.dec && e.dec.alive && !e.idd))) { identify(e); SFX.lock(); if (!e.idd && !(e.of && e.of.idd)) return; }
   const was = e.marked; e.marked = true;
   if (!silent) { SFX.lock(); radio((was ? 'מסומן: ' : 'זוהה: ') + label(e), e.side === 'enemy' ? 'bad' : e.side === 'civ' ? '' : 'friend'); }
   if (HOOK().onMark) HOOK().onMark(e, silent);
@@ -1639,11 +1706,16 @@ MIS.strike = {
       const ir = (38 + M.diff * 12) * (perk('intel') ? 0.7 : 1), a = rnd(TAU), o = rnd(0, ir * 0.75);
       tg.intel = { x: tg.x + Math.cos(a) * o, y: tg.y + Math.sin(a) * o, r: ir };
       M.targets.push(tg);
+      if (tg.k === 's' && DECOY_ROLES.includes(tg.role) && M.diff >= 1 && chance(0.25 + M.diff * 0.1)) addDecoy(tg, ir);
+      if (tg.k === 's' && M.diff >= 1 && chance(0.2 + M.diff * 0.05)) tg.camo = true;
       const g = Math.round((rint(1, 2) + M.diff * 0.6) * M.Df.en);
       for (let k = 0; k < g; k++) { const q = WD.freeSpot(tg.x + rnd(-16, 16), tg.y + rnd(-16, 16), 6); const e = mkP('enemy', chance(0.2) && M.diff >= 1 ? 'rpg' : 'rifle', q.x, q.y, { st: 'post' }); if (chance(0.4)) e.patrol = WD.freeSpot(q.x + rnd(-14, 14), q.y + rnd(-14, 14), 4); }
     }
     for (let k = Math.round(3 * M.Df.en); k > 0; k--) { const q = WD.freeSpot(c.x + rnd(-220, 220), c.y + rnd(-220, 220), 20); mkP('enemy', 'rifle', q.x, q.y, { st: 'post', patrol: WD.freeSpot(q.x + rnd(-25, 25), q.y + rnd(-25, 25), 6) }); }
     placeAA(c.x, c.y, 230);
+    placeSpotters(c.x, c.y, 200, [0, 1, 2, 2, 3][M.diff]);
+    M.shields = M.diff >= 2 || (M.diff === 1 && chance(0.4)) ? placeShields(M.diff >= 3 ? 2 : 1) : 0;
+    if (M.diff >= 2 && M.zone !== 'gaza' && chance(0.5)) placeEW(c.x, c.y, 200);
     M.timeLeft = (150 + M.targets.length * 45) * M.Df.time * upv('battery');
     M.objs = M.targets.map((t, i) => ({ id: 't' + i, text: `${TNAME[t.role]} — יעד ${i + 1}` }));
     if (M.diff >= 2) { M.objs.push({ id: 'hvt', text: 'בונוס: חיסול מפקד בכיר שנמלט', opt: true, hidden: true }); later(rnd(35, 65), () => MIS.strike.hvt()); }
@@ -1657,21 +1729,25 @@ MIS.strike = {
     let far = -1; for (let t = 0; t < 80; t++) { const k = WD.randNode(60), N = WD.nodes[k]; if (dist(N.x, N.y, q.x, q.y) > 650) { far = k; break; } }
     if (far < 0) return;
     const r = WD.route(q.na, far); if (!r || r.length < 2) return;
-    const v = mkV('enemy', 'hvt', 0, 0, { vmax: 10, st: 'drive', marked: true, hvt: true, off: 2.6 });
+    const N = nemOf(M.zone);
+    const v = mkV('enemy', 'hvt', 0, 0, { vmax: 10, st: 'drive', marked: true, hvt: true, nem: true, off: 2.6, tag: `׳${N.name}׳`, lbl: `רכב של ׳${N.name}׳` });
+    v.hp = v.mhp = Math.round(130 * (1 + 0.35 * (N.lvl - 1)));
     setRoute(v, r); const p = roadPos(v); v.x = p.x; v.y = p.y; v.ang = p.ang;
-    v.onEnd = () => { if (v.alive && !M.over) { setObj('hvt', { fail: true }); radio('המפקד נמלט מהגזרה', 'warn'); v.alive = false; v.gone = true; if (M.endAt) M.endAt = Math.min(M.endAt, M.t + 1.5); } };
-    M.hvt = v; setObj('hvt', { hidden: false });
-    radio('מודיעין: מפקד בכיר נמלט ברכב לבן — מסומן במסגרת צהובה. חסלו אותו לפני שייצא מהגזרה!', 'warn', true);
+    v.onEnd = () => { if (v.alive && !M.over) { setObj('hvt', { fail: true }); v.alive = false; v.gone = true; nemEscaped(); if (M.endAt) M.endAt = Math.min(M.endAt, M.t + 1.5); } };
+    M.hvt = v; setObj('hvt', { hidden: false, text: `בונוס: חיסול ׳${N.name}׳ שנמלט` });
+    radio(`מודיעין: ׳${N.name}׳ נמלט ברכב — מסומן במסגרת צהובה.${N.esc ? ` הוא כבר ברח ${N.esc} פעמים, והרכב שלו ממוגן יותר.` : ''} חסלו אותו לפני שייצא מהגזרה!`, 'warn', true);
   },
   update() {
     let left = 0;
     M.targets.forEach((t, i) => {
-      if (!t.revealed && (t.k === 'b' ? !t.b.ruined : t.alive) && zoomEff() >= 2 && inView(t.x, t.y, 0.08)) {
+      if (!t.revealed && (t.k === 'b' ? !t.b.ruined : t.alive) && zoomEff() >= 2 && inView(t.x, t.y, 0.08) && (!t.camo || thermal || zoomEff() >= 7)) {
         t.revealed = true; if (t.k === 'b') t.b.label = TNAME[t.role];
-        radio(`זוהה יעד ${i + 1}: ${TNAME[t.role]} — השמידו אותו!`, 'good'); SFX.lock();
+        if (t.dec && t.dec.alive) radio(`זוהו שני ${TNAME[t.role]} ביעד ${i + 1} — אחד מהם פיתיון! סמנו אותם בתרמי כדי לדעת`, 'warn');
+        else radio(`זוהה יעד ${i + 1}: ${TNAME[t.role]}${t.camo ? ' מתחת לרשת הסוואה' : ''} — השמידו אותו!`, 'good');
+        SFX.lock();
       }
       const dead = t.k === 'b' ? t.b.ruined : !t.alive, o = M.objs.find(o => o.id === 't' + i);
-      if (dead && !o.done) { o.done = true; renderObjs(); radio(`${TNAME[t.role]} הושמד!`, 'good'); }
+      if (dead && !o.done) { o.done = true; renderObjs(); radio(`${TNAME[t.role]} הושמד!`, 'good'); say('מטרה הושמדה'); }
       if (!dead) left++;
     });
     if (!left && !M.endAt) {
@@ -1714,7 +1790,11 @@ MIS.cas = {
     }
     M.techAt = M.diff >= 2 ? sq.total * rnd(0.4, 0.6) : -1;
     M.huntAt = M.diff >= 1 ? sq.total * rnd(0.25, 0.45) : -1;
+    M.edAt = M.diff >= 1 ? sq.total * rnd(0.5, 0.75) : -1;
     placeAA(mid.x, mid.y, 260);
+    placeSpotters(mid.x, mid.y, 250, [0, 1, 1, 2, 2][M.diff]);
+    if (M.diff >= 2) placeShields(1);
+    if (M.diff >= 3 && M.zone !== 'gaza' && chance(0.4)) placeEW(mid.x, mid.y, 250);
     M.maxDead = [3, 3, 2, 2, 1][M.diff];
     M.timeLeft = (sq.total / sq.spd * 1.6 + 75) * M.Df.time * upv('battery');
     M.objs = [{ id: 'reach', text: 'ליוו את כוח ׳נמר׳ עד נקודת היעד' }, { id: 'loss', text: `שמרו על הכוח: עד ${M.maxDead} הרוגים (0)` }, { id: 'clean', text: 'בונוס: בלי פגיעה באזרחים', opt: true }];
@@ -1724,6 +1804,7 @@ MIS.cas = {
     const sq = M.sq;
     if (M.huntAt > 0 && sq.prog >= M.huntAt) { M.huntAt = -1; spawnHunters(sq, 2 + M.diff, 'כוח ׳נמר׳: חמושים מתקרבים מהצד!'); }
     if (M.techAt > 0 && sq.prog >= M.techAt) { M.techAt = -1; spawnTechnical(sq); }
+    if (M.edAt > 0 && sq.prog >= M.edAt) { M.edAt = -1; spawnEDrones(1 + Math.ceil(M.diff / 2), sq, 'כוח ׳נמר׳: רחפני נפץ בדרך אלינו! יירטו אותם — מקלע, רימון או משוטטת'); }
     const dead = M.stats.friendDead, o = M.objs.find(o => o.id === 'loss'), txt = `שמרו על הכוח: עד ${M.maxDead} הרוגים (${dead})`;
     if (o.text !== txt) { o.text = txt; renderObjs(); }
     const pct = Math.round(sq.prog / sq.total * 100), rt = `ליוו את כוח ׳נמר׳ עד נקודת היעד (${pct}%)`, ro = M.objs.find(o => o.id === 'reach');
@@ -1767,6 +1848,7 @@ MIS.rescue = {
       else if (chance(0.6)) { const p = boundaryToward(b, b.x - 30, b.y + b.h / 2); for (let i = rint(1, 3); i > 0; i--) mkP('civ', 'civ', p.x + rnd(-2, 2), p.y + rnd(-2, 2), { st: 'stand', t: rnd(1, 5) }); }
     }
     placeAA(c.x, c.y, 240);
+    placeSpotters(c.x, c.y, 200, [0, 1, 1, 2, 2][M.diff]);
     M.phase = 'find';
     M.timeLeft = (110 + M.cands.length * 22) * M.Df.time * upv('battery');
     M.objs = [{ id: 'find', text: 'אתרו את בניין החטופים וסמנו אותו' }, { id: 'cover', text: 'חפו על כוח החילוץ בדרך לבניין' }, { id: 'ext', text: 'ליוו את הכוח והחטופים למסוק' }, { id: 'safe', text: `החטופים בחיים (${nh}/${nh})` }];
@@ -1831,6 +1913,7 @@ MIS.rescue = {
     radio('כוח ׳ברק׳: יש לנו את החטופים! יוצאים לנקודת האיסוף', 'friend', true);
     spawnHunters(sq, 2 + M.diff, null);
     if (M.diff >= 2) spawnTechnical(sq, 'טנדר חמוש רודף אחרי הכוח!');
+    if (M.diff >= 2) later(rnd(8, 15), () => { if (!M.over) spawnEDrones(2, sq, 'רחפני נפץ בדרך לכוח החילוץ! יירטו אותם'); });
   },
   board() {
     if (M.over) return;
@@ -1859,9 +1942,10 @@ MIS.recon = {
     M.stopDone = [];
     const car = mkV('enemy', 'target', 0, 0, { vmax: 7.5, st: 'drive', marked: true, passive: true, off: 2.6 });
     setRoute(car, path); const p = roadPos(car); car.x = p.x; car.y = p.y; car.ang = p.ang;
+    M.path = path; M.swapAt = M.diff >= 1 && M.stops.length > 1 && chance(0.35 + M.diff * 0.12) ? rint(0, M.stops.length - 2) : -1;
     car.stopAt = v => {
-      const i = M.stops.indexOf(v.ri); if (i < 0 || M.stopDone[i] || v.ri === path.length - 1) return false;
-      M.stopDone[i] = true; v.st = 'stop'; v.stopT = rnd(14, 18); MIS.recon.meet(v, false); return true;
+      const ri = v.ri + (v.riOff || 0), i = M.stops.indexOf(ri); if (i < 0 || M.stopDone[i] || ri === path.length - 1) return false;
+      M.stopDone[i] = true; v.st = 'stop'; v.stopT = rnd(14, 18); MIS.recon.meet(v, false); if (i === M.swapAt) MIS.recon.swap(v); return true;
     };
     car.onEnd = v => MIS.recon.meet(v, true);
     M.tcar = car; M.lock = true; M.lostT = 0; M.lostMax = [25, 20, 16, 12, 9][M.diff];
@@ -1871,6 +1955,7 @@ MIS.recon = {
     const len = cum[cum.length - 1];
     M.focus = { x: car.x, y: car.y }; M.area = { x: car.x, y: car.y };
     const mid = WD.nodes[path[Math.floor(path.length / 2)]]; placeAA(mid.x, mid.y, 280);
+    if (M.diff >= 2 && M.zone !== 'gaza' && chance(0.35)) placeEW(mid.x, mid.y, 250);
     M.timeLeft = ((len / 7.2 + M.stops.length * 17 + 25) * 1.3 + 20) * upv('battery');
     M.objs = [{ id: 'track', text: 'עקבו אחרי רכב המטרה עד היעד הסופי' }, { id: 'lost', text: `אל תאבדו מגע יותר מ־${M.lostMax} שניות ברצף` },
       { id: 'contacts', text: 'בונוס: סמנו אנשי קשר חמושים (0)', opt: true }, { id: 'strike', text: 'בונוס: השמדת הרכב ביעד הסופי', opt: true, hidden: true }];
@@ -1890,6 +1975,22 @@ MIS.recon = {
       setObj('track', { done: true }); setObj('lost', { done: true }); M.finalT = 22; setObj('strike', { hidden: false });
       radio('הרכב הגיע ליעד הסופי. אושרה תקיפה על הרכב — בונוס אם תשמידו אותו בתוך 20 שניות', 'good', true);
     } else radio('הרכב עצר — סמנו את מי שנפגש איתו', 'warn');
+  },
+  swap(v) { // המטרה עוברת לרכב אחר בעצירה, והרכב המקורי ממשיך כהטעיה
+    const q = WD.nearestRoad(v.x + rnd(-30, 30), v.y + rnd(-30, 30)); if (!q || dist(q.x, q.y, v.x, v.y) < 10) return;
+    const v2 = mkV('enemy', 'target', 0, 0, { vmax: 8, st: 'park', passive: true, off: 2.6, col: pick(['#8a8f96', '#2e3135', '#9b2d2d', '#3c5a7a']), lbl: x => M.tcar === x ? 'רכב המטרה' : 'רכב חונה' }); placeOnEdge(v2, q, q.t, 3.2);
+    const pas = mkP('enemy', 'contact', v.x + 2, v.y + 2, { armed: false, passive: true, lbl: 'נוסע שעובר רכב' });
+    pas.ai = (e, dt) => { if (e.gone) return true; if (walkTo(e, v2.x, v2.y, 1.6, dt) || dist(e.x, e.y, v2.x, v2.y) < 2.5) e.gone = true; return true; };
+    v.onGo = () => {
+      if (M.over || !v2.alive) return;
+      const n2 = WD.nodeNear(v2.x, v2.y), rest = M.path.slice(v.ri), r1 = WD.route(n2, rest[0]); if (!r1) return;
+      const r2 = r1.concat(rest.slice(1)); setRoute(v2, r2); v2.riOff = M.path.length - r2.length; v2.st = 'drive';
+      v2.stopAt = v.stopAt; v2.onEnd = v.onEnd; v.stopAt = null; v.onEnd = null; v.route = null;
+      v.role = 'car'; v.side = 'civ'; v.decoy = true; v.marked = false; v.col = '#ecebe6'; v.vmax = 9;
+      M.tcar = v2; v2.marked = false;
+      if (M.lock) { M.lock = false; M.lastSeen = { x: v2.x, y: v2.y }; M.lostT = -10; }
+      later(6, () => { if (!M.over && !M.lock) sop('רגע… הנוסע עבר לרכב אחר בעצירה! מצאו את הרכב החדש וסמנו אותו', 'bad', true); });
+    };
   },
   contactsTxt() { setObj('contacts', { text: `בונוס: סמנו אנשי קשר חמושים (${M.contactsMarked}/${M.contactsArmed})` }); },
   update(dt) {
@@ -1939,6 +2040,7 @@ MIS.convoy = {
     }
     const len = polyCum(r.map(k => WD.nodes[k])).pop();
     const mid = WD.nodes[r[Math.floor(r.length / 2)]]; placeAA(mid.x, mid.y, 260);
+    if (M.diff >= 2 && M.zone !== 'gaza' && chance(0.4)) { const ew = placeEW(mid.x, mid.y, 120); }
     M.focus = { x: M.convoy[0].x, y: M.convoy[0].y }; M.area = M.focus;
     M.timeLeft = (len / 8.5 + n * 2.4 + 40) * 1.3 * upv('battery');
     M.objs = [{ id: 'kill', text: `השמידו את השיירה (0/${n})` }, { id: 'esc', text: M.allowEsc ? `מותר שיברח לכל היותר רכב אחד` : 'אסור שאף רכב יברח' }, { id: 'clean', text: 'בונוס: בלי פגיעה באזרחים', opt: true }];
@@ -1979,6 +2081,7 @@ MIS.defend = {
       const c = M.post, a = rnd(TAU), n = Math.round((3 + M.diff) * Math.min(1.4, M.Df.en));
       for (let i = 0; i < n; i++) { const r = rnd(200, 260), b = a + gauss() * 0.3, q = WD.freeSpot(c.x + Math.cos(b) * r, c.y + Math.sin(b) * r, 10); mkP('enemy', i === 0 && M.diff >= 1 ? 'rpg' : 'rifle', q.x, q.y, { st: 'hunt', huntPt: { x: c.x, y: c.y } }); }
       if (M.diff >= 2 && M.wave % 2 === 0) spawnTechnicalTo(c, 'טנדר חמוש בדרך למוצב!');
+      if (M.diff >= 1 && M.wave % 2 === 1 && M.wave > 1) spawnEDrones(M.diff >= 3 ? 2 : 1, { x: c.x, y: c.y }, 'רחפן נפץ בדרך למוצב! יירטו אותו');
       radio(`גל תקיפה ${M.wave} מכיוון ${dirName(a)}!`, 'bad', true);
     }
     const dead = M.post.mem.filter(m => !m.alive).length, o = M.objs.find(o => o.id === 'loss'), txt = `עד ${M.maxDead} הרוגים במוצב (${dead})`;
@@ -2004,7 +2107,11 @@ MIS.launch = {
       for (let k = rint(1, 2); k > 0; k--) { const q = WD.freeSpot(p.x + rnd(-7, 7), p.y + rnd(-7, 7), 3); mkP('enemy', 'rifle', q.x, q.y, { st: 'post' }); }
     }
     M.salvos = 0; M.maxSalvo = [6, 5, 5, 4, 4][M.diff]; M.nextLaunch = rnd(6, 10);
+    for (const t of M.targets) if (M.diff >= 1 && chance(0.25)) t.camo = true;
+    for (let i = M.diff >= 1 ? rint(1, 1 + Math.floor(M.diff / 2)) : 0; i > 0; i--) { const q = WD.openSpot(c.x + rnd(-220, 220), c.y + rnd(-220, 220), 20); mkS('launcher', q.x, q.y, { decoy: true, hp: 30, mhp: 30 }); }
     placeAA(c.x, c.y, 240);
+    placeSpotters(c.x, c.y, 200, [0, 1, 1, 2, 2][M.diff]);
+    if (M.diff >= 2 && M.zone !== 'gaza' && chance(0.4)) placeEW(c.x, c.y, 200);
     M.timeLeft = (200 + M.targets.length * 30) * M.Df.time * upv('battery');
     M.objs = [{ id: 'kill', text: `השמידו את המשגרים (0/${M.targets.length})` }, { id: 'salvo', text: `מטחים שנורו: 0/${M.maxSalvo}` }];
     M.intro = 'משגרים מוסתרים יורים רקטות. כל שיגור משאיר עשן וחושף את האזור בעיגול כתום שמצטמצם בכל שיגור. השמידו את כולם לפני שיירו יותר מדי.';
@@ -2030,7 +2137,7 @@ MIS.launch = {
     }
     let left = 0;
     M.targets.forEach((t, i) => {
-      if (t.intel && !t.revealed && t.alive && zoomEff() >= 2 && inView(t.x, t.y, 0.08)) { t.revealed = true; radio(`זוהה משגר ${i + 1} — השמידו אותו!`, 'good'); SFX.lock(); }
+      if (t.intel && !t.revealed && t.alive && zoomEff() >= 2 && inView(t.x, t.y, 0.08) && (!t.camo || thermal || zoomEff() >= 7)) { t.revealed = true; radio(`זוהה משגר ${i + 1} — השמידו אותו!`, 'good'); SFX.lock(); }
       if (t.alive) left++;
     });
     const n = M.targets.length, ko = M.objs.find(o => o.id === 'kill'), kt = `השמידו את המשגרים (${n - left}/${n})`, so = M.objs.find(o => o.id === 'salvo'), stx = `מטחים שנורו: ${M.salvos}/${M.maxSalvo}`;
@@ -2039,6 +2146,273 @@ MIS.launch = {
     if (M.salvos >= M.maxSalvo) { setObj('salvo', { fail: true }); return endMission(false, 'המשגרים ירו יותר מדי רקטות'); }
   },
 };
+
+/* =====================================================================
+   סיפור: מפקד יריב שחוזר, לוח מודיעין על הרשת שלו, ומשימת ״ראש הרשת״
+   ===================================================================== */
+const NEM_NAMES = ['הנחש', 'המהנדס', 'הרופא', 'השועל', 'העקרב', 'הצל', 'הזאב', 'המורה', 'הסוחר', 'הבז', 'הינשוף', 'הכימאי'];
+const INTEL_PIECES = ['מספר טלפון', 'רכב מעקב', 'שליח', 'מחסן נשק', 'בית מסתור'];
+function nemOf(r) {
+  S.nem = S.nem || {}; S.intel = S.intel || {};
+  if (!S.nem[r]) { const used = Object.values(S.nem).map(n => n.name), pool = NEM_NAMES.filter(n => !used.includes(n)); S.nem[r] = { name: pick(pool.length ? pool : NEM_NAMES), lvl: 1, esc: 0 }; S.intel[r] = 0; }
+  return S.nem[r];
+}
+function nemEscaped() {
+  if (!M || M.nemDone || M.nemEsc) return; M.nemEsc = true;
+  const N = nemOf(M.zone); N.lvl = Math.min(5, N.lvl + 1); N.esc++;
+  hq(`׳${N.name}׳ נמלט${N.esc > 1 ? ' שוב' : ''}. הוא ילמד מזה — בפעם הבאה יהיו לו יותר שומרים ורכב משוריין יותר`, 'warn', true);
+}
+function nemKilled() {
+  if (!M || M.nemDone) return; M.nemDone = true; M.hvtKilled = true;
+  const N = nemOf(M.zone); M.nemName = N.name;
+  M.bonus.push({ text: `חיסול ׳${N.name}׳`, f: 0.4 + 0.1 * N.lvl });
+  hq(`׳${N.name}׳ חוסל! הרשת שלו מתפרקת. עבודה מצוינת`, 'good', true);
+  S.stats.nemKills = (S.stats.nemKills || 0) + 1; delete S.nem[M.zone]; S.intel[M.zone] = 0;
+}
+const nemLevel = () => nemOf(M.zone).lvl;
+
+MTYPES.boss = { name: 'ראש הרשת', icon: '☠', base: 1800, desc: 'המפקד היריב מסתתר במפקדה. חסלו אותו לפני שיגיע לרכב המשוריין ויברח.' };
+function bossCard(r) { const N = nemOf(r), c = newCard('boss', r); c.boss = true; c.diff = Math.min(4, 1 + N.lvl); c.name = 'ראש הרשת: ׳' + N.name + '׳'; return c; }
+MIS.boss = {
+  setup() {
+    const N = nemOf(M.zone), lvl = N.lvl;
+    let c = WD.findArea(0.3, 0.95, 330), H = null;
+    for (let t = 0; t < 10 && !H; t++) { H = WD.bNear(c.x, c.y, 140).filter(b => !b.ruined && WD.inside(b.x, b.y, 120)).sort((a, b) => b.w * b.h - a.w * a.h)[0]; if (!H) c = WD.findArea(0.2, 1, 330); }
+    M.area = c; M.focus = c; M.hq = H;
+    H.tgt = true; H.tgtName = 'מפקדה'; H.mhp = H.hp = 420 + 90 * lvl;
+    const hc = { x: H.x + H.w / 2, y: H.y + H.h / 2 };
+    const L = mkP('enemy', 'guard', hc.x, hc.y, { boss: true, nem: true, stay: true, still: true, gun: 'pistol', lbl: `׳${N.name}׳ — המפקד`, tag: `׳${N.name}׳` });
+    enter(L, H, 1e9); M.leader = L;
+    for (let i = 0; i < 2 + Math.floor(lvl / 2); i++) { const g = mkP('enemy', 'guard', hc.x, hc.y, { stay: true }); enter(g, H, 1e9); }
+    const ring = a => { const p = boundaryToward(H, hc.x + Math.cos(a) * 80, hc.y + Math.sin(a) * 80); return WD.freeSpot(p.x + Math.cos(a) * rnd(3, 10), p.y + Math.sin(a) * rnd(3, 10), 3); };
+    for (let i = Math.round((5 + 2 * lvl) * M.Df.en); i > 0; i--) { const a = rnd(TAU), q = ring(a), e = mkP('enemy', chance(0.2) ? 'rpg' : 'guard', q.x, q.y, { st: 'post' }); if (chance(0.4)) e.patrol = ring(a + rnd(-0.7, 0.7)); }
+    const q = WD.nearestRoad(hc.x, hc.y);
+    const car = mkV('enemy', 'hvt', 0, 0, { st: 'park', vmax: 12, off: 2.6, col: '#2a2d30', lbl: 'רכב משוריין', armored: true }); placeOnEdge(car, q, q.t, 3.4);
+    car.hp = car.mhp = Math.round(260 * (1 + 0.35 * (lvl - 1))); M.car = car;
+    for (let i = lvl >= 3 ? 2 : 1; i > 0; i--) { const q2 = WD.nearestRoad(hc.x + rnd(-60, 60), hc.y + rnd(-60, 60)); if (q2) { const v = mkV('enemy', 'technical', 0, 0, { st: 'park', aa: M.Df.aa > 0 && R() < ZONES[M.zone].aa }); placeOnEdge(v, q2, q2.t, 3.4); } }
+    placeAA(c.x, c.y, 220); placeSpotters(c.x, c.y, 180, 1 + Math.floor(lvl / 2)); if (M.zone !== 'gaza' && chance(0.5)) placeEW(c.x, c.y, 180);
+    M.targets = [{ k: 'b', b: H, role: 'hq', x: hc.x, y: hc.y, alive: true, intel: { x: hc.x + rnd(-25, 25), y: hc.y + rnd(-25, 25), r: 60 } }];
+    M.bossWait = rnd(90, 140); M.out = false;
+    M.timeLeft = 260 * M.Df.time * upv('battery');
+    M.objs = [{ id: 'boss', text: `חסלו את ׳${N.name}׳` }, { id: 'esc', text: 'אל תתנו לו להגיע לרכב המשוריין ולברוח' }, { id: 'hqd', text: 'בונוס: השמדת המפקדה', opt: true }];
+    M.intro = `׳${N.name}׳ מסתתר במפקדה שבעיגול הכתום${lvl > 1 ? ` (הוא כבר ברח ${N.esc} פעמים — השמירה כבדה)` : ''}. בתרמי רואים אותו בפנים. אפשר להפיל את הבניין, או לחכות שייצא — אבל אם יגיע לרכב המשוריין ויברח, המשימה נכשלת.`;
+    later(1.5, () => hq(`זו ההזדמנות שחיכינו לה. ׳${N.name}׳ בפנים — אל תפספסו`, 'hq', true));
+  },
+  run() {
+    if (M.out || !M.leader.alive) return; M.out = true;
+    const L = M.leader, H = M.hq, car = M.car; L.inside = null; L.stay = false; L.still = false; const p = boundaryToward(H, car.x, car.y); L.x = p.x; L.y = p.y; L.marked = true;
+    hq(`הוא יוצא! ׳${nemOf(M.zone).name}׳ רץ לרכב המשוריין — עכשיו או לעולם לא!`, 'bad', true);
+    L.ai = (e, dt) => { if (e.gone) return true; if (!car.alive) { e.ai = null; goInside(e, 60, 1e9, true); return true; } e.run = true; if (walkTo(e, car.x, car.y, 3.4, dt) || dist(e.x, e.y, car.x, car.y) < 3) { e.gone = true; car.carry = e; car.marked = true; car.tag = `׳${nemOf(M.zone).name}׳`; MIS.boss.drive(); } return true; };
+  },
+  drive() {
+    const car = M.car, ex = farNode(car.x, car.y, 650), r = ex >= 0 ? WD.route(WD.nodeNear(car.x, car.y), ex) : null; if (!r || r.length < 2) return;
+    setRoute(car, r); car.st = 'drive'; sop('הוא ברכב! הרכב משוריין — צריך נשק כבד או כמה פגיעות', 'bad', true);
+    car.onEnd = () => { if (M.over || !car.alive) return; car.gone = true; car.alive = false; setObj('esc', { fail: true }); nemEscaped(); endMission(false, `׳${nemOf(M.zone).name}׳ נמלט`); };
+  },
+  update() {
+    const H = M.hq, t = M.targets[0];
+    if (!t.revealed && zoomEff() >= 2 && inView(t.x, t.y, 0.1)) { t.revealed = true; H.label = 'מפקדה'; SFX.lock(); sop('המפקדה בכוונת' + (thermal ? ' — רואים אותו בפנים' : ''), 'good'); }
+    if (H.ruined && !obj('hqd').done) setObj('hqd', { done: true });
+    if (!M.out && M.leader.alive && (H.hp < H.mhp * 0.8 || M.stats.kills >= 3 || M.alerts || M.t > M.bossWait)) MIS.boss.run();
+  },
+  onKill(e) {
+    if (e === M.car && e.carry && e.carry.alive) { e.carry.gone = false; kill(e.carry, 'player'); return; }
+    if (e === M.leader && !M.over) { setObj('boss', { done: true }); setObj('esc', { done: true }); nemKilled(); M.bonus.push({ text: 'חיסול ראש הרשת', f: 1 }); if (M.hq.ruined) M.bonus.push({ text: 'השמדת המפקדה', f: 0.2 }); later(2, () => endMission(true)); }
+  },
+};
+
+/* =====================================================================
+   פרטים בעולם: עקבות בחול, שריפות שמתפשטות, ציפורים, רטט והילוך איטי
+   ===================================================================== */
+const SANDY = ['yemen', 'iran'];
+function vib(p) { if (SET.vib === false) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } }
+function slowmo(t) { if (!M) return; M.slowT = Math.max(M.slowT || 0, t || 1.1); flashT = Math.max(flashT, 0.12); }
+function updTracks(dt) { // עקבות צמיגים וצעדים בחול, ואבק מאחורי רכבים
+  const sandy = SANDY.includes(M.zone);
+  for (const e of ents) {
+    if (!e.alive || e.inside || e.gone || !e.moving || (e.k !== 'v' && e.k !== 'p')) { if (e.k === 'v') { e.lx = e.x; e.ly = e.y; } continue; }
+    if (e.lx === undefined) { e.lx = e.x; e.ly = e.y; continue; }
+    const d = dist(e.x, e.y, e.lx, e.ly);
+    if (d > (e.k === 'v' ? 1.6 : 0.9)) {
+      if (e.k === 'v' ? (sandy || WD.roadDist(e.x, e.y) > 4.5) : (sandy && WD.roadDist(e.x, e.y) > 3)) M.tracks.push({ x: e.x, y: e.y, a: Math.atan2(e.y - e.ly, e.x - e.lx), k: e.k, t: M.t, w: e.wid || 0 });
+      if (e.k === 'v' && sandy && chance(0.5)) parts.push({ k: 'dust', x: e.x - Math.cos(e.ang) * e.len / 2, y: e.y - Math.sin(e.ang) * e.len / 2, vx: gauss(), vy: gauss(), r: rnd(1, 1.8), gr: 1.4, t: 0, life: rnd(2, 3.5), a: 0.35, wind: 1 });
+      e.lx = e.x; e.ly = e.y;
+    }
+  }
+  if (M.tracks.length > 2600) M.tracks.splice(0, M.tracks.length - 2600);
+}
+function drawTracks(th, inV) {
+  if (!M || !M.tracks.length) return;
+  const now = M.t;
+  ctx.strokeStyle = th ? 'rgba(150,150,150,0.5)' : 'rgba(70,55,35,0.5)'; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 0.35;
+  for (const T of M.tracks) {
+    const age = now - T.t; if (age > 150 || !inV(T.x, T.y, 3)) continue;
+    ctx.globalAlpha = (th ? Math.max(0, 0.6 - age / 30) : 0.7 * (1 - age / 150)); if (ctx.globalAlpha <= 0.02) continue;
+    const c = Math.cos(T.a), s = Math.sin(T.a);
+    if (T.k === 'v') { const o = (T.w || 2.4) * 0.38; ctx.beginPath(); ctx.moveTo(T.x - c * 0.9 - s * o, T.y - s * 0.9 + c * o); ctx.lineTo(T.x + c * 0.9 - s * o, T.y + s * 0.9 + c * o); ctx.moveTo(T.x - c * 0.9 + s * o, T.y - s * 0.9 - c * o); ctx.lineTo(T.x + c * 0.9 + s * o, T.y + s * 0.9 - c * o); ctx.stroke(); }
+    else ctx.fillRect(T.x - 0.12, T.y - 0.12, 0.24, 0.24);
+  }
+  ctx.globalAlpha = 1;
+}
+function igniteNear(x, y, r, p) { // פיצוץ גדול יכול להצית מבנים סמוכים
+  for (const b of WD.bNear(x, y, r)) if (!b.ruined && !b.fire && chance(p) && M.fires.length < 12) { b.fire = rnd(30, 50); M.fires.push(b); }
+}
+function updFires(dt) {
+  for (let i = M.fires.length - 1; i >= 0; i--) {
+    const b = M.fires[i]; b.fire -= dt;
+    const n = Math.max(1, Math.round(b.w * b.h / 60));
+    if (chance(dt * 6 * n)) parts.push({ k: 'fireball', x: rnd(b.x, b.x + b.w), y: rnd(b.y, b.y + b.h), vx: gauss(), vy: gauss(), r: rnd(1, 2.2), gr: 0.6, t: 0, life: rnd(0.4, 0.9) });
+    if (chance(dt * 4 * n)) parts.push({ k: 'smoke', c: 'd', hot: 1, x: rnd(b.x, b.x + b.w), y: rnd(b.y, b.y + b.h), vx: gauss(), vy: gauss(), r: rnd(2, 3.5), gr: 1.8, t: 0, life: rnd(8, 14), a: 0.55, wind: 1.3 });
+    if (!b.ruined) {
+      b.hp -= dt * 5;
+      for (const e of ents) if (e.alive && e.inside === b && !e.stay && e.k === 'p') { exitBuilding(e); panic(e, b.x + b.w / 2, b.y + b.h / 2); }
+      if (b.hp <= 0) { ruinBuilding(b); fxDust(b); for (const e of ents) if (e.alive && e.inside === b) kill(e, 'fire'); if (HOOK().onRuin) HOOK().onRuin(b, 'fire'); }
+    }
+    if (chance(dt * 0.04) && b.fire > 10) igniteNear(b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h) / 2 + 6, 0.5);
+    if (b.fire <= 0) { b.fire = 0; M.fires.splice(i, 1); }
+  }
+}
+function initBirds() { // להקות ציפורים בשדות; פיצוץ בקרבת מקום מבריח אותן
+  M.birds = [];
+  for (let i = rint(3, 6); i > 0; i--) { const p = WD.openSpot(rnd(150, WORLD - 150), rnd(150, WORLD - 150), 60, 12); const n = rint(6, 14), f = { x: p.x, y: p.y, st: 'rest', b: [] }; for (let k = 0; k < n; k++) f.b.push({ dx: rnd(-6, 6), dy: rnd(-6, 6), ph: rnd(TAU) }); M.birds.push(f); }
+}
+function scareBirds(x, y, r) { if (!M || !M.birds) return; for (const f of M.birds) if (f.st === 'rest' && dist(f.x, f.y, x, y) < r) { const a = Math.atan2(f.y - y, f.x - x) + gauss() * 0.4; f.st = 'fly'; f.vx = Math.cos(a) * 16; f.vy = Math.sin(a) * 16; f.t = 0; } }
+function updBirds(dt) {
+  if (!M.birds) return;
+  for (const f of M.birds) {
+    if (f.st === 'rest') { for (const q of f.b) if (chance(dt * 0.3)) { q.dx += rnd(-0.6, 0.6); q.dy += rnd(-0.6, 0.6); } continue; }
+    f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; for (const q of f.b) { q.ph += dt * 14; q.dx += gauss() * dt * 2; q.dy += gauss() * dt * 2; }
+  }
+  if (chance(dt * 0.015)) { const a = rnd(TAU), c = { x: WORLD / 2 - Math.cos(a) * 760, y: WORLD / 2 - Math.sin(a) * 760 }; const f = { x: c.x, y: c.y, st: 'fly', vx: Math.cos(a) * 14, vy: Math.sin(a) * 14, t: 0, b: [] }; for (let k = rint(5, 12); k > 0; k--) f.b.push({ dx: rnd(-8, 8), dy: rnd(-8, 8), ph: rnd(TAU) }); M.birds.push(f); }
+  M.birds = M.birds.filter(f => f.st === 'rest' || f.t < 120);
+}
+function drawBirds(th, sc, inV) {
+  if (!M || !M.birds || sc < 1.6) return;
+  for (const f of M.birds) {
+    if (!inV(f.x, f.y, 20)) continue;
+    for (const q of f.b) {
+      const x = f.x + q.dx, y = f.y + q.dy;
+      if (f.st === 'rest') { ctx.fillStyle = th ? '#bbb' : '#2b2722'; ctx.fillRect(x - 0.15, y - 0.15, 0.3, 0.3); continue; }
+      const a = Math.atan2(f.vy, f.vx), fl = Math.sin(q.ph) * 0.5, c = Math.cos(a), s = Math.sin(a);
+      if (!th) { ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x + 4, y + 5, 0.4, 0.4); }
+      ctx.strokeStyle = th ? '#eee' : '#1d1b18'; ctx.lineWidth = 0.18; ctx.beginPath();
+      ctx.moveTo(x - c * 0.5 - s * (0.6 + fl), y - s * 0.5 + c * (0.6 + fl)); ctx.lineTo(x, y); ctx.lineTo(x - c * 0.5 + s * (0.6 + fl), y - s * 0.5 - c * (0.6 + fl)); ctx.stroke();
+    }
+  }
+}
+/* קישוטים: דוכני שוק לאורך כבישים ראשיים, צלחות לווין וחבלי כביסה על גגות */
+function buildDeco() {
+  const urb = ['urban', 'town', 'village'].includes(WD.Z.style); WD.deco = { stalls: [], roof: [] };
+  if (urb) for (const e of WD.edges) { if (!e.main) continue; const A = WD.nodes[e.a], B = WD.nodes[e.b], L = dist(A.x, A.y, B.x, B.y); for (let d = 10; d < L - 10; d += 9) { const t = d / L, x = A.x + (B.x - A.x) * t, y = A.y + (B.y - A.y) * t; if (WD.dens(x, y) < 0.55 || hash(x, y) > 0.35) continue; const nx = -(B.y - A.y) / L, ny = (B.x - A.x) / L, sd = hash(y, x) > 0.5 ? 1 : -1; WD.deco.stalls.push({ x: x + nx * 7.5 * sd, y: y + ny * 7.5 * sd, a: Math.atan2(B.y - A.y, B.x - A.x), c: ['#b5452f', '#2f6fa0', '#c9a23a', '#4d8a4a', '#8a3d7a'][Math.floor(hash(x * 3, y) * 5)] }); } }
+  for (const b of WD.B) { const h = hash(b.x * 1.7, b.y * 2.3); if (b.w < 5 || b.h < 5) continue; if (h < 0.28) WD.deco.roof.push({ k: 'dish', x: b.x + b.w * (0.2 + hash(b.y, 3) * 0.6), y: b.y + b.h * (0.2 + hash(3, b.x) * 0.6), b }); else if (h < 0.45 && urb) WD.deco.roof.push({ k: 'line', x: b.x + 1, y: b.y + b.h * (0.3 + hash(b.x, 9) * 0.4), w: b.w - 2, b }); }
+}
+const LAUNDRY = ['#e8e2d6', '#3a5b8a', '#b04a3a', '#d8c35a', '#5b8a5a', '#f0f0f0'];
+function drawDeco(sc, th, inV) {
+  if (sc < 1.8) return; if (!WD.deco) buildDeco();
+  for (const s of WD.deco.stalls) { if (!inV(s.x, s.y, 4)) continue; ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); if (!th) { ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(-1.1, -0.7, 2.6, 1.8); } ctx.fillStyle = th ? '#777' : s.c; ctx.fillRect(-1.4, -0.95, 2.8, 1.9); if (!th && sc > 3) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; for (let i = -1; i <= 1; i++) ctx.fillRect(i * 0.9 - 0.2, -0.95, 0.4, 1.9); } ctx.restore(); }
+  for (const r of WD.deco.roof) {
+    if (r.b.ruined || !inV(r.x, r.y, 4)) continue;
+    if (r.k === 'dish') { ctx.fillStyle = th ? '#999' : '#e2e2dc'; circle(r.x, r.y, 0.55); ctx.fillStyle = th ? '#666' : '#9a9a94'; circle(r.x + 0.15, r.y + 0.15, 0.18); }
+    else if (sc > 2.6) { ctx.strokeStyle = th ? '#888' : '#3c3a36'; ctx.lineWidth = 0.08; ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x + r.w, r.y); ctx.stroke(); for (let i = 0; i < 5; i++) { ctx.fillStyle = th ? '#8a8a8a' : LAUNDRY[(i + Math.floor(r.x)) % LAUNDRY.length]; ctx.fillRect(r.x + (i + 0.5) * r.w / 5.5, r.y, 0.55, 0.7 + (i % 2) * 0.3); } }
+  }
+}
+/* הערכת נזק: תמונות לפני/אחרי של כל יעד, מצוירות מחוץ למסך */
+function snap(x, y) {
+  const o = { cx: VX.cx, cy: VX.cy, sc: VX.sc }, th = thermal, w = cv.width, h = cv.height, m = Math.min(w, h), sc = m / 90;
+  thermal = M.tod === 'night' && upv('thermal') > 0; VX.cx = x; VX.cy = y; VX.sc = sc; VX.snap = true;
+  try { drawWorld(sc); } catch (e) { }
+  VX.snap = false; thermal = th; Object.assign(VX, o);
+  const c = mkCanvas(150, 150); c.getContext('2d').drawImage(cv, (w - m) / 2, (h - m) / 2, m, m, 0, 0, 150, 150);
+  try { return c.toDataURL('image/jpeg', 0.78); } catch (e) { return ''; }
+}
+
+/* =====================================================================
+   תחבולות של האויב: פיתיונות, הסוואה, תצפיתנים, מגן אנושי, שיבוש ורחפני נפץ
+   ===================================================================== */
+const DECOY_ROLES = ['launcher', 'tel', 'uav', 'cache'];
+function addDecoy(tg, ir) { // פיתיון מתנפח שנראה כמו היעד, בתוך אותו עיגול מודיעין
+  const I = tg.intel, a = rnd(TAU), r = rnd(0.3, 0.8) * ir, q = WD.openSpot(I.x + Math.cos(a) * r, I.y + Math.sin(a) * r, 8);
+  if (dist(q.x, q.y, tg.x, tg.y) < 14) return;
+  const d = mkS(tg.role, q.x, q.y, { decoy: true, hp: 30, mhp: 30, of: tg, side: 'enemy' }); tg.dec = d;
+}
+function identify(e) { // סימון פיתיון או יעד שיש לו פיתיון: בתרמי (פיתיון קר) או בזום גבוה
+  const real = e.decoy ? e.of : e; if (!real || real.idd) return;
+  if (!(thermal || zoomEff() >= 8)) { radio('ביום אי אפשר להבדיל בין היעד לפיתיון — עברו לתרמי (הפיתיון קר) או לזום x8', 'warn'); return; }
+  real.idd = true; const d = real.dec; if (d) { d.lbl = 'פיתיון מתנפח'; d.marked = true; }
+  if (e.decoy) sop(thermal ? 'זה פיתיון — קר לגמרי בתרמי. היעד האמיתי הוא השני' : 'בזום רואים: זה פיתיון מתנפח. היעד האמיתי הוא השני', 'good');
+  else sop('אושר: זה היעד האמיתי — חם בתרמי', 'good');
+}
+function placeSpotters(cx, cy, rad, n) {
+  for (let i = 0; i < n; i++) {
+    const p = WD.freeSpot(cx + rnd(-rad, rad), cy + rnd(-rad, rad), 15);
+    mkP('enemy', 'spotter', p.x, p.y, { armed: false, passive: true, st: 'post', spot: true, lbl: 'תצפיתן — מדבר בטלפון', col: pick(CIV_COLS), patrol: WD.freeSpot(p.x + rnd(-12, 12), p.y + rnd(-12, 12), 4) });
+  }
+}
+const droneNoise = () => (drone.D.noise || 1) * upv('quiet') * (drone.altF > 0.85 ? 1 : 0.5) * (M.tod === 'night' ? 1.2 : 1) * (hasMod('rain') || hasMod('wind') || hasMod('sand') ? 0.7 : 1);
+function updSpotters(dt) { // תצפיתנים שומעים רחפן נמוך ורועש, מתקשרים, והחמושים מתחבאים
+  if (M.alertCd > 0) { M.alertCd -= dt; return; }
+  let gain = 0; const R0 = 170 * droneNoise();
+  for (const e of ents) { if (!e.spot || !e.alive || e.inside || e.gone || e.pending || e.st === 'flee') continue; const d = dist(e.x, e.y, drone.x, drone.y); if (d < R0) gain = Math.max(gain, 0.4 + (1 - d / R0)); }
+  M.heard = clamp((M.heard || 0) + (gain ? gain * dt : -dt * 0.3), 0, 10);
+  if (gain && M.heard > 3.5 && !M.flags.heardWarn) { M.flags.heardWarn = true; sop('נראה שמישהו למטה מקשיב לרחפן… חפשו אדם עם טלפון, או טפסו לגובה', 'warn'); }
+  if (M.heard >= 10) {
+    M.heard = 0; M.alertCd = 45; M.alerts = (M.alerts || 0) + 1;
+    const sp = ents.find(e => e.spot && e.alive && !e.inside);
+    sop('תצפיתן שמע את הרחפן והתקשר — החמושים באזור מתחבאים!', 'bad', true);
+    for (const e of ents) if (e.alive && e.side === 'enemy' && e.k === 'p' && e.armed && !e.inside && e.st !== 'fight' && !e.ai && sp && dist(e.x, e.y, sp.x, sp.y) < 280) goInside(e, 60, rnd(20, 35), true);
+    if (M.type === 'strike' && !M.hvt && M.diff >= 2) MIS.strike.hvt();
+  }
+}
+function placeShields(n) { // חמושים שמסתובבים עם אזרחים צמודים
+  const cand = shuffle(ents.filter(e => e.alive && e.side === 'enemy' && e.k === 'p' && e.armed && !e.inside && e.st === 'post' && e.role === 'rifle'));
+  for (const L of cand.slice(0, n)) {
+    L.lbl = 'חמוש עם מגן אנושי'; L.patrol = L.patrol || WD.freeSpot(L.x + rnd(-15, 15), L.y + rnd(-15, 15), 4);
+    for (let k = 0; k < 2; k++) {
+      const c = mkP('civ', 'civ', L.x + rnd(-2, 2), L.y + rnd(-2, 2), { lbl: 'אזרח צמוד לחמוש', st: 'stand', cyc: rnd(18, 30), sep: false, kid: chance(0.3) });
+      c.ai = (e, dt) => {
+        if (!L.alive) { e.ai = null; e.st = 'stand'; e.t = 2; return false; }
+        e.cyc -= dt; if (e.cyc <= 0) { e.sep = !e.sep; e.cyc = e.sep ? rnd(9, 14) : rnd(20, 32); if (e.sep) { const q = WD.freeSpot(L.x + rnd(-28, 28), L.y + rnd(-28, 28), 4); e.ox = q.x; e.oy = q.y; } }
+        if (e.sep) { walkTo(e, e.ox, e.oy, 1.3, dt); return true; }
+        const a = L.ang + (k ? 1.9 : -1.9), tx = L.x + Math.cos(a) * 1.6, ty = L.y + Math.sin(a) * 1.6;
+        if (dist(e.x, e.y, tx, ty) > 0.5) moveTo(e, tx, ty, dist(e.x, e.y, tx, ty) > 6 ? 2.6 : 1.5, dt); else e.ang = L.ang;
+        return true;
+      };
+    }
+  }
+  return Math.min(n, cand.length);
+}
+function placeEW(cx, cy, rad) { // רכב לוחמה אלקטרונית: משבש את הרחפן בטווח
+  const q = WD.nearestRoad(cx + rnd(-rad, rad), cy + rnd(-rad, rad)); if (!q) return null;
+  const v = mkV('enemy', 'ew', 0, 0, { st: 'park', hp: 170, mhp: 170, len: 6.6, wid: 2.6, col: '#6d7158' }); placeOnEdge(v, q, q.t, 3.6);
+  for (let i = 0; i < 2; i++) { const p = WD.freeSpot(v.x + rnd(-6, 6), v.y + rnd(-6, 6), 3); mkP('enemy', 'rifle', p.x, p.y, { st: 'post' }); }
+  return v;
+}
+function updJam(dt) {
+  let j = 0, src = null;
+  if (!drone.D.fiber) for (const e of ents) { if (e.role !== 'ew' || !e.alive) continue; const v = clamp(1.25 - dist(e.x, e.y, drone.x, drone.y) / 360, 0, 1); if (v > j) { j = v; src = e; } }
+  M.jam = j; M.jamSrc = src;
+  if (j > 0.05) {
+    if (chance(dt * (0.6 + j * 2))) staticT = Math.max(staticT, 0.12 + j * 0.35);
+    if (!M.flags.jamWarn) { M.flags.jamWarn = true; sop(`שיבוש אלקטרוני! מקור השיבוש ${dirName(Math.atan2(src.y - drone.y, src.x - drone.x))} לרחפן — השמידו אותו או התרחקו`, 'bad', true); }
+  }
+}
+const jamLock = () => M && M.jam > 0.45;
+function spawnEDrones(n, tgt, msg) { // רחפני נפץ שטסים אל כוח או נקודה
+  const T = tgt.mem ? squadLead(tgt) : tgt; if (!T) return;
+  const a0 = rnd(TAU);
+  for (let i = 0; i < n; i++) {
+    const a = a0 + gauss() * 0.4, r = rnd(330, 420);
+    ents.push({ id: EID++, k: 's', side: 'enemy', role: 'edrone', x: clamp(T.x + Math.cos(a) * r, 20, WORLD - 20), y: clamp(T.y + Math.sin(a) * r, 20, WORLD - 20), ang: 0, hp: 22, mhp: 22, r: 1.4, alive: true, marked: true, tag: 'רחפן נפץ', spd: rnd(13, 17), tgt, wob: rnd(TAU), delay: i * rnd(1, 3) });
+  }
+  if (msg) radio(msg, 'bad', true);
+}
+function updEDrone(e, dt) {
+  if (e.delay > 0) { e.delay -= dt; return; }
+  const T = e.tgt.mem ? squadLead(e.tgt) : e.tgt; if (!T) { e.alive = false; e.gone = true; return; }
+  e.wob += dt * 3; const a = Math.atan2(T.y - e.y, T.x - e.x) + Math.sin(e.wob) * 0.25; e.ang = a;
+  e.x += Math.cos(a) * e.spd * dt; e.y += Math.sin(a) * e.spd * dt;
+  if (dist(e.x, e.y, T.x, T.y) < 2.5) { e.alive = false; e.gone = true; explode(e.x, e.y, 5, 150, { src: 'enemy', bdmg: 0.3, fx: 'rpg' }); }
+}
 
 /* =====================================================================
    תפניות: אירוע אחד באמצע המשימה שמשנה את התוכנית
@@ -2074,8 +2448,9 @@ const TWISTS = {
   /* מפקד רץ לפיר מנהרה, נעלם, ויוצא ממקום אחר באזור משוער */
   tunnel(tw) {
     const c = twCenter(), A = twSpot(c, 70, 150, true), sh = mkS('shaft', A.x, A.y), s0 = twSpot(A, 45, 70);
-    const e = mkP('enemy', 'rifle', s0.x, s0.y, { passive: true, gun: 'pistol', lbl: 'מפקד בכיר', tag: 'מפקד', marked: true, tw: true });
-    for (let i = 0; i < 2; i++) mkP('enemy', 'guard', s0.x + rnd(-3, 3), s0.y + rnd(-3, 3), { st: 'post' });
+    const N = nemOf(M.zone);
+    const e = mkP('enemy', 'rifle', s0.x, s0.y, { passive: true, gun: 'pistol', lbl: `׳${N.name}׳ — מפקד`, tag: `׳${N.name}׳`, marked: true, tw: true, nem: true });
+    for (let i = 0; i < 1 + N.lvl; i++) mkP('enemy', 'guard', s0.x + rnd(-3, 3), s0.y + rnd(-3, 3), { st: 'post' });
     Object.assign(tw, { e, sh, phase: 'run', esc: 0, arrow: 'מפקד' });
     e.ai = (e, dt) => {
       if (tw.phase === 'under') return true;
@@ -2088,12 +2463,12 @@ const TWISTS = {
       return false;
     };
     twObj('בונוס: חסלו את המפקד לפני שיברח במנהרה');
-    radio(`מודיעין: מפקד בכיר יצא מבניין ורץ לכיוון פיר מנהרה (${dirName(Math.atan2(s0.y - drone.y, s0.x - drone.x))} לרחפן). עצרו אותו לפני שייעלם!`, 'warn', true);
+    radio(`מודיעין: ׳${N.name}׳ יצא מבניין ורץ לכיוון פיר מנהרה (${dirName(Math.atan2(s0.y - drone.y, s0.x - drone.x))} לרחפן). עצרו אותו לפני שייעלם!`, 'warn', true);
     tw.hud = () => tw.phase === 'under' ? 'המפקד במנהרה…' : (tw.phase === 'out' || tw.phase === 'hide') && tw.esc > 0 ? `המפקד בורח: ${Math.ceil(tw.esc)} שניות` : null;
     tw.update = dt => {
       if (!e.alive) return;
       if (tw.phase === 'under') { tw.t -= dt; if (tw.t <= 0) { tw.phase = 'out'; tw.esc = 40; e.gone = false; const p = WD.freeSpot(tw.B.x, tw.B.y, 4); e.x = p.x; e.y = p.y; e.path = null; mkS('shaft', p.x + rnd(-2, 2), p.y + rnd(-2, 2)); radio('המפקד יצא מהמנהרה בתוך העיגול הכתום — אתרו אותו ושימו עליו סימון', 'warn', true); } }
-      else if (tw.esc > 0) { tw.esc -= dt; if (tw.esc <= 0) { e.gone = true; e.alive = false; tw.intel = null; twFail('המפקד נמלט'); } }
+      else if (tw.esc > 0) { tw.esc -= dt; if (tw.esc <= 0) { e.gone = true; e.alive = false; tw.intel = null; twFail(`׳${N.name}׳ נמלט במנהרה`); nemEscaped(); } }
     };
     tw.onKill = k => { if (k === e) { tw.intel = null; M.hvtKilled = true; radio('המפקד חוסל!', 'good', true); twDone('חיסול המפקד שברח במנהרה', 0.35); } };
   },
@@ -2138,7 +2513,7 @@ const TWISTS = {
       for (const e of v.load) { e.alive = false; if (src === 'player') { if (tw.fake) M.stats.kills++; else M.stats.civ++; } }
       if (src !== 'player') return;
       if (tw.fake) { M.fakeAmbKilled = true; radio('אושר: האמבולנס היה רכב מילוט של חמושים', 'good', true); twDone('עצירת רכב מילוט מזויף', 0.35); }
-      else { radio('זה היה אמבולנס אמיתי עם פצועים!', 'bad', true); twFail(); M.bonus.push({ text: 'פגיעה באמבולנס אמיתי', f: -0.35 }); }
+      else { M.realAmbHit = true; radio('זה היה אמבולנס אמיתי עם פצועים!', 'bad', true); twFail(); M.bonus.push({ text: 'פגיעה באמבולנס אמיתי', f: -0.35 }); }
     };
     tw.end = win => { if (win && v.alive && !tw.fake) twDone('אמבולנס אמיתי לא נפגע', 0.15); };
   },
@@ -2254,7 +2629,7 @@ function startMission(card, diff, droneId, lo) {
   selW = 0; firing = false; fireCd = 0; orbitMode = false; paused = false; shake = 0; staticT = 0; flashT = 0; confirmAt = 0;
   thermal = card.tod === 'night' && upv('thermal') > 0;
   { const wa = rnd(TAU), ws = hasMod('wind') ? rnd(4.5, 6.5) : hasMod('sand') ? rnd(3.5, 5) : rnd(0.4, 2.2); WIND.x = Math.cos(wa) * ws; WIND.y = Math.sin(wa) * ws; }
-  WX.drops = []; WX.lens = [];
+  WX.drops = []; WX.lens = []; M.smokes = []; M.illums = []; M.decoyD = null; M.tracks = []; M.fires = []; initBirds();
   M.aaAcc = M.Df.acc * ZONES[M.zone].aaAcc;
   populateCommon();
   MIS[M.type].setup();
@@ -2264,12 +2639,15 @@ function startMission(card, diff, droneId, lo) {
   planTwist();
   const f = M.focus;
   drone.ocx = f.x; drone.ocy = f.y; drone.x = f.x + Math.cos(drone.ang) * D.orbit; drone.y = f.y + Math.sin(drone.ang) * D.orbit;
-  cam.x = f.x; cam.y = f.y; cam.z = cam.zt = 2; cam.slew = null;
+  cam.x = f.x; cam.y = f.y; cam.z = cam.zt = 2; cam.slew = null; M.home = { x: f.x, y: f.y };
+  M.bda = (M.targets || []).slice(0, 5).map(t => ({ t, name: TNAME[t.role], before: snap(t.k === 'b' ? t.b.x + t.b.w / 2 : t.x, t.k === 'b' ? t.b.y + t.b.h / 2 : t.y) }));
   showHUD();
   radio(`${ZONES[card.zone].name} — ${card.camp ? `שלב ${card.stage + 1}` : 'מבצע'} ׳${card.name}׳: ${M.intro}`, '', false);
   const aaN = ents.filter(e => e.alive && (e.aa || e.role === 'manpads')).length;
   radio(aaN ? `מודיעין: יש נ״מ באזור (${aaLabel(diff, card.zone)}). שימו לב להתרעות.` : 'אין איום נ״מ על הרחפן במשימה הזו', aaN ? 'warn' : 'good');
   if (M.tod === 'night' && !upv('thermal')) radio('משימת לילה בלי מצלמה תרמית — יהיה קשה לראות', 'warn');
+  later(1.2, () => { if (!M.over) hq(`${rankOf(S.xp)}, כאן מגדלור. ${pick(['בהצלחה — אנחנו איתכם.', 'זמן אוויר יקר, אל תבזבזו אותו.', 'שמרו על האזרחים — כל העולם מסתכל.', 'זהו מצב אמת. תעבדו נקי.'])}`); });
+  if (pressureLvl()) later(3.5, () => hq(pressureLvl() >= 2 ? 'הלחץ הבינלאומי חמור: אין אישור לפצצות ולתקיפות מטוס' : 'הלחץ הבינלאומי גבוה: אין אישור לתקיפות מטוס', 'warn'));
   if (M.mods.length) later(2.5, () => radio('תנאי משימה: ' + M.mods.map(k => MODS[k].name).join(' · ') + (hasMod('wind') ? ` — הרוח נושבת מ${dirName(Math.atan2(-WIND.y, -WIND.x))}` : ''), 'warn'));
   if (hasMod('fog')) later(5, () => radio('ערפל: בגובה רב כמעט לא רואים — רדו נמוך כדי לזהות', 'warn'));
   humStart();
@@ -2280,6 +2658,7 @@ function endMission(win, reason) {
   if (M.tw && M.tw.end) M.tw.end(win);
   $('fireBtn').classList.remove('held');
   radio(win ? 'המשימה הושלמה!' : 'המשימה נכשלה: ' + reason, win ? 'good' : 'bad');
+  hq(win ? (M.stats.civ ? 'המשימה הושלמה, אבל המחיר באזרחים יעלה לנו.' : pick(['עבודה טובה. חוזרים הביתה.', 'משימה הושלמה — כל הכבוד.', 'נקי ומדויק. כל הכבוד.'])) : pick(['לא הפעם. נתחקר ונחזור.', 'קיבלנו. מחזירים את הרחפן.']), win ? 'hq' : 'bad');
   say(win ? 'המשימה הושלמה' : 'המשימה נכשלה');
   if (win) SFX.win(); else SFX.fail();
   setTimeout(() => { humStop(); showDebrief(); }, 2600);
@@ -2291,14 +2670,20 @@ function updDrone(dt) {
   if (M.type === 'recon' && M.lock && M.tcar.alive) { const k = 1 - Math.exp(-dt * 0.8); d.ocx += (M.tcar.x - d.ocx) * k; d.ocy += (M.tcar.y - d.ocy) * k; }
   if (M.manualT > 0) M.manualT -= dt;
   if (M.type === 'convoy' && !(M.manualT > 0)) { const v = M.convoy.find(v => v.alive && !v.gone); if (v) { const k = 1 - Math.exp(-dt * 0.7); d.ocx += (v.x - d.ocx) * k; d.ocy += (v.y - d.ocy) * k; } }
+  leashClamp();
   d.ang += d.speed / d.orbit * dt;
   const px = d.ocx + Math.cos(d.ang) * d.orbit, py = d.ocy + Math.sin(d.ang) * d.orbit, dx = px - d.x, dy = py - d.y, L = Math.hypot(dx, dy);
   const v = d.speed * (L > d.orbit * 0.5 ? 1.7 : 1.15) * dt;
   if (L > 0.01) { const s = Math.min(L, v); d.x += dx / L * s; d.y += dy / L * s; d.heading = Math.atan2(dy, dx); }
   d.flareT -= dt;
 }
+function leashClamp() { // רחפן סיב: הכבל מגביל את המרחק מנקודת השיגור
+  if (!drone || !drone.D.fiber || !M) return false; const L = drone.D.leash, d = dist(drone.ocx, drone.ocy, M.home.x, M.home.y);
+  if (d <= L) return false; drone.ocx = M.home.x + (drone.ocx - M.home.x) / d * L; drone.ocy = M.home.y + (drone.ocy - M.home.y) / d * L; return true;
+}
 function setOrbit(x, y) {
   drone.ocx = clamp(x, 0, WORLD); drone.ocy = clamp(y, 0, WORLD); if (M) M.manualT = 15;
+  if (leashClamp()) radio('הכבל לא מגיע רחוק יותר — הרחפן ייעצר בקצה', 'warn');
   orbitMode = false; $('orbitBtn').classList.remove('on'); $('banner').classList.add('hidden');
   radio('הרחפן בדרך למסלול החדש'); SFX.click();
 }
@@ -2319,7 +2704,7 @@ function updCam(dt) {
   }
   cam.x = clamp(cam.x, 0, WORLD); cam.y = clamp(cam.y, 0, WORLD);
   const t = performance.now() / 1000;
-  const sm = (drone ? 1 + (1 - drone.altF) : 1) * (perk('steady') ? 0.6 : 1) * (M && M.shaky ? 3.2 : 1) * (hasMod('wind') || hasMod('sand') ? 1.4 : 1);
+  const sm = (drone ? 1 + (1 - drone.altF) : 1) * (perk('steady') ? 0.6 : 1) * (M && M.shaky ? 3.2 : 1) * (M && M.jam ? 1 + M.jam * 2.5 : 1) * (hasMod('wind') || hasMod('sand') ? 1.4 : 1);
   sway.x = (Math.sin(t * 0.7) * 0.22 + Math.sin(t * 1.9 + 1) * 0.08 + (M && M.shaky ? Math.sin(t * 7.3) * 0.12 : 0)) * sm;
   sway.y = (Math.cos(t * 0.6) * 0.22 + Math.sin(t * 2.3) * 0.08 + (M && M.shaky ? Math.cos(t * 6.1) * 0.12 : 0)) * sm;
 }
@@ -2341,6 +2726,7 @@ function updEnts(dt) {
       else if (e.side === 'enemy') updEnemy(e, dt);
     } else if (e.k === 'v') updVeh(e, dt);
     else if (e.k === 's' && e.aa && M) updAA(e, dt);
+    else if (e.role === 'edrone' && M) updEDrone(e, dt);
   }
 }
 
@@ -2361,7 +2747,7 @@ function update(dt) {
   updShots(dt); updRockets(dt); updFlyers(dt); updEmiss(dt); updHelis(dt); updParts(dt);
   for (let i = timers.length - 1; i >= 0; i--) { if (i >= timers.length) continue; timers[i].t -= dt; if (timers[i].t <= 0) { const f = timers[i].fn; timers.splice(i, 1); f(); } }
   if (!M.over && MIS[M.type].update) MIS[M.type].update(dt);
-  if (!M.over) updTwist(dt);
+  if (!M.over) { updTwist(dt); updSpotters(dt); updJam(dt); if (!M.holdWin && M.timeLeft < 30 && M.total > 60 && !M.flags.lowT) { M.flags.lowT = true; hq('נשארו 30 שניות!', 'warn', true); } }
   if (M.twBanner) { M.twBanner.t -= dt; if (M.twBanner.t <= 0) M.twBanner = null; }
   if (M.hurryCd > 0) M.hurryCd -= dt;
   if (M.laser && (!M.laser.alive || M.laser.inside || M.laser.gone || !inView(M.laser.x, M.laser.y, 0))) { M.laser = null; $('laserBtn').classList.remove('on'); radio('הסימון בלייזר אבד', 'warn'); }
@@ -2371,11 +2757,21 @@ function update(dt) {
   M.aaAlert = Math.max(0, (M.aaAlert || 0) - dt);
   for (const d of decals) d.t += dt;
   for (const b of WD.B) if (b.labelT > 0) b.labelT -= dt;
-  updWeather(dt);
+  updWeather(dt); updGear(dt); updTracks(dt); updFires(dt); updBirds(dt);
+  if (M.slowT > 0) M.slowT -= dt / 0.3;
   hudTick();
 }
 
 /* ---------- מזג אוויר: טיפות, גרגרי חול וטיפות על העדשה (בקואורדינטות מסך) ---------- */
+function updGear(dt) {
+  for (let i = M.smokes.length - 1; i >= 0; i--) {
+    const s = M.smokes[i]; s.t -= dt; s.r = Math.min(s.R, s.r + dt * 6) * (s.t < 6 ? Math.max(0.3, s.t / 6) : 1); s.x += WIND.x * dt * 0.35; s.y += WIND.y * dt * 0.35;
+    if (chance(dt * 9)) { const a = rnd(TAU), r = rnd(0, s.r * 0.8); parts.push({ k: 'smoke', c: 'l', x: s.x + Math.cos(a) * r, y: s.y + Math.sin(a) * r, vx: gauss(), vy: gauss(), r: rnd(3, 5), gr: 1.2, t: 0, life: rnd(6, 10), a: 0.75, wind: 0.6 }); }
+    if (s.t <= 0) M.smokes.splice(i, 1);
+  }
+  for (let i = M.illums.length - 1; i >= 0; i--) { const L = M.illums[i]; L.t -= dt; L.x += WIND.x * dt * 0.6; L.y += WIND.y * dt * 0.6; if (L.t <= 0) M.illums.splice(i, 1); }
+  const D = M.decoyD; if (D) { D.t -= dt; D.ang += dt * 0.9; D.x = D.cx + Math.cos(D.ang) * 30; D.y = D.cy + Math.sin(D.ang) * 30; if (D.t <= 0) { M.decoyD = null; sop('הסוללה של רחפן הפיתיון נגמרה', 'warn'); } }
+}
 function updWeather(dt) {
   const rain = hasMod('rain'), sand = hasMod('sand'), w = cv.width, h = cv.height, D = WX.drops;
   if (!rain && !sand) { D.length = 0; WX.lens.length = 0; return; }
@@ -2457,16 +2853,43 @@ function render() {
   const w = cv.width, h = cv.height;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (!WD) { ctx.fillStyle = '#070b09'; ctx.fillRect(0, 0, w, h); return; }
-  const sc = scaleNow();
+  let sc = scaleNow();
   const sh = shake > 0.02 ? shake * 3 * DPR / sc : 0;
   VX.cx = cam.x + sway.x + (sh ? gauss() * sh : 0); VX.cy = cam.y + sway.y + (sh ? gauss() * sh : 0); VX.sc = sc;
+  const fp = fpvShot();
+  if (fp) { // מצלמת FPV: בשניות האחרונות רואים מתוך התחמושת המשוטטת
+    const q = clamp(1 - fp.t / FPV_T, 0, 1), e = q * q * (3 - 2 * q);
+    VX.cx = lerp(VX.cx, fp.x, e) + gauss() * q * 0.15; VX.cy = lerp(VX.cy, fp.y, e) + gauss() * q * 0.15; sc = VX.sc = sc * (1 + e * 7);
+  }
   drawWorld(sc);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (M && thermal && SET.thPal && SET.thPal !== 'wh') thermalPalette(SET.thPal);
   drawPost();
-  if (M && drone) { drawHUD(sc); if (frameN % 3 === 0) drawMini(); }
+  if (fp) drawFPV(fp);
+  else if (M && drone) { drawHUD(sc); if (frameN % 3 === 0) drawMini(); }
 }
 
 const circle = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+const FPV_T = 1.4;
+function fpvShot() { if (!M || M.over || SET.fpv === false) return null; let b = null; for (const s of shots) if (s.fpv && s.t < FPV_T && (!b || s.t < b.t)) b = s; return b; }
+function drawFPV(s) { // מסגרת של מצלמת FPV: רעש אנלוגי שגובר, כוונת, ונתונים
+  const w = cv.width, h = cv.height, u = DPR, q = clamp(1 - s.t / FPV_T, 0, 1);
+  ctx.save(); ctx.globalAlpha = 0.1 + q * 0.35; ctx.translate((Math.random() * 256) | 0, (Math.random() * 256) | 0); ctx.fillStyle = POST.noise; ctx.fillRect(-256, -256, w + 256, h + 256); ctx.restore();
+  for (let i = 0; i < 3 + q * 10; i++) { const y = Math.random() * h; ctx.globalAlpha = 0.2 + q * 0.4; ctx.drawImage(POST.nzc, 0, (Math.random() * 250) | 0, 256, 2, 0, y, w, (2 + Math.random() * 6) * u); }
+  ctx.globalAlpha = 1;
+  const cx = w / 2, cy = h / 2; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2 * u;
+  ctx.beginPath(); ctx.arc(cx, cy, 26 * u, 0, TAU); ctx.moveTo(cx - 40 * u, cy); ctx.lineTo(cx - 12 * u, cy); ctx.moveTo(cx + 12 * u, cy); ctx.lineTo(cx + 40 * u, cy); ctx.stroke();
+  tag('FPV · ' + (s.W.short || ''), 70 * u, 40 * u, '#ffffff', 14, 'left');
+  tag(`${Math.max(0, Math.round(s.t / FPV_T * 180))} מ׳ · ${Math.round(60 + q * 70)} קמ״ש`, cx, cy + 50 * u, '#ffffff', 12);
+  tag(s.lock && s.lock.alive ? 'נעול' : 'ללא נעילה', cx, cy - 46 * u, s.lock && s.lock.alive ? '#ff5a4f' : '#ffb347', 12);
+  ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 40 * u; ctx.strokeRect(0, 0, w, h);
+}
+function thermalPalette(p) { // ״שחור חם״ = היפוך; ״ברזל״ = צבעים חמים על בסיס סגול
+  const w = cv.width, h = cv.height; ctx.save();
+  if (p === 'bh') { ctx.globalCompositeOperation = 'difference'; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+  else if (p === 'iron') { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(255,160,60)'; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = 'rgb(46,0,70)'; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = 'rgba(255,230,120,0.25)'; ctx.fillRect(0, 0, w, h); }
+  ctx.restore();
+}
 function drawWorld(sc) {
   const th = thermal, w = cv.width, h = cv.height, night = M && M.tod === 'night', dusk = M && M.tod === 'dusk';
   const setW = () => ctx.setTransform(sc, 0, 0, sc, w / 2 - VX.cx * sc, h / 2 - VX.cy * sc);
@@ -2493,6 +2916,7 @@ function drawWorld(sc) {
     if (sc > 3) { ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(235,230,205,0.45)'; ctx.lineWidth = 0.25; ctx.stroke(WD.pMain); ctx.setLineDash([]); }
   }
   ctx.strokeStyle = th ? '#5c5c5c' : '#958c7d'; ctx.lineWidth = 0.7; ctx.stroke(WD.pWalls);
+  drawTracks(th, inV);
   /* סימני פיצוץ */
   for (const d of decals) {
     if (!inV(d.x, d.y, d.r * 1.4)) continue;
@@ -2535,15 +2959,30 @@ function drawWorld(sc) {
     for (const e of ents) { if (!e.alive || !e.inside || e.gone || !inV(e.x, e.y, 3)) continue; ctx.drawImage(GLOW, e.x - 2.6, e.y - 2.6, 5.2, 5.2); }
     ctx.globalAlpha = 1;
   }
+  drawDeco(sc, th, inV);
+  drawBirds(th, sc, inV);
   for (const hl of helis) drawHeli(hl, th);
   drawSmoke(th, inV);
   /* לילה/דמדומים/שחר במצלמת יום */
-  if (!th && (night || dusk)) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = night ? 'rgba(2,6,10,0.86)' : 'rgba(30,18,40,0.36)'; ctx.fillRect(0, 0, w, h); setW(); drawLights(vis, night, inV); }
+  if (!th && (night || dusk)) { ctx.setTransform(1, 0, 0, 1, 0, 0); darkOverlay(w, h, night ? 'rgba(2,6,10,0.86)' : 'rgba(30,18,40,0.36)', sc); setW(); drawLights(vis, night, inV); }
+  if (M && M.illums && M.illums.length) for (const L of M.illums) { const f = Math.min(1, L.t / 4), s2 = 6; ctx.globalAlpha = f; ctx.drawImage(FIRE_HOT, L.x - s2 / 2, L.y - s2 / 2, s2, s2); ctx.globalAlpha = 1; }
+  if (M && M.decoyD) { const D = M.decoyD; ctx.save(); ctx.translate(D.x, D.y); ctx.rotate(D.ang + Math.PI / 2); ctx.fillStyle = th ? '#eee' : '#2a2d26'; ctx.beginPath(); ctx.moveTo(1.8, 0); ctx.lineTo(-1.2, -1.6); ctx.lineTo(-0.6, 0); ctx.lineTo(-1.2, 1.6); ctx.closePath(); ctx.fill(); if (th) { ctx.globalAlpha = 0.7; ctx.drawImage(GLOW, -2, -2, 4, 4); ctx.globalAlpha = 1; } ctx.restore(); }
   if (!th && M && M.tod === 'dawn') { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(255,145,70,0.15)'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = 'rgba(40,25,40,0.12)'; ctx.fillRect(0, 0, w, h); setW(); }
   drawEmissive(sc, th, night || dusk, inV);
-  if (M) drawOverlays(sc);
+  if (M && !VX.snap) drawOverlays(sc);
 }
 
+/* שכבת חושך, עם ״חורים״ של אור מזיקוקי תאורה */
+let DARKC = null;
+function darkOverlay(w, h, col, sc) {
+  const L = M && M.illums ? M.illums : [];
+  if (!L.length) { ctx.fillStyle = col; ctx.fillRect(0, 0, w, h); return; }
+  if (!DARKC || DARKC.width !== w || DARKC.height !== h) DARKC = mkCanvas(w, h);
+  const g = DARKC.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = col; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'destination-out';
+  for (const I of L) { const p = w2s(I.x, I.y), r = 135 * sc * Math.min(1, I.t / 5 + 0.3), gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); gr.addColorStop(0, 'rgba(0,0,0,0.95)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, TAU); g.fill(); }
+  ctx.drawImage(DARKC, 0, 0);
+}
 /* אורות בחושך: פנסי רחוב לאורך כבישים ראשיים, וחלונות מוארים */
 const LAMP = sprite([[0, 'rgba(255,214,150,0.9)'], [0.3, 'rgba(255,190,110,0.35)'], [1, 'rgba(255,170,80,0)']], 64);
 const hash = (a, b) => { let x = Math.imul(Math.round(a * 13) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(Math.round(b * 7) + 0x632be5ab, 0xc2b2ae35); x ^= x >>> 15; return ((x >>> 0) % 1000) / 1000; };
@@ -2614,6 +3053,7 @@ function drawFigure(e, th, sc) {
   else if (e.armed && (e.gun === 'rpg' || e.gun === 'manpads')) { ctx.beginPath(); ctx.arc(0.45, -0.38, 0.13, 0, TAU); ctx.arc(0.05, -0.62, 0.13, 0, TAU); ctx.fill(); }
   else if (e.armed) { ctx.beginPath(); ctx.arc(0.42, -0.42, 0.13, 0, TAU); ctx.arc(0.62, 0.12, 0.13, 0, TAU); ctx.fill(); }
   else if (st === 'panic' || st === 'cower') { ctx.beginPath(); ctx.arc(0.1, -0.48, 0.13, 0, TAU); ctx.arc(0.1, 0.48, 0.13, 0, TAU); ctx.fill(); } // ידיים על הראש
+  else if (e.spot) { ctx.beginPath(); ctx.arc(0.18, -0.32, 0.13, 0, TAU); ctx.arc(stride * 0.7, 0.68 * k, 0.13, 0, TAU); ctx.fill(); ctx.fillStyle = th ? '#bbb' : '#101418'; ctx.fillRect(0.12, -0.5, 0.18, 0.12); ctx.fillStyle = th ? '#fff' : e.skin; } // יד עם טלפון ליד הראש
   else { ctx.beginPath(); ctx.arc(-stride * 0.7, -0.68 * k, 0.13, 0, TAU); ctx.arc(stride * 0.7, 0.68 * k, 0.13, 0, TAU); ctx.fill(); }
   ctx.fillStyle = th ? '#fff' : e.skin; ctx.beginPath(); ctx.arc(0.05, 0, 0.3, 0, TAU); ctx.fill(); // ראש
   ctx.fillStyle = headC; ctx.beginPath(); ctx.arc(-0.02, 0, 0.29, Math.PI * 0.45, Math.PI * 1.55); ctx.fill();
@@ -2692,6 +3132,10 @@ function drawVeh(e, th) {
     } else if (e.role === 'truck') { // משאית: תא נהג וארגז מכוסה ברזנט
       ctx.fillStyle = '#5f6150'; ctx.fillRect(-L / 2, -W / 2, L - 2.1, W);
       ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 0.15; for (let x = -L / 2 + 0.9; x < L / 2 - 2.3; x += 1.1) { ctx.beginPath(); ctx.moveTo(x, -W / 2); ctx.lineTo(x, W / 2); ctx.stroke(); }
+    } else if (e.role === 'ew') { // משאית שיבוש: ארגז ציוד, תורן ואנטנות
+      ctx.fillStyle = '#4f5442'; ctx.fillRect(-L / 2 + 0.2, -W / 2 + 0.2, L - 2.4, W - 0.4);
+      ctx.strokeStyle = '#1b1d17'; ctx.lineWidth = 0.18; ctx.beginPath(); ctx.arc(-0.6, 0, 0.9, 0, TAU); ctx.moveTo(-0.6, 0); ctx.lineTo(1.4, -0.9); ctx.moveTo(-2, -0.8); ctx.lineTo(-2, 0.8); ctx.stroke();
+      ctx.fillStyle = '#c9cbc4'; ctx.beginPath(); ctx.arc(-0.6, 0, 0.55, 0, TAU); ctx.fill();
     } else if (e.role === 'amb') { // אמבולנס: לבן, מגן דוד אדום/צלב על הגג, ופנסים מהבהבים בנסיעה
       ctx.fillStyle = '#d9d7cf'; ctx.fillRect(-L / 2 + 0.3, -W / 2 + 0.25, L - 2.3, W - 0.5);
       ctx.fillStyle = '#c8202a'; ctx.fillRect(-0.9, -0.22, 1.8, 0.44); ctx.fillRect(-0.22, -0.9, 0.44, 1.8);
@@ -2704,8 +3148,17 @@ function drawVeh(e, th) {
   ctx.restore();
 }
 function drawStatic(e, th) {
+  if (e.role === 'edrone') { drawEDrone(e, th); return; }
+  if (e.camo && e.alive && !th) { // רשת הסוואה: מסתירה את מה שמתחת ביום
+    ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.ang); const R0 = e.r * 1.9;
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0.5, 0.6, R0, R0 * 0.8, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = WD.Z.tree; ctx.globalAlpha = 0.92; ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, rr = R0 * (0.75 + 0.25 * Math.sin(i * 2.7 + e.id)); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * 0.8); } ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = WD.bcol[1]; ctx.lineWidth = 0.15; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * R0 / 3.5, -R0 * 0.8); ctx.lineTo(i * R0 / 3.5 + 0.8, R0 * 0.8); ctx.stroke(); }
+    ctx.globalAlpha = 1; ctx.restore(); return;
+  }
   ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.ang);
   const dead = !e.alive;
+  if (e.decoy && th && !dead) { ctx.globalAlpha = 0.45; } // פיתיון: קר בתרמי
   switch (e.role) {
     case 'launcher':
       ctx.fillStyle = dead ? (th ? '#888' : '#1f1d1a') : th ? '#707070' : '#6c6a55'; ctx.fillRect(-2.4, -1.6, 4.8, 3.2);
@@ -2727,7 +3180,7 @@ function drawStatic(e, th) {
         ctx.fillStyle = th ? '#9a9a9a' : '#3f4930'; ctx.fillRect(4, -1.6, 2.2, 3.2);
         ctx.fillStyle = th ? '#c8c8c8' : '#d9dbd6'; ctx.fillRect(-5.6, -0.6, 9.4, 1.2);
         ctx.beginPath(); ctx.moveTo(3.8, -0.6); ctx.lineTo(4.8, 0); ctx.lineTo(3.8, 0.6); ctx.fill();
-        if (th) { ctx.globalAlpha = 0.7; ctx.drawImage(GLOW, 3.5, -2, 4, 4); ctx.globalAlpha = 1; }
+        if (th && !e.decoy) { ctx.globalAlpha = 0.7; ctx.drawImage(GLOW, 3.5, -2, 4, 4); ctx.globalAlpha = 1; }
       }
       break;
     case 'uav': // מסילת שיגור ורחפני תקיפה
@@ -2740,6 +3193,17 @@ function drawStatic(e, th) {
       ctx.fillStyle = th ? (dead ? '#ddd' : '#a5a5a5') : '#121212'; circle(0, 0, 0.95);
       break;
   }
+  ctx.restore();
+}
+function drawEDrone(e, th) {
+  if (!e.alive || e.delay > 0) return;
+  ctx.save(); ctx.translate(e.x + 2.2, e.y + 2.8); ctx.rotate(e.ang); if (!th) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-0.9, -0.9, 1.8, 1.8); } ctx.restore();
+  ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.ang + Math.PI / 4);
+  ctx.strokeStyle = th ? '#ddd' : '#22241f'; ctx.lineWidth = 0.28; ctx.beginPath(); ctx.moveTo(-1, -1); ctx.lineTo(1, 1); ctx.moveTo(-1, 1); ctx.lineTo(1, -1); ctx.stroke();
+  ctx.fillStyle = th ? 'rgba(230,230,230,0.35)' : 'rgba(30,30,30,0.25)'; for (const [x, y] of [[-1, -1], [1, 1], [-1, 1], [1, -1]]) { ctx.beginPath(); ctx.arc(x, y, 0.55, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = th ? '#fff' : '#3d4235'; ctx.fillRect(-0.4, -0.4, 0.8, 0.8);
+  if (th) { ctx.globalAlpha = 0.8; ctx.drawImage(GLOW, -1.5, -1.5, 3, 3); ctx.globalAlpha = 1; }
+  else if (Math.sin(performance.now() / 120 + e.id) > 0) { ctx.fillStyle = '#ff3b30'; ctx.beginPath(); ctx.arc(0, 0, 0.22, 0, TAU); ctx.fill(); }
   ctx.restore();
 }
 function drawHeli(hl, th) {
@@ -2871,6 +3335,7 @@ function drawPost() {
   ctx.translate((Math.random() * 256) | 0, (Math.random() * 256) | 0); ctx.fillStyle = POST.noise; ctx.fillRect(-256, -256, w + 256, h + 256); ctx.restore();
   ctx.globalAlpha = 0.22; ctx.fillStyle = POST.scan; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1;
   if (M && drone) drawWeather(w, h);
+  if (M && drone && Math.random() < 0.012 + (M.jam || 0) * 0.1) for (let i = rint(1, 3); i > 0; i--) { const bw = rnd(40, 160) * DPR, bh = rnd(8, 30) * DPR, sx = rnd(0, w - bw), sy = rnd(0, h - bh); ctx.drawImage(cv, sx, sy, bw, bh, sx + rnd(-10, 10) * DPR, sy, bw, bh); }
   ctx.drawImage(POST.vig, 0, 0);
   if (!drone) return;
   const dmg = 1 - drone.hp / drone.mhp, st = staticT > 0 ? Math.min(1, staticT * 1.6) : dmg > 0.7 ? 0.08 : 0;
@@ -2886,7 +3351,8 @@ function drawPost() {
 }
 
 function drawWeather(w, h) {
-  const th = thermal, night = M.tod === 'night';
+  const th = thermal, night = M.tod === 'night', rad = upv('radar') ? 0.3 : 1;
+  ctx.save(); ctx.globalAlpha = rad;
   if (hasMod('fog')) { // ערפל: סמיך יותר בגובה רב, התרמי חודר חלקית
     const dens = lerp(0.36, 0.76, clamp((1 - drone.altF) / 0.4, 0, 1)) * (th ? 0.55 : 1);
     ctx.fillStyle = th ? `rgba(128,128,128,${dens})` : night ? `rgba(26,30,34,${dens * 0.7})` : `rgba(200,204,198,${dens})`; ctx.fillRect(0, 0, w, h);
@@ -2908,6 +3374,7 @@ function drawWeather(w, h) {
     g.addColorStop(0, `rgba(255,255,255,${0.22 * a})`); g.addColorStop(0.7, `rgba(180,200,210,${0.08 * a})`); g.addColorStop(1, `rgba(20,30,40,${0.25 * a})`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(L.x, L.y, L.r, 0, TAU); ctx.fill();
   }
+  ctx.restore();
 }
 
 /* ---------- סימבולוגיה על המסך ---------- */
@@ -2933,6 +3400,9 @@ function edgeArrow(x, y, col, text) {
   if (text) tag(text, ex - Math.cos(a) * 26 * DPR, ey - Math.sin(a) * 18 * DPR, col, 10);
   return true;
 }
+const ZONE_LL = { gaza: [31.42, 34.37], lebanon: [33.21, 35.41], yemen: [15.31, 44.12], iran: [34.32, 47.08] };
+function latLon(x, y) { const b = ZONE_LL[M.zone] || [31, 35], la = b[0] + (WORLD / 2 - y) / 111000, lo = b[1] + (x - WORLD / 2) / (111000 * Math.cos(la * Math.PI / 180)); return `${la.toFixed(4)}°N ${lo.toFixed(4)}°E`; }
+function clockTxt() { const st = { day: 10.3, dawn: 5.6, dusk: 18.8, night: 23.2 }[M.tod] || 12, h = (st + M.t / 3600) % 24, m = Math.floor(h % 1 * 60); return String(Math.floor(h)).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ' L'; }
 function drawHUD(sc) {
   const w = cv.width, h = cv.height, cx = w / 2, cy = h / 2, u = DPR, th = thermal, now = performance.now() / 1000;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -2940,8 +3410,9 @@ function drawHUD(sc) {
   if (M.targets) M.targets.forEach((t, i) => {
     if (!t.intel || (t.k === 'b' ? t.b.ruined : !t.alive)) return;
     if (t.revealed) {
-      const p = w2s(t.x, t.y), q = t.k === 'b' ? Math.max(10 * u, Math.max(t.b.w, t.b.h) * sc * 0.6) : Math.max(11 * u, t.r * sc * 2);
-      if (!edgeArrow(t.x, t.y, '#ffd166', 'יעד ' + (i + 1))) { brackets(p.x, p.y, q, q, q * 0.4, '#ffd166', 2); tag(`יעד ${i + 1}: ${TNAME[t.role]}`, p.x, p.y - q - 10 * u, '#ffd166', 12); }
+      const p = w2s(t.x, t.y), q = t.k === 'b' ? Math.max(10 * u, Math.max(t.b.w, t.b.h) * sc * 0.6) : Math.max(11 * u, t.r * sc * 2), unk = t.dec && t.dec.alive && !t.idd;
+      if (unk) { const d = t.dec, dp = w2s(d.x, d.y); if (onScreen(d.x, d.y, 0)) { brackets(dp.x, dp.y, q, q, q * 0.4, '#ffd166', 2); tag(`יעד ${i + 1}?`, dp.x, dp.y - q - 10 * u, '#ffd166', 12); } }
+      if (!edgeArrow(t.x, t.y, '#ffd166', 'יעד ' + (i + 1))) { brackets(p.x, p.y, q, q, q * 0.4, '#ffd166', 2); tag(unk ? `יעד ${i + 1}?` : `יעד ${i + 1}: ${TNAME[t.role]}`, p.x, p.y - q - 10 * u, '#ffd166', 12); }
       return;
     }
     if (!edgeArrow(t.intel.x, t.intel.y, '#ffb347', 'יעד ' + (i + 1))) { const p = w2s(t.intel.x, t.intel.y); if (t.intel.r * sc > 40 * u) tag('יעד ' + (i + 1), p.x, p.y - t.intel.r * sc - 8 * u, '#ffb347', 11); else tag('יעד ' + (i + 1), p.x, p.y, '#ffb347', 11); }
@@ -2981,6 +3452,13 @@ function drawHUD(sc) {
     const q = Math.max(8 * u, e.r * sc * 1.7);
     brackets(p.x, p.y, q, q, q * 0.45, col, 1.3);
     if (special || sc > 2.2 || e.side === 'enemy') tag(special ? (e.tag || (e.hvt ? 'מפקד' : 'מטרה')) : label(e), p.x, p.y + q + 9 * u, col, 10);
+  }
+  if (upv('sigint')) for (const e of ents) { // יירוט תקשורת: גל סביב מי שמדבר בטלפון
+    if (!e.alive || e.gone || !(e.spot || e.role === 'contact' || e.hvt || e.tag === 'מפקד' || e.nem) || !onScreen(e.x, e.y, 0)) continue;
+    const talk = Math.sin(now * 0.35 + e.id * 1.7) > 0.1; if (!talk) continue;
+    const p = w2s(e.x, e.y), ph = (now * 1.4 + e.id) % 1;
+    ctx.strokeStyle = `rgba(124,200,255,${0.9 * (1 - ph)})`; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.arc(p.x, p.y, (8 + ph * 22) * u, 0, TAU); ctx.stroke();
+    if (!e.inside) { tag('📶 מדבר', p.x, p.y - 20 * u, '#7cc8ff', 9); if (!e.marked && e.k === 'p') markEnt(e, true); }
   }
   /* תחמושת בדרך */
   for (const s of shots) {
@@ -3027,7 +3505,9 @@ function drawHUD(sc) {
   const dcol = th ? 'rgba(235,235,235,0.85)' : 'rgba(200,240,212,0.85)';
   tag(`x${zoomEff().toFixed(1)} · ${alt.toLocaleString('en-US')} מ׳ · ${th ? 'תרמי' : 'יום'}`, cx, cy - 58 * u, dcol, 10);
   const rng = dist(drone.x, drone.y, a.x, a.y);
-  tag(`טווח ${(Math.hypot(rng, alt) / 1000).toFixed(2)} ק״מ · רשת ${String(Math.round(a.x * 2.3 + 1000)).padStart(4, '0')}/${String(Math.round(a.y * 2.3 + 1000)).padStart(4, '0')}`, cx, cy + 58 * u, dcol, 10);
+  const ll = latLon(a.x, a.y), brg = (Math.round(Math.atan2(a.x - drone.x, -(a.y - drone.y)) * 180 / Math.PI) + 360) % 360;
+  tag(`טווח ${(Math.hypot(rng, alt) / 1000).toFixed(2)} ק״מ · כיוון ${String(brg).padStart(3, '0')}° · ${ll}`, cx, cy + 58 * u, dcol, 10);
+  tag(`${clockTxt()} · ${MTYPES[M.type].name.toUpperCase()} · ${drone.D.name}${drone.D.fiber ? ' (סיב)' : ''}`, cx, h - 14 * u, 'rgba(200,240,212,0.55)', 9);
   if (W) tag(`${W.name} · ${s.n}`, cx, cy + 74 * u, s.n > 0 ? dcol : '#ff5a4f', 10);
   /* מד עמידות */
   const bw = 120 * u, bx = cx - bw / 2, by = 48 * u, f = drone.hp / drone.mhp;
@@ -3047,6 +3527,8 @@ function drawHUD(sc) {
     const tt = Math.max(0, Math.min(...emiss.map(m => m.T - m.t)));
     tag(`⚠ טיל באוויר — נוריות! ${tt.toFixed(1)}`, cx, wy, `rgba(255,${Math.round(70 + 60 * blink)},70,1)`, 16); wy -= 22 * u;
   }
+  if (M.heard > 1 && !(M.alertCd > 0)) { const f = M.heard / 10; tag(`שומעים את הרחפן ${'▮'.repeat(Math.ceil(f * 6))}${'▯'.repeat(6 - Math.ceil(f * 6))}`, cx, wy, f > 0.6 ? '#ff5a4f' : '#ffb347', 13); wy -= 20 * u; }
+  if (M.jam > 0.05) { tag(`⚡ שיבוש אלקטרוני ${Math.round(M.jam * 100)}%${jamLock() ? ' — אין נעילה' : ''}`, cx, wy, '#ff8a3d', 13); wy -= 20 * u; if (M.jamSrc) edgeArrow(M.jamSrc.x, M.jamSrc.y, '#ff8a3d', 'שיבוש'); }
   if (M.aaAlert > 0) { tag(drone.altF > 0.85 ? 'ירי נ״מ לעבר הרחפן!' : 'ירי נ״מ — מחוץ לטווח', cx, wy, '#ffb347', 13); wy -= 20 * u; }
   if (dc) tag(`קרוב ל${dc}!`, cx, cy + 92 * u, '#ff5a4f', 13);
   else if (M.rangeLim) tag('גבול טווח החיישן — הזיזו את מסלול הרחפן', cx, cy + 92 * u, '#ffb347', 12);
@@ -3086,8 +3568,9 @@ function drawMini() {
   if (M.hvt && M.hvt.alive && !M.hvt.gone) dot(M.hvt.x, M.hvt.y, 4, '#ffd166');
   if (M.type === 'recon') { if (M.lock) dot(M.tcar.x, M.tcar.y, 4, '#ffd166'); else if (M.lastSeen) dot(M.lastSeen.x, M.lastSeen.y, 4, '#ffb347'); }
   for (const e of ents) if (e.alive && e.marked && e.side === 'enemy' && !e.inside && !e.gone && !e.hvt && e.role !== 'target') dot(e.x, e.y, 2.2, '#ff5a4f');
-  const hw = cv.width / 2 / VX.sc, hh = cv.height / 2 / VX.sc, gj = hasMod('gps') ? 1 : 0, jx = gj * Math.sin(M.t * 1.7) * 40 + gj * gauss() * 8, jy = gj * Math.cos(M.t * 1.3) * 40 + gj * gauss() * 8;
+  const hw = cv.width / 2 / VX.sc, hh = cv.height / 2 / VX.sc, gj = gpsOn() ? 1 : 0, jx = gj * Math.sin(M.t * 1.7) * 40 + gj * gauss() * 8, jy = gj * Math.cos(M.t * 1.3) * 40 + gj * gauss() * 8;
   m.strokeStyle = '#5ef59a'; m.lineWidth = 2 * lw; m.strokeRect(VX.cx - hw + jx, VX.cy - hh + jy, hw * 2, hh * 2);
+  if (drone.D.fiber && M.home) { m.strokeStyle = 'rgba(255,209,102,0.55)'; m.lineWidth = 2 * lw; m.setLineDash([3 * lw, 4 * lw]); m.beginPath(); m.arc(M.home.x, M.home.y, drone.D.leash, 0, TAU); m.stroke(); m.setLineDash([]); m.beginPath(); m.moveTo(M.home.x, M.home.y); m.lineTo(drone.x, drone.y); m.stroke(); }
   if (gj) { m.setTransform(1, 0, 0, 1, 0, 0); m.fillStyle = 'rgba(255,180,70,0.9)'; m.font = 'bold 22px system-ui'; m.textAlign = 'center'; m.fillText('GPS ✕', 120, 230); m.setTransform(k, 0, 0, k, 0, 0); }
   m.save(); m.translate(drone.x + jx, drone.y + jy); m.rotate(drone.heading); m.fillStyle = '#fff';
   m.beginPath(); m.moveTo(9 * lw, 0); m.lineTo(-6 * lw, -6 * lw); m.lineTo(-3 * lw, 0); m.lineTo(-6 * lw, 6 * lw); m.closePath(); m.fill(); m.restore();
@@ -3186,13 +3669,22 @@ function missionsHTML() {
       <div class="tags"><span class="tag">${T.name}</span><span class="tag">${DIFFS[x.diff].name}</span><span class="tag ${Z.aa >= 1 ? 'w' : ''}">איום נ״מ: ${aaLabel(x.diff, reg)}</span><span class="tag ${c.tod === 'night' ? 'n' : c.tod !== 'day' ? 'w' : ''}">${TOD_TXT[c.tod]}</span>${modTags(c)}</div>
       <p>${T.desc}</p><div class="row"><span class="note">תגמול מערכה (×${CAMP_MULT})${cardBonus(c) ? ` + ${Math.round(cardBonus(c) * 100)}% תנאים` : ''}</span><span class="price">${fmtMoney(T.base * DIFFS[x.diff].mult * CAMP_MULT)}</span></div></div>`; })()
     : `<div class="card"><h3>✔ המערכה ב${Z.name} הושלמה</h3><p>אפשר להמשיך במשימות הנוספות למטה.</p></div>`;
+  const N = nemOf(reg), iv = S.intel[reg] || 0, ready = iv >= INTEL_PIECES.length;
+  const board = `<div class="card ${ready ? 'click' : ''}" ${ready ? 'onclick="UI.briefBoss()"' : ''} style="border-color:${ready ? 'var(--bad)' : 'var(--line)'}">
+      <h3><span class="ic" style="color:${ready ? 'var(--bad)' : 'var(--warn)'}">☠</span>הרשת של ׳${N.name}׳ <small class="note">${N.lvl > 1 ? `ברח ${N.esc} פעמים · שמירה ${'▮'.repeat(N.lvl)}` : 'מפקד הרשת באזור'}</small></h3>
+      <div class="tags">${INTEL_PIECES.map((x, i) => `<span class="tag ${i < iv ? 'g' : ''}">${i < iv ? '✔ ' + x : '? ' + x}</span>`).join('')}</div>
+      <p>${ready ? `<b style="color:var(--bad)">המודיעין הושלם — ׳${N.name}׳ אותר במפקדה. משימת ״ראש הרשת״ זמינה!</b>` : `כל משימה שמושלמת באזור חושפת חלק ברשת (שלושה כוכבים — שניים). כשהלוח מלא, נפתחת משימה נגד ׳${N.name}׳ עצמו. אם תפגשו אותו קודם — חסלו אותו לפני שיברח.`}</p>
+      ${ready ? `<div class="row"><span class="note">${MTYPES.boss.name} · ${DIFFS[Math.min(4, 1 + N.lvl)].name}</span><span class="price">${fmtMoney(MTYPES.boss.base * DIFFS[Math.min(4, 1 + N.lvl)].mult * 2)}+</span></div>` : ''}</div>`;
+  const pl = pressureLvl(), pr = `<div class="row" style="margin:6px 0 2px"><span class="note">לחץ בינלאומי: <b style="color:${pl === 2 ? 'var(--bad)' : pl ? 'var(--warn)' : 'var(--acc)'}">${Math.round(S.pressure || 0)}%</b> — ${pl === 2 ? 'אין אישור לפצצות ולתקיפות מטוס' : pl ? 'אין אישור לתקיפות מטוס' : 'אין הגבלות'}. פגיעה באזרחים מעלה אותו, ומשימות נקיות מורידות.</span></div>
+    <div style="height:6px;border-radius:3px;background:#1b2822;overflow:hidden;margin-bottom:6px"><div style="height:100%;width:${Math.round(S.pressure || 0)}%;background:${pl === 2 ? 'var(--bad)' : pl ? 'var(--warn)' : 'var(--acc2)'}"></div></div>`;
   return `<div class="tabs" style="border:0;margin-bottom:6px">${chips}</div>
+  ${pr}
   ${locked.length ? `<p class="note">${locked.join(' · ')}</p>` : ''}
   <p class="note">${Z.name}: ${Z.desc} · איום נ״מ ${Z.threat}</p>
   ${S.money < 0 ? '<p class="note" style="color:var(--bad)">התקציב במינוס — רימונים תמיד זמינים בחינם, אז אפשר להמשיך במשימות ולהחזיר את החוב.</p>' : ''}
   <div class="sec">מערכה: ${Z.name} — שלב ${Math.min(done + 1, st.length)}/${st.length}</div><div class="tags" style="margin-bottom:8px">${stages}</div>
   ${done ? '<p class="note" style="margin:0 0 8px">אפשר לשחק שוב שלב שהושלם (לחיצה עליו) כדי לשפר כוכבים. כל כוכב חדש שווה בונוס.</p>' : ''}
-  <div class="grid">${cc}</div>
+  <div class="grid">${cc}${board}</div>
   <div class="row" style="margin-top:16px;flex-wrap:wrap"><div class="sec" style="margin:0">משימות נוספות ב${Z.name} — אתם בוחרים את הקושי</div><button class="btn sm" onclick="UI.reroll()">רענון משימות</button></div>
   <div class="grid" style="margin-top:8px">${S.boards[reg].map((c, i) => {
     const T = MTYPES[c.type];
@@ -3276,7 +3768,7 @@ UI.reroll = () => { S.boards[S.region] = null; ensureBoard(); save(); SFX.click(
 
 /* ---------- תדריך ---------- */
 let BR = null;
-const restricted = card => !!(card && (card.mods || []).includes('restrict'));
+const restricted = card => !!(card && (card.mods || []).includes('restrict')) || pressureLvl() >= 2;
 const compatible = (did, card) => WORDER.filter(k => WEAPONS[k].cls <= DRONES[did].cls && !(restricted(card) && HEAVY.includes(k)));
 const kgTxt = v => (Math.round(v * 10) / 10).toLocaleString('en-US');
 const loadKg = L => Object.entries(L).reduce((a, [k, n]) => a + n * WEAPONS[k].wt, 0);
@@ -3309,7 +3801,7 @@ UI.briefCamp = i => {
 function renderBrief(keep) {
   const { card, diff } = BR, T = MTYPES[card.type], Df = DIFFS[diff], D = Object.assign({}, DRONES[BR.drone], { pay: payOf(BR.drone) }), used = loadKg(BR.load), night = card.tod === 'night';
   for (const k of Object.keys(BR.load)) if (!compatible(BR.drone, card).includes(k)) delete BR.load[k];
-  const diffs = BR.camp ? `<button class="diff on" style="grid-column:span 5">${Df.name} — קבוע בשלב מערכה</button>` : DIFFS.map((d, i) => `<button class="diff ${i === diff ? 'on' : ''}" onclick="UI.setDiff(${i})">${d.name}</button>`).join('');
+  const diffs = BR.camp || BR.fixed ? `<button class="diff on" style="grid-column:span 5">${Df.name} — ${BR.fixed ? `קבוע לפי הניסיון של ׳${nemOf(card.zone).name}׳` : 'קבוע בשלב מערכה'}</button>` : DIFFS.map((d, i) => `<button class="diff ${i === diff ? 'on' : ''}" onclick="UI.setDiff(${i})">${d.name}</button>`).join('');
   const drones = DORDER.filter(k => S.drones[k]).map(k => { const d = DRONES[k]; return `<button class="dopt ${k === BR.drone ? 'on' : ''}" onclick="UI.setDrone('${k}')"><span><b>${d.name}</b> <small>${d.type}</small></span><small>מטען ${d.pay} ק״ג · עמידות ${Math.round(d.hp * upv('armor'))}</small></button>`; }).join('');
   const rows = compatible(BR.drone, card).map(k => {
     const W = WEAPONS[k], n = BR.load[k] || 0, st = stockOf(k), can = maxAdd(k) >= W.step;
@@ -3326,7 +3818,7 @@ function renderBrief(keep) {
     <p class="note" style="font-size:14px;color:#c4d2c8">${T.desc}</p>
     ${conds ? `<div class="sec">תנאי משימה</div><div class="card" style="padding:4px 12px">${conds}</div>` : ''}
     <div class="sec">כוכבים</div><div class="card" style="padding:8px 12px;gap:3px;font-size:13.5px"><div>★ השלמת המשימה</div><div>★ בלי פגיעה באזרחים ובכוחותינו</div><div>★ אתגר: ${CHALLENGES[card.ch || 'nodmg'].text}</div></div>
-    <p class="note">ניסיון לדרגה הבאה, ובמשימות מערכה — בונוס על כל כוכב חדש.${restricted(card) ? ' <b style="color:var(--warn)">אזור רגיש: פצצות ותקיפות מטוס לא זמינות.</b>' : ''}</p>
+    <p class="note">ניסיון לדרגה הבאה, ובמשימות מערכה — בונוס על כל כוכב חדש.${restricted(card) ? ` <b style="color:var(--warn)">${(card.mods || []).includes('restrict') ? 'אזור רגיש' : 'לחץ בינלאומי חמור'}: פצצות ותקיפות מטוס לא זמינות.</b>` : pressureLvl() ? ' <b style="color:var(--warn)">לחץ בינלאומי: תקיפות מטוס לא זמינות.</b>' : ''}</p>
     <div class="sec">רמת קושי</div><div class="diffs">${diffs}</div>
     <div class="stat"><div><span>תגמול:</span> <b class="price">${fmtMoney(T.base * Df.mult * (card.camp && !card.replay ? CAMP_MULT : 1))}</b> + ${cb ? `${Math.round(cb * 100)}% תנאים + ` : ''}בונוסים</div><div><span>כוח אויב:</span> ${Df.force}</div><div><span>נ״מ:</span> ${aaLabel(diff, card.zone)}</div><div><span>זמן:</span> ${diff <= 1 ? 'נדיב' : diff <= 2 ? 'רגיל' : 'לחוץ'}</div></div>
     ${night && !upv('thermal') ? '<p class="note" style="color:var(--warn)">משימת לילה — בלי מצלמה תרמית כמעט לא רואים.</p>' : ''}
@@ -3336,9 +3828,14 @@ function renderBrief(keep) {
     <div class="sec">חימוש — משקל ${kgTxt(used)}/${D.pay} ק״ג</div>
     <div style="height:8px;border-radius:4px;background:#1b2822;overflow:hidden;margin-bottom:6px"><div style="height:100%;width:${Math.min(100, used / D.pay * 100)}%;background:${used / D.pay > 0.9 ? 'var(--warn)' : 'var(--acc2)'}"></div></div>${rows}
     ${missing.length ? `<p class="note">לא נתמך ב״${D.name}״: ${missing.join(', ')}</p>` : ''}
-    <p class="note">תחמושת שלא תנוצל תחזור למלאי. נוריות: ${upv('flares') + perk('flares')} · תקיפות מטוס במלאי: ${restricted(card) ? 'אסורות במשימה' : S.air}</p>
+    <p class="note">תחמושת שלא תנוצל תחזור למלאי. נוריות: ${upv('flares') + perk('flares')} · תקיפות מטוס במלאי: ${restricted(card) || pressureLvl() ? 'אסורות במשימה' : S.air}</p>
     <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" style="flex:1" ${used < 1 ? 'disabled' : ''} onclick="UI.launch()">המראה ▶</button><button class="btn" onclick="hideModal()">ביטול</button></div>`, keep);
 }
+UI.briefBoss = () => {
+  auInit(); if ((S.intel[S.region] || 0) < INTEL_PIECES.length) return;
+  const card = bossCard(S.region), did = S.drones[S.lastDrone] ? S.lastDrone : 'wasp';
+  BR = { fixed: true, card, diff: card.diff, drone: did, load: defaultLoad(did, card) }; renderBrief(false);
+};
 UI.setDiff = i => { BR.diff = i; renderBrief(true); };
 UI.setDrone = k => { BR.drone = k; BR.load = defaultLoad(k, BR.card); renderBrief(true); };
 UI.load = (k, d) => { // d: 1 / -1 צעד אחד, 99 = כמה שנכנס
@@ -3351,7 +3848,7 @@ UI.launch = () => {
   if (!lo.length) return;
   if (!BR.camp) S.lastDiff[BR.card.type] = BR.diff; S.lastDrone = BR.drone; S.lastLoad = S.lastLoad || {}; S.lastLoad[BR.drone] = Object.assign({}, BR.load); save();
   hideModal(); hideScreen();
-  startMission(BR.card, BR.diff, BR.drone, lo); M.src = BR.camp ? { camp: S.region, stage: BR.card.stage } : { board: S.region, i: BR.i };
+  startMission(BR.card, BR.diff, BR.drone, lo); M.src = BR.camp ? { camp: S.region, stage: BR.card.stage } : BR.fixed ? { boss: S.region } : { board: S.region, i: BR.i };
 };
 
 /* ---------- סיכום משימה ---------- */
@@ -3384,6 +3881,7 @@ function computeResult() {
 function showDebrief() {
   if (!M || M.applied) return; M.applied = true;
   paused = false; hideModal();
+  for (const B of M.bda || []) { const t = B.t; B.dead = t.k === 'b' ? t.b.ruined : !t.alive; B.after = snap(t.k === 'b' ? t.b.x + t.b.w / 2 : t.x, t.k === 'b' ? t.b.y + t.b.h / 2 : t.y); }
   const r = computeResult(), rk0 = rankIdx(S.xp), st = S.stats;
   S.money += r.total;
   const used = [];
@@ -3393,8 +3891,13 @@ function showDebrief() {
   if (M.win) { st.done++; st.earned += Math.max(0, r.total); st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); st.types[M.type] = (st.types[M.type] || 0) + 1; st.stars += r.sn;
     if (!M.stats.civ && !M.stats.ff) st.cleanWins++; if (M.tw) st.twistWins++;
     if (M.src && M.src.camp) { const z = M.src.camp, k = starKey(z, M.card.stage), before = ZORDER.filter(regionOpen); prevStars = S.stars[k] || 0; S.stars[k] = Math.max(prevStars, r.sn); S.camp[z] = Math.max(S.camp[z], M.card.stage + 1); M.newRegions = ZORDER.filter(x => regionOpen(x) && !before.includes(x)); }
-    else if (M.src) S.boards[M.src.board][M.src.i] = newCard(M.type, M.src.board); } else { st.failed++; st.streak = 0; }
+    else if (M.src && M.src.board) S.boards[M.src.board][M.src.i] = newCard(M.type, M.src.board); } else { st.failed++; st.streak = 0; }
   st.kills += M.stats.kills; st.civ += M.stats.civ; st.time += M.t;
+  const z = M.zone, ivBefore = S.intel[z] || 0; let ivGain = 0;
+  if (M.win && M.type !== 'boss' && !M.nemDone) { ivGain = Math.min(INTEL_PIECES.length - ivBefore, 1 + (r.sn >= 3 ? 1 : 0)); S.intel[z] = ivBefore + ivGain; }
+  if (!M.win && M.type === 'boss' && !M.nemDone) S.intel[z] = Math.max(2, ivBefore - 2);
+  const p0 = S.pressure || 0; S.pressure = clamp(p0 + M.stats.civ * 9 + M.stats.ff * 5 + (M.realAmbHit ? 12 : 0) - (M.win && !M.stats.civ && !M.stats.ff ? 6 : 0) - 1, 0, 100);
+  const pD = Math.round(S.pressure - p0);
   S.xp += r.xp;
   const ctx = { win: M.win, stars: r.sn }, newAch = [];
   for (const a of ACHIEVEMENTS) { if (S.ach[a.id]) continue; let ok = false; try { ok = a.test(ctx); } catch (e) { } if (ok) { S.ach[a.id] = Date.now(); S.xp += ACH_XP; newAch.push(a); } }
@@ -3416,7 +3919,12 @@ function showDebrief() {
     <div class="stat"><div><span>חוסלו:</span> ${M.stats.kills}</div><div><span>אזרחים שנפגעו:</span> ${M.stats.civ}</div><div><span>תחמושת:</span> ${used.join(', ') || 'לא נורתה'}</div><div><span>תקציב:</span> ${fmtMoney(S.money)}</div>
       <div><span>ניסיון:</span> <b class="pos">+${r.xp + newAch.length * ACH_XP}</b></div><div><span>דרגה:</span> ${rankOf(S.xp)}</div></div>
     ${rk1 > rk0 ? `<p class="pos" style="font-weight:700">דרגה חדשה: ${rankOf(S.xp)}! קיבלתם ${rk1 - rk0 > 1 ? rk1 - rk0 + ' נקודות' : 'נקודת'} יכולת — בלשונית ״טייס״.</p>` : ''}
+    ${M.nemName ? `<p style="font-weight:700;color:var(--gold)">☠ ׳${M.nemName}׳ חוסל — הרשת שלו פורקה. מפקד חדש יתפוס את מקומו.</p>` : ''}
+    ${ivGain ? `<p class="note" style="margin:3px 0">מודיעין על הרשת של ׳${nemOf(z).name}׳: <b style="color:var(--acc)">+${ivGain}</b> (${INTEL_PIECES.slice(ivBefore, ivBefore + ivGain).join(', ')}) — ${S.intel[z]}/${INTEL_PIECES.length}${S.intel[z] >= INTEL_PIECES.length ? ' · <b style="color:var(--bad)">משימת ״ראש הרשת״ נפתחה!</b>' : ''}</p>` : ''}
+    <p class="note" style="margin:3px 0">לחץ בינלאומי: ${Math.round(S.pressure)}% <b class="${pD > 0 ? 'neg' : 'pos'}">(${pD > 0 ? '+' : ''}${pD})</b>${pressureLvl() === 2 ? ' — פצצות ותקיפות מטוס אסורות' : pressureLvl() ? ' — תקיפות מטוס אסורות' : ''}</p>
     ${newAch.map(a => `<p style="margin:4px 0;font-weight:700;color:var(--gold)">${a.icon} הישג חדש: ${a.name} <small class="note">— ${a.desc}</small></p>`).join('')}
+    ${(M.bda || []).length ? `<div class="sec">הערכת נזק — לפני ואחרי</div><div style="display:flex;flex-direction:column;gap:8px">${M.bda.map((B, i) => `<div><div class="note" style="margin-bottom:3px">יעד ${i + 1}: ${B.name} — <b class="${B.dead ? 'pos' : 'neg'}">${B.dead ? 'הושמד' : 'לא הושמד'}</b></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${[['לפני', B.before], ['אחרי', B.after]].map(([l, src]) => `<div style="position:relative">${src ? `<img src="${src}" alt="${l}" style="width:100%;aspect-ratio:1;border-radius:8px;border:1px solid var(--line2);display:block;filter:grayscale(.35) contrast(1.1)">` : ''}<span class="tag" style="position:absolute;top:5px;right:5px">${l}</span></div>`).join('')}</div></div>`).join('')}</div>` : ''}
     ${M.newRegions && M.newRegions.length ? `<p class="pos" style="font-weight:700">נפתח אזור חדש: ${M.newRegions.map(r => ZONES[r].name).join(', ')}!</p>` : ''}
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" style="flex:1" onclick="UI.toBase()">חזרה לבסיס</button>${M.src && (!M.win || M.src.camp) ? `<button class="btn" onclick="UI.retry()">${M.win ? 'שוב, לשיפור כוכבים' : 'ניסיון חוזר'}</button>` : ''}${rk1 > rk0 ? '<button class="btn" onclick="UI.toPilot()">יכולות</button>' : ''}</div>
   </div></div>`);
@@ -3424,13 +3932,15 @@ function showDebrief() {
 }
 UI.toBase = () => { demoInit(); showBase('missions'); };
 UI.toPilot = () => { demoInit(); showBase('pilot'); };
-UI.retry = () => { const src = M && M.src; demoInit(); showBase('missions'); if (!src) return; if (src.camp) { if (S.region !== src.camp) S.region = src.camp; UI.briefCamp(src.stage); } else UI.brief(src.i); };
+UI.retry = () => { const src = M && M.src; demoInit(); showBase('missions'); if (!src) return; if (src.boss) { UI.briefBoss(); return; } if (src.camp) { if (S.region !== src.camp) S.region = src.camp; UI.briefCamp(src.stage); } else UI.brief(src.i); };
 
 /* ---------- הגדרות, עזרה, הפסקה ---------- */
 UI.settings = () => {
   showModal(`<button class="x" onclick="closeModal()" aria-label="סגירה">✕</button><h2>הגדרות</h2>
     <div class="toggle"><span>צלילים</span><button class="btn sm ${SET.sound ? 'pri' : ''}" onclick="UI.tog('sound')">${SET.sound ? 'פועל' : 'כבוי'}</button></div>
     <div class="toggle"><span>הקראה קולית בעברית${HE_VOICE ? '' : ' <small class="note">(אין קול עברי במכשיר)</small>'}</span><button class="btn sm ${SET.voice ? 'pri' : ''}" onclick="UI.tog('voice')">${SET.voice ? 'פועל' : 'כבוי'}</button></div>
+    <div class="toggle"><span>מצלמת FPV בצלילה של תחמושת משוטטת</span><button class="btn sm ${SET.fpv !== false ? 'pri' : ''}" onclick="UI.tog('fpv')">${SET.fpv !== false ? 'פועל' : 'כבוי'}</button></div>
+    <div class="toggle"><span>רטט בטלפון</span><button class="btn sm ${SET.vib !== false ? 'pri' : ''}" onclick="UI.tog('vib')">${SET.vib !== false ? 'פועל' : 'כבוי'}</button></div>
     <div class="toggle"><span>עוצמה</span><input type="range" min="0" max="1" step="0.05" value="${SET.vol}" oninput="UI.vol(this.value)" style="width:150px"></div>
     ${S ? '<div class="toggle"><span>איפוס כל ההתקדמות</span><button class="btn sm red" onclick="UI.reset()">איפוס</button></div>' : ''}
     <div style="margin-top:14px"><button class="btn" onclick="closeModal()">סגירה</button></div>`, true);
@@ -3463,6 +3973,21 @@ UI.help = () => showModal(`<button class="x" onclick="closeModal()" aria-label="
   <li>בערפל רואים רק מגובה נמוך. בלילה ובערפל טילי כתף מתקשים לאתר את הרחפן.</li>
   <li>באמצע משימה יכולה להגיע תפנית: מפקד שבורח במנהרה, אמבולנס חשוד, מטרה דחופה, כוח במארב, ילדים ליד היעד, פגיעה ברחפן או תגבורת. היא מוסיפה יעד בונוס.</li>
   <li>אמבולנס חשוד: סמנו את מי שעולה אליו. אם עלו חמושים — עצרו אותו. אם פצועים — תנו לו לעבור.</li></ul>
+  <h3>תחבולות של האויב</h3><ul>
+  <li><b>פיתיונות</b>: ״זוהו שני משגרים — אחד פיתיון״. סמנו אותם בתרמי — הפיתיון קר — או בזום x8.</li>
+  <li><b>רשתות הסוואה</b>: יעד מוסתר ביום. בתרמי (או מקרוב מאוד) רואים אותו.</li>
+  <li><b>תצפיתנים</b>: אדם עם טלפון ששומע רחפן נמוך. כשהמד ״שומעים את הרחפן״ מתמלא — החמושים מתחבאים. טפסו לגובה או חסלו את התצפיתן.</li>
+  <li><b>מגן אנושי</b>: חמושים שמסתובבים עם אזרחים צמודים. מדי פעם האזרחים מתרחקים — זה הרגע.</li>
+  <li><b>שיבוש אלקטרוני</b>: רעש בתמונה ואין נעילה. החץ הכתום מראה את רכב השיבוש — השמידו אותו, או השתמשו ברחפן ״סיב״.</li>
+  <li><b>רחפני נפץ</b> טסים אל הכוחות שלנו — יירטו אותם במקלע, ברימון או במשוטטת. <b>בסיור</b> המטרה יכולה לעבור לרכב אחר בעצירה.</li></ul>
+  <h3>ציוד מיוחד</h3><ul>
+  <li><b>נחיל FPV</b> — ארבעה רחפנים שננעלים על מטרות שונות. <b>טיל ״להבים״</b> — פוגע רק במטרה הנעולה, בלי פיצוץ. <b>פצצת דאייה</b> — לא מאבדת דיוק בגובה רב.</li>
+  <li><b>רימון עשן</b> — מסתיר את הכוחות שלנו מהאויב. <b>זיקוק תאורה</b> — מאיר בלילה. <b>רחפן פיתיון</b> — מושך את הנ״מ וטילי הכתף.</li>
+  <li>תחמושת משוטטת עוברת לרגע למצלמת FPV מתוך הטיל (אפשר לכבות בהגדרות). הקשה על ״תרמי״ מחליפה: לבן חם ← שחור חם ← צבעוני ← כבוי.</li></ul>
+  <h3>הרשת, המפקד והלחץ</h3><ul>
+  <li>בכל אזור יש מפקד יריב בשם קוד. אם הוא בורח — הוא חוזר עם יותר שומרים ורכב ממוגן יותר.</li>
+  <li>כל משימה מוצלחת חושפת חלק ברשת שלו. כשהלוח מלא (5/5) נפתחת משימת ״ראש הרשת״.</li>
+  <li>פגיעה באזרחים מעלה את הלחץ הבינלאומי: מעל 35% אין תקיפות מטוס, מעל 65% גם אין פצצות. משימות נקיות מורידות אותו.</li></ul>
   <h3>כוכבים, דרגות והישגים</h3><ul>
   <li>בכל משימה שלושה כוכבים: השלמה, בלי פגיעה באזרחים ובכוחותינו, ואתגר שמופיע בתדריך.</li>
   <li>אפשר לשחק שוב שלבי מערכה שהושלמו כדי לשפר כוכבים — כל כוכב חדש שווה בונוס.</li>
@@ -3487,7 +4012,7 @@ let lastTimerTxt = '';
 function showHUD() {
   $('hud').classList.remove('hidden'); $('msgs').innerHTML = '';
   $('objBox').classList.remove('hidden'); clearTimeout(showHUD.t); showHUD.t = setTimeout(() => $('objBox').classList.add('hidden'), 15000);
-  $('thBtn').classList.toggle('on', thermal); $('thBtn').classList.toggle('dis', !upv('thermal'));
+  SET.thPal = 'wh'; thLabel(); $('thBtn').classList.toggle('dis', !upv('thermal'));
   $('flareN').textContent = drone.flares; $('airN').textContent = S.air; $('airBtn').classList.toggle('dis', S.air <= 0);
   $('laserBtn').classList.toggle('hidden', !upv('laser')); $('laserBtn').classList.remove('on'); $('hurryBtn').classList.add('hidden');
   $('altBtn').textContent = 'גובה: נמוך'; $('altBtn').classList.remove('on'); $('orbitBtn').classList.remove('on'); $('banner').classList.add('hidden');
@@ -3532,9 +4057,16 @@ function radio(text, cls, voice) {
   setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 700); }, 5000 + text.length * 45);
   SFX.radio(); if (voice) say(text);
 }
-function toggleThermal() {
+/* דמויות בקשר: חמ״ל ׳מגדלור׳ ומפעילת החיישנים ׳עין׳ */
+function hq(text, cls, voice) { radio('מגדלור: ' + text, cls || 'hq', voice); }
+function sop(text, cls, voice) { radio('עין: ' + text, cls || 'sop', voice); }
+const TH_PALS = ['wh', 'bh', 'iron'], TH_PAL_TXT = { wh: 'לבן חם', bh: 'שחור חם', iron: 'צבעוני' };
+function thLabel() { $('thBtn').textContent = thermal ? 'תרמי: ' + TH_PAL_TXT[SET.thPal || 'wh'] : 'תרמי'; $('thBtn').classList.toggle('on', thermal); }
+function toggleThermal() { // הקשה: כבוי ← לבן חם ← שחור חם ← צבעוני ← כבוי
   if (!upv('thermal')) { radio('אין מצלמה תרמית — אפשר לקנות בחנות', 'warn'); return; }
-  thermal = !thermal; $('thBtn').classList.toggle('on', thermal); SFX.click();
+  const i = TH_PALS.indexOf(SET.thPal || 'wh');
+  if (!thermal) { thermal = true; SET.thPal = 'wh'; } else if (i < TH_PALS.length - 1) SET.thPal = TH_PALS[i + 1]; else { thermal = false; SET.thPal = 'wh'; }
+  saveSet(); thLabel(); SFX.click();
 }
 function toggleAlt() {
   if (!drone || drone.down) return;
@@ -3618,7 +4150,7 @@ function bindInput() {
       case 'KeyM': doMark(); break; case 'KeyT': toggleThermal(); break; case 'KeyF': deployFlares(false); break;
       case 'KeyH': toggleAlt(); break; case 'KeyO': toggleOrbit(); break; case 'KeyB': callAir(); break; case 'KeyL': toggleLaser(); break; case 'KeyG': hurry(); break;
       case 'KeyP': case 'Escape': UI.pause(); break;
-      default: if (/^Digit[1-6]$/.test(e.code)) { const i = +e.code.slice(5) - 1; if (loadout[i]) { selW = i; updWeapRow(); } }
+      default: if (/^Digit[1-9]$/.test(e.code)) { const i = +e.code.slice(5) - 1; if (loadout[i]) { selW = i; updWeapRow(); } }
     }
   });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space') firing = false; });
@@ -3629,7 +4161,8 @@ function bindInput() {
 /* ---------- לולאה ראשית ---------- */
 let lastT = performance.now();
 function frame(t) {
-  const dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000)); lastT = t; frameN++;
+  let dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000)); lastT = t; frameN++;
+  if (M && M.slowT > 0) dt *= 0.3; // הילוך איטי לרגע אחרי חיסול מפקד
   try { update(dt); render(); } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
