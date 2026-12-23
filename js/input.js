@@ -4,11 +4,7 @@
    הדרכה אינטראקטיבית: ״עין״, מפעילת החיישנים, מלווה את המשימה הראשונה
    עם בועת דיבור וחץ שמצביע על הכפתור הנכון. מתקדמת לפי מה שהשחקן עושה.
    ===================================================================== */
-const AVATAR = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="avg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3a2b"/><stop offset="1" stop-color="#0b1510"/></linearGradient></defs>
-<rect width="64" height="64" rx="14" fill="url(#avg)"/><path d="M14 64c2-13 9-19 18-19s16 6 18 19z" fill="#4b5a37"/><path d="M26 45l6 7 6-7" fill="#3c4a2c"/>
-<circle cx="32" cy="29" r="12" fill="#c9a27e"/><path d="M19 28c0-10 6-15 13-15s13 5 13 15c-3-5-7-7-13-7s-10 2-13 7z" fill="#2b2018"/>
-<path d="M18 30a14 14 0 0 1 28 0" fill="none" stroke="#1a1f1c" stroke-width="3"/><rect x="15" y="27" width="6" height="9" rx="3" fill="#1a1f1c"/><rect x="43" y="27" width="6" height="9" rx="3" fill="#1a1f1c"/>
-<path d="M46 34q0 8-9 8" fill="none" stroke="#1a1f1c" stroke-width="2"/><circle cx="36" cy="42" r="2" fill="#5ef59a"/><circle cx="28" cy="29" r="1.4" fill="#1a1f1c"/><circle cx="36" cy="29" r="1.4" fill="#1a1f1c"/><path d="M29 35q3 2 6 0" fill="none" stroke="#8a5a40" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+const AVATAR = bustSVG('sop');
 const TUT = {
   step: -1, t: 0, steps: [
     { k: 'brief', txt: 'זה התדריך. כאן בוחרים רחפן וחימוש — הרימונים המונחים חינמיים ומספיקים למשימה הזו. לחצו <b>המראה</b>.', el: () => $('brGo'), done: () => !!M },
@@ -121,10 +117,13 @@ function bindInput() {
 
 /* ---------- לולאה ראשית ---------- */
 let lastT = performance.now();
+let lastT0 = 0;
 function frame(t) {
   let dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000)); lastT = t; frameN++;
+  gfxTick((t - lastT0) / 1000); lastT0 = t;
   if (M && M.slowT > 0) dt *= 0.3; // הילוך איטי לרגע אחרי חיסול מפקד
-  try { update(dt); render(); tutTick(dt); } catch (err) { console.error(err); }
+  // מאחורי התפריטים העולם רק רקע — מציירים אותו בפריים אחד מכל ארבעה
+  try { update(dt); updAmbient(dt); heroTick(t); if (M || frameN % 4 === 0) render(); tutTick(dt); } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
 addEventListener('resize', resize);

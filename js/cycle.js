@@ -52,6 +52,7 @@ function endMission(win, reason) {
   hq(win ? (M.stats.civ ? 'המשימה הושלמה, אבל המחיר באזרחים יעלה לנו.' : pick(['עבודה טובה. חוזרים הביתה.', 'משימה הושלמה — כל הכבוד.', 'נקי ומדויק. כל הכבוד.'])) : pick(['לא הפעם. נתחקר ונחזור.', 'קיבלנו. מחזירים את הרחפן.']), win ? 'hq' : 'bad');
   say(win ? 'המשימה הושלמה' : 'המשימה נכשלה');
   if (win) SFX.win(); else SFX.fail();
+  $('hud').classList.remove('crit'); endFx(win, reason);
   const m = M; setTimeout(() => { if (M !== m) return; humStop(); showDebrief(); }, 2600);
 }
 

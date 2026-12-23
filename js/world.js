@@ -353,30 +353,6 @@ function genWorld(seed, zk) {
   return out;
 }
 
-function buildTileB(T) {
-  T.pwin = null;
-  T.pb = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()]; T.pall = new Path2D(); T.psh = new Path2D();
-  T.ptank = new Path2D(); T.psol = new Path2D(); T.prubB = new Path2D(); T.prub = new Path2D(); T.hasRub = false;
-  for (const b of T.b) {
-    if (b.ruined) {
-      T.hasRub = true; T.prubB.rect(b.x - 1, b.y - 1, b.w + 2, b.h + 2);
-      for (const r of b.rub) T.prub.rect(r[0], r[1], r[2], r[3]);
-      continue;
-    }
-    const o = 0.8 + b.f * 1.1; T.psh.rect(b.x + o * 0.9, b.y + o, b.w, b.h);
-    T.pb[b.s].rect(b.x, b.y, b.w, b.h); T.pall.rect(b.x, b.y, b.w, b.h);
-    for (const [dx, dy, k] of b.det) { if (k === 0) { T.ptank.moveTo(b.x + dx + 0.7, b.y + dy); T.ptank.arc(b.x + dx, b.y + dy, 0.7, 0, TAU); } else T.psol.rect(b.x + dx, b.y + dy, 1.5, 1); }
-  }
-}
-function buildTileT(T) {
-  T.pt = new Path2D(); T.ptsh = new Path2D(); T.pthi = new Path2D(); T.ptk = new Path2D(); T.ptksh = new Path2D();
-  for (const t of T.tk) { T.ptk.moveTo(t.x + t.r, t.y); T.ptk.arc(t.x, t.y, t.r, 0, TAU); T.ptksh.moveTo(t.x + t.r + 1.5, t.y + 1.8); T.ptksh.arc(t.x + 1.5, t.y + 1.8, t.r, 0, TAU); }
-  for (const t of T.t) {
-    T.pt.moveTo(t.x + t.r, t.y); T.pt.arc(t.x, t.y, t.r, 0, TAU);
-    T.ptsh.moveTo(t.x + t.r + 0.9, t.y + 1.1); T.ptsh.arc(t.x + 0.9, t.y + 1.1, t.r, 0, TAU);
-    const hr = t.r * 0.5; T.pthi.moveTo(t.x - t.r * 0.3 + hr, t.y - t.r * 0.3); T.pthi.arc(t.x - t.r * 0.3, t.y - t.r * 0.3, hr, 0, TAU);
-  }
-}
 function ruinBuilding(b) {
   if (b.ruined) return;
   b.ruined = true; b.hp = 0; b.rub = [];

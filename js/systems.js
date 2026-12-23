@@ -154,21 +154,6 @@ function drawBirds(th, sc, inV) {
   }
 }
 /* קישוטים: דוכני שוק לאורך כבישים ראשיים, צלחות לווין וחבלי כביסה על גגות */
-function buildDeco() {
-  const urb = ['urban', 'town', 'village'].includes(WD.Z.style); WD.deco = { stalls: [], roof: [] };
-  if (urb) for (const e of WD.edges) { if (!e.main) continue; const A = WD.nodes[e.a], B = WD.nodes[e.b], L = dist(A.x, A.y, B.x, B.y); for (let d = 10; d < L - 10; d += 9) { const t = d / L, x = A.x + (B.x - A.x) * t, y = A.y + (B.y - A.y) * t; if (WD.dens(x, y) < 0.55 || hash(x, y) > 0.35) continue; const nx = -(B.y - A.y) / L, ny = (B.x - A.x) / L, sd = hash(y, x) > 0.5 ? 1 : -1; WD.deco.stalls.push({ x: x + nx * 7.5 * sd, y: y + ny * 7.5 * sd, a: Math.atan2(B.y - A.y, B.x - A.x), c: ['#b5452f', '#2f6fa0', '#c9a23a', '#4d8a4a', '#8a3d7a'][Math.floor(hash(x * 3, y) * 5)] }); } }
-  for (const b of WD.B) { const h = hash(b.x * 1.7, b.y * 2.3); if (b.w < 5 || b.h < 5) continue; if (h < 0.28) WD.deco.roof.push({ k: 'dish', x: b.x + b.w * (0.2 + hash(b.y, 3) * 0.6), y: b.y + b.h * (0.2 + hash(3, b.x) * 0.6), b }); else if (h < 0.45 && urb) WD.deco.roof.push({ k: 'line', x: b.x + 1, y: b.y + b.h * (0.3 + hash(b.x, 9) * 0.4), w: b.w - 2, b }); }
-}
-const LAUNDRY = ['#e8e2d6', '#3a5b8a', '#b04a3a', '#d8c35a', '#5b8a5a', '#f0f0f0'];
-function drawDeco(sc, th, inV) {
-  if (sc < 1.8) return; if (!WD.deco) buildDeco();
-  for (const s of WD.deco.stalls) { if (!inV(s.x, s.y, 4)) continue; ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); if (!th) { ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(-1.1, -0.7, 2.6, 1.8); } ctx.fillStyle = th ? '#777' : s.c; ctx.fillRect(-1.4, -0.95, 2.8, 1.9); if (!th && sc > 3) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; for (let i = -1; i <= 1; i++) ctx.fillRect(i * 0.9 - 0.2, -0.95, 0.4, 1.9); } ctx.restore(); }
-  for (const r of WD.deco.roof) {
-    if (r.b.ruined || !inV(r.x, r.y, 4)) continue;
-    if (r.k === 'dish') { ctx.fillStyle = th ? '#999' : '#e2e2dc'; circle(r.x, r.y, 0.55); ctx.fillStyle = th ? '#666' : '#9a9a94'; circle(r.x + 0.15, r.y + 0.15, 0.18); }
-    else if (sc > 2.6) { ctx.strokeStyle = th ? '#888' : '#3c3a36'; ctx.lineWidth = 0.08; ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x + r.w, r.y); ctx.stroke(); for (let i = 0; i < 5; i++) { ctx.fillStyle = th ? '#8a8a8a' : LAUNDRY[(i + Math.floor(r.x)) % LAUNDRY.length]; ctx.fillRect(r.x + (i + 0.5) * r.w / 5.5, r.y, 0.55, 0.7 + (i % 2) * 0.3); } }
-  }
-}
 /* הערכת נזק: תמונות לפני/אחרי של כל יעד, מצוירות מחוץ למסך */
 function snap(x, y) {
   const o = { cx: VX.cx, cy: VX.cy, sc: VX.sc }, th = thermal, w = cv.width, h = cv.height, m = Math.min(w, h), sc = m / 90;
