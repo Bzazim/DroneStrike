@@ -289,7 +289,7 @@ const priceOf = p => Math.round(p * (1 - 0.1 * perk('haggle')));
 const payOf = did => Math.round(DRONES[did].pay * (1 + 0.1 * perk('payload')) * 10) / 10;
 function maxOwnedCls() { return Math.max(...Object.keys(S.drones).map(k => DRONES[k].cls)); }
 
-let SET = { sound: true, voice: true, vol: 0.8, fpv: true, vib: true, thPal: 'wh' };
+let SET = { sound: true, voice: true, vol: 0.8, fpv: true, vib: true, thPal: 'wh', tele: false };
 try { Object.assign(SET, JSON.parse(localStorage.getItem(SET_KEY)) || {}); } catch (e) { }
 function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) { } }
 

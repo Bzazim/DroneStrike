@@ -257,8 +257,8 @@ function brackets(x, y, hw, hh, len, col, lw) {
 function edgeArrow(x, y, col, text) {
   const p = w2s(x, y), w = cv.width, h = cv.height, m = 46 * DPR;
   if (p.x > m && p.y > m && p.x < w - m && p.y < h - m) return false;
-  const cx = w / 2, cy = h / 2, dx = p.x - cx, dy = p.y - cy;
-  const k = Math.min((w / 2 - m) / Math.max(1e-6, Math.abs(dx)), (h / 2 - m) / Math.max(1e-6, Math.abs(dy)));
+  const I = HM.ins, cx = w / 2, cy = h / 2, dx = p.x - cx, dy = p.y - cy; // החץ נשאר בשטח שבין הכפתורים
+  const k = Math.min((w / 2 - (dx > 0 ? I.r : I.l) * DPR) / Math.max(1e-6, Math.abs(dx)), (h / 2 - (dy > 0 ? I.b : I.t) * DPR) / Math.max(1e-6, Math.abs(dy)));
   const ex = cx + dx * k, ey = cy + dy * k, a = Math.atan2(dy, dx);
   ctx.save(); ctx.translate(ex, ey); ctx.rotate(a); ctx.fillStyle = col; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 2 * DPR;
   ctx.beginPath(); ctx.moveTo(11 * DPR, 0); ctx.lineTo(-6 * DPR, -7 * DPR); ctx.lineTo(-6 * DPR, 7 * DPR); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
@@ -372,50 +372,20 @@ function drawHUD(sc) {
       ctx.beginPath(); ctx.arc(p.x, p.y, 5 * u, 0, TAU); ctx.stroke(); tag('נחיתה', p.x, p.y + 13 * u, 'rgba(150,215,255,0.95)', 9);
     }
   }
-  /* טלמטריה */
-  const alt = Math.round(lerp(1800, 420, (drone.altF - 0.6) / 0.4));
-  const dcol = th ? 'rgba(235,235,235,0.85)' : 'rgba(200,240,212,0.85)';
-  tag(`x${zoomEff().toFixed(1)} · ${alt.toLocaleString('en-US')} מ׳ · ${th ? 'תרמי' : 'יום'}`, cx, cy - 58 * u, dcol, 10);
-  const rng = dist(drone.x, drone.y, a.x, a.y);
-  const ll = latLon(a.x, a.y), brg = (Math.round(Math.atan2(a.x - drone.x, -(a.y - drone.y)) * 180 / Math.PI) + 360) % 360;
-  tag(`טווח ${(Math.hypot(rng, alt) / 1000).toFixed(2)} ק״מ · כיוון ${String(brg).padStart(3, '0')}° · ${ll}`, cx, cy + 58 * u, dcol, 10);
-  tag(`${clockTxt()} · ${MTYPES[M.type].name.toUpperCase()} · ${drone.D.name}${drone.D.fiber ? ' (סיב)' : ''}`, cx, h - 14 * u, 'rgba(200,240,212,0.55)', 9);
-  if (W) tag(`${W.name} · ${s.n}`, cx, cy + 74 * u, s.n > 0 ? dcol : '#ff5a4f', 10);
-  /* מד עמידות */
-  const bw = 120 * u, bx = cx - bw / 2, by = 48 * u, f = drone.hp / drone.mhp;
-  { const n = 12, sw = bw / n, lo = f < 0.3 && Math.sin(now * 9) > 0; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(bx - 3 * u, by - 2 * u, bw + 6 * u, 10 * u);
-    for (let i = 0; i < n; i++) { const v = clamp(f * n - i, 0, 1); ctx.fillStyle = 'rgba(255,255,255,0.13)'; ctx.fillRect(bx + i * sw + u * 0.6, by, sw - 1.2 * u, 6 * u); if (v > 0) { ctx.fillStyle = lo ? '#ffb3ad' : f > 0.6 ? '#5ef59a' : f > 0.3 ? '#ffb347' : '#ff5a4f'; ctx.fillRect(bx + i * sw + u * 0.6, by, (sw - 1.2 * u) * v, 6 * u); } } }
-  /* חץ רוח ותנאים */
-  { const ws = Math.hypot(WIND.x, WIND.y), wx = bx + bw + 30 * u, wy0 = by + 3 * u, an = Math.atan2(WIND.y, WIND.x), strong = ws > 3;
-    ctx.save(); ctx.translate(wx, wy0); ctx.rotate(an); ctx.strokeStyle = strong ? '#7cc8ff' : 'rgba(200,240,212,0.6)'; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 2 * u;
-    ctx.beginPath(); ctx.moveTo(-9 * u, 0); ctx.lineTo(7 * u, 0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(10 * u, 0); ctx.lineTo(4 * u, -4 * u); ctx.lineTo(4 * u, 4 * u); ctx.closePath(); ctx.fill(); ctx.restore();
-    tag(`רוח ${Math.round(ws * 3)} קשר`, wx + 26 * u, wy0, strong ? '#7cc8ff' : 'rgba(200,240,212,0.7)', 9, 'left');
-    if (M.mods.length) tag(M.mods.map(k => MODS[k].icon + ' ' + MODS[k].name).join(' · '), bx - 10 * u, wy0, '#ffb347', 9, 'right'); }
-  /* אזהרות */
-  let wy = cy - 92 * u;
-  if (emiss.length) {
-    const blink = 0.5 + 0.5 * Math.sin(now * 18);
-    ctx.strokeStyle = `rgba(255,40,40,${0.35 + 0.5 * blink})`; ctx.lineWidth = 7 * u; ctx.strokeRect(3 * u, 3 * u, w - 6 * u, h - 6 * u);
-    const tt = Math.max(0, Math.min(...emiss.map(m => m.T - m.t)));
-    plate(`⚠ טיל באוויר — נוריות! ${tt.toFixed(1)}`, cx, wy, `rgba(255,${Math.round(70 + 60 * blink)},70,1)`, 16); wy -= 32 * u;
+  /* טלמטריה מלאה — רק אם נבחרה בהגדרות. הנתונים הבסיסיים מוצגים מתחת למפה הקטנה (teleTick) */
+  if (SET.tele) {
+    const alt = Math.round(lerp(1800, 420, (drone.altF - 0.6) / 0.4)), dcol = th ? 'rgba(235,235,235,0.85)' : 'rgba(200,240,212,0.85)';
+    const rng = dist(drone.x, drone.y, a.x, a.y), brg = (Math.round(Math.atan2(a.x - drone.x, -(a.y - drone.y)) * 180 / Math.PI) + 360) % 360;
+    tag(`טווח ${(Math.hypot(rng, alt) / 1000).toFixed(2)} ק״מ · כיוון ${String(brg).padStart(3, '0')}°`, cx, cy + 58 * u, dcol, 10);
+    tag(`${latLon(a.x, a.y)} · ${clockTxt()}`, cx, cy + 72 * u, dcol, 10);
   }
-  if (M.heard > 1 && !(M.alertCd > 0)) { const f = M.heard / 10; plate(`שומעים את הרחפן ${'▮'.repeat(Math.ceil(f * 6))}${'▯'.repeat(6 - Math.ceil(f * 6))}`, cx, wy, f > 0.6 ? '#ff5a4f' : '#ffb347', 13); wy -= 27 * u; }
-  if (M.jam > 0.05) { plate(`⚡ שיבוש אלקטרוני ${Math.round(M.jam * 100)}%${jamLock() ? ' — אין נעילה' : ''}`, cx, wy, '#ff8a3d', 13); wy -= 27 * u; if (M.jamSrc) edgeArrow(M.jamSrc.x, M.jamSrc.y, '#ff8a3d', 'שיבוש'); }
-  if (M.aaAlert > 0) { plate(drone.altF > 0.85 ? 'ירי נ״מ לעבר הרחפן!' : 'ירי נ״מ — מחוץ לטווח', cx, wy, '#ffb347', 13); wy -= 27 * u; }
-  if (dc) plate(`קרוב ל${dc}!`, cx, cy + 92 * u, '#ff5a4f', 13);
-  else if (M.rangeLim) plate('גבול טווח החיישן — הזיזו את מסלול הרחפן', cx, cy + 92 * u, '#ffb347', 12);
-  if (M.type === 'recon' && !M.lock && !M.over) {
-    const left = M.lostMax - M.lostT;
-    plate(`אובדן מגע — ${left.toFixed(1)} שניות למציאת המטרה`, cx, wy, left < 5 ? '#ff5a4f' : '#ffb347', 15);
-    if (M.lastSeen) edgeArrow(M.lastSeen.x, M.lastSeen.y, '#ffb347', 'נראתה לאחרונה');
-  }
+  /* אזהרות: מסגרת אדומה לטיל, חיצים למקורות, ואזהרת קרבה ליד הכוונת. שאר ההתראות — ב־hudAlerts */
+  if (emiss.length) { ctx.strokeStyle = `rgba(255,40,40,${0.6 + 0.25 * Math.sin(now * 18)})`; ctx.lineWidth = 6 * u; ctx.strokeRect(3 * u, 3 * u, w - 6 * u, h - 6 * u); }
+  if (M.jam > 0.05 && M.jamSrc) edgeArrow(M.jamSrc.x, M.jamSrc.y, '#ffb347', 'שיבוש');
+  const py = cy + (SET.tele ? 96 : 70) * u;
+  if (dc) plate(`קרוב ל${dc}!`, cx, py, '#ff5a4f', 13); else if (M.rangeLim) plate('גבול טווח החיישן — הזיזו מסלול', cx, py, '#ffb347', 12);
+  if (M.type === 'recon' && !M.lock && !M.over && M.lastSeen) edgeArrow(M.lastSeen.x, M.lastSeen.y, '#ffb347', 'נראתה לאחרונה');
   if (M.tw && M.tw.intel && !M.over) edgeArrow(M.tw.intel.x, M.tw.intel.y, '#ffb347', M.tw.arrow || '');
-  if (MIS[M.type].hud && !M.over) { const t = MIS[M.type].hud(); if (t) { plate(t, cx, wy, '#ffd166', 14); wy -= 27 * u; } }
-  if (M.tw && M.tw.hud && !M.over) { const t = M.tw.hud(); if (t) { plate(t, cx, wy, '#ffd166', 14); wy -= 27 * u; } }
-  if (M.twBanner) { const b = M.twBanner, al = Math.min(1, b.t * 1.5, (4.5 - b.t) * 4); ctx.globalAlpha = al; plate(b.text, cx, h * 0.3, '#ffd166', 20); ctx.globalAlpha = 1; }
-  if (M.type === 'rescue' && M.phase === 'breach') plate(`הכוח בתוך הבניין — ${Math.max(0, M.breachT).toFixed(0)}`, cx, wy, '#5cc2ff', 14);
-  if (M.type === 'recon' && M.finalT !== undefined && M.finalT > 0) plate(`חלון תקיפה: ${M.finalT.toFixed(0)} שניות`, cx, wy, '#ffd166', 14);
-  if (M.endAt && !M.over && M.type === 'strike' && M.hvt && M.hvt.alive && !M.hvt.gone) plate(`בונוס מפקד: ${Math.max(0, M.endAt - M.t).toFixed(0)} שניות`, cx, wy, '#ffd166', 14);
 }
 
 /* ---------- מפה קטנה ---------- */

@@ -27,6 +27,8 @@ const UICO = {
   shop: '<path d="M4 8h16l-1.5 12h-13z"/><path d="M8.5 8a3.5 3.5 0 0 1 7 0"/>', pilot: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/><path d="M9 7h6"/>',
   coin: '<circle cx="12" cy="12" r="8.5"/><path d="M9 16V9h3a3 3 0 0 1 3 3v1.5M15 8v8h-3"/>', gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
   help: '<path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .6-1.5 1.3-1.5 2.3M12 18.5v.1"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  drone: '<circle cx="5.5" cy="5.5" r="2.8"/><circle cx="18.5" cy="5.5" r="2.8"/><circle cx="5.5" cy="18.5" r="2.8"/><circle cx="18.5" cy="18.5" r="2.8"/><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/>', ammo: '<path d="M12 2c3 3 4 6 4 9v5H8v-5c0-3 1-6 4-9z"/><path d="M8 13l-3 4v3h3M16 13l3 4v3h-3M10 20h4"/>',
+  sensor: MICO.recon, support: MICO.cas, star: '<path d="M12 3l2.8 5.8 6.2.8-4.6 4.3 1.2 6.2-5.6-3-5.6 3 1.2-6.2L3 9.600l6.200-.8z"/>', medal: '<circle cx="12" cy="15" r="5.500"/><path d="M8.500 10.500L5 3h4l3 6 3-6h4l-3.500 7.500"/>', bars: '<path d="M5 20v-7M12 20V5M19 20v-10M3 20h18"/>',
   day: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>', night: '<path d="M20 14A8.5 8.5 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>',
   dawn: '<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 4v5M9.5 6.5L12 4l2.5 2.5M4 11l1.5 1M20 11l-1.5 1"/>', dusk: '<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 4v5M9.5 6.5L12 9l2.5-2.5M4 11l1.5 1M20 11l-1.5 1"/>',
 };
@@ -60,7 +62,7 @@ let tiltOf = null;
 addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.matches && t.matches('.mc.click')) { e.preventDefault(); t.click(); } });
 /* גל קטן בנקודת הלחיצה על כפתורים וכרטיסים */
 addEventListener('pointerdown', e => {
-  const b = e.target.closest && e.target.closest('.btn,.tab,.scat,.fc,.mc.click,.diff'); if (!b || b.disabled || calmMotion()) return;
+  const b = e.target.closest && e.target.closest('.btn,.tab,.scat,.fc,.mc.click,.diff,.mbtn,.gsum'); if (!b || b.disabled || calmMotion()) return;
   const r = b.getBoundingClientRect(), s = document.createElement('i'); s.className = 'rip'; s.style.left = e.clientX - r.left + 'px'; s.style.top = e.clientY - r.top + 'px'; b.appendChild(s); setTimeout(() => s.remove(), 520);
 }, { passive: true });
 
@@ -81,15 +83,5 @@ function launchFx(card, did, diff) {
 function endFx(win, reason) {
   fxLayer('endb ' + (win ? 'win' : 'lose'), `<div class="bars"></div><div class="et"><div class="ei">${ICO(win ? '<path d="M4 12.5l5 5L20 6.5"/>' : '<path d="M6 6l12 12M18 6L6 18"/>')}</div><b>${win ? 'המשימה הושלמה' : 'המשימה נכשלה'}</b><span>${win ? 'חוזרים לבסיס' : esc(reason || '')}</span></div>${win && !calmMotion() ? `<div class="conf">${[...Array(26)].map((_, i) => `<i style="--x:${(i * 37) % 100};--d:${(i * 13) % 9};--r:${(i * 71) % 360};background:${['#5ef59a', '#ffd166', '#7cc8ff', '#eafff1'][i % 4]}"></i>`).join('')}</div>` : ''}`, 2700);
 }
-/* הודעת הישג קצרה במהלך משימה: יעד הושלם, יעד חדש, פגיעה ברחפן */
-function popObj(text, cls) { const p = $('pop'); p.className = cls || ''; p.innerHTML = `<i>${cls === 'bad' ? '!' : cls === 'new' ? '＋' : '✔'}</i><span></span>`; p.lastChild.textContent = text; clearTimeout(popObj.t); void p.offsetWidth; p.classList.add('go'); popObj.t = setTimeout(() => { p.className = 'hidden'; }, 2600); }
 function hurtFx() { const h = $('hurt'); h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); }
-const HM = { hits: 0, kills: 0, t: 0, k: 0, lock: null, lt: 0, hp: 0 }; // סימון פגיעה, אנימציית נעילה ומעקב אחרי נזק
-
-/* ---------- הודעות קשר עם דיוקן הדובר ---------- */
-const WHO = [['מגדלור: ', 'hq', 'מגדלור'], ['עין: ', 'sop', 'עין'], ['כוח ׳', 'friend', '']];
-function msgHTML(text, cls) {
-  const w = WHO.find(x => text.startsWith(x[0]));
-  if (w) return `<span class="mb">${bustSVG(w[1])}</span><span class="mx">${w[2] ? `<b>${w[2]}</b>` : ''}${esc(w[2] ? text.slice(w[0].length) : text)}</span>`;
-  const ic = cls === 'warn' ? '▲' : cls === 'bad' ? '✖' : cls === 'good' ? '✔' : '◈'; return `<span class="mk">${ic}</span><span class="mx">${esc(text)}</span>`;
-}
+const HM = { hits: 0, kills: 0, t: 0, k: 0, lock: null, lt: 0, hp: 0, ins: { l: 46, r: 46, t: 46, b: 46 } }; // סימון פגיעה, אנימציית נעילה ומעקב אחרי נזק

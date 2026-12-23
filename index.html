@@ -14,38 +14,44 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/hud.css">
 </head>
 <body>
 <canvas id="cv"></canvas>
 
 <div id="hud" class="hidden">
+  <!-- למעלה: יעדים · שעון ומצב הרחפן · הפסקה -->
   <div id="topbar">
     <button class="hb" id="objBtn">יעדים</button>
-    <div id="timer">00:00</div>
-    <button class="hb" id="pauseBtn" aria-label="השהיה">❚❚</button>
+    <div id="stat"><div id="timer">00:00</div><div id="hpb" role="img" aria-label="מצב הרחפן"><i></i></div></div>
+    <button class="hb" id="pauseBtn" aria-label="הפסקה">❚❚</button>
   </div>
-  <div id="objBox" class="pe hidden"></div>
-  <div id="msgs"></div>
-  <canvas id="mini" class="pe" width="240" height="240"></canvas>
+  <div id="nav"><canvas id="mini" class="pe" width="240" height="240"></canvas><div id="tele"></div></div>
+  <!-- עמודת המידע: יעד נוכחי, התראה אחת, מצב המשימה והודעה אחת. הכול בזרימה אחת ולכן אין חפיפה -->
+  <div id="flow">
+    <div id="goals"><button id="goal" class="pe hidden"></button><div id="objBox" class="pe hidden"></div></div>
+    <div id="feed"><div id="alert" role="alert"></div><div id="mstat"></div><div id="msgs" aria-live="polite"></div></div>
+  </div>
+  <!-- צד שמאל: מצלמה וטיסה. צד ימין: פעולות וירי -->
   <div id="leftCol">
     <button class="hb" id="zIn" aria-label="זום פנימה">＋</button>
     <button class="hb" id="zOut" aria-label="זום החוצה">－</button>
     <button class="hb" id="thBtn">תרמי</button>
-    <button class="hb" id="markBtn">סמן</button>
-    <button class="hb hidden" id="laserBtn">לייזר</button>
-  </div>
-  <div id="rightCol">
-    <button class="hb" id="flareBtn">נוריות <b id="flareN">0</b></button>
     <button class="hb" id="altBtn">גובה: נמוך</button>
     <button class="hb" id="orbitBtn">הזז מסלול</button>
-    <button class="hb" id="airBtn">תקיפת מטוס <b id="airN">0</b></button>
     <button class="hb hidden" id="swapBtn">החלף רחפן</button>
   </div>
+  <div id="rightCol">
+    <button class="hb hidden" id="hurryBtn">זרזו את הכוח</button>
+    <button class="hb" id="airBtn">תקיפת מטוס</button>
+    <button class="hb hidden" id="laserBtn">לייזר</button>
+    <button class="hb" id="flareBtn">נוריות</button>
+    <button class="hb" id="markBtn">סמן</button>
+  </div>
+  <div id="low"><div id="banner" class="hidden"></div><div id="hint" class="hidden" aria-live="polite"></div></div>
   <div id="weapRow"></div>
   <button id="fireBtn"><svg class="fr" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="fireRing" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100 100"/></svg>אש</button>
-  <button class="hb hidden" id="hurryBtn">זרזו את הכוח</button>
-  <div id="banner" class="hidden"></div>
-  <div id="pop" class="hidden"></div>
   <div id="hurt"></div>
 </div>
 
@@ -70,6 +76,7 @@
 <script src="js/vehicles.js"></script>
 <script src="js/figures.js"></script>
 <script src="js/ui-fx.js"></script>
+<script src="js/hud.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/input.js"></script>
 </body>

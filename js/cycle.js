@@ -125,7 +125,7 @@ function updEnts(dt) {
 function update(dt) {
   if (!M) { demoUpdate(dt); return; }
   if (paused) return;
-  M.t += dt;
+  NQ.sim = true; M.t += dt; // הודעות מכאן הן אירועים בשטח; הודעות מלחיצה של השחקן מוצגות כשורה קטנה
   if (!M.over) {
     M.timeLeft -= dt;
     if (M.timeLeft <= 0) { M.timeLeft = 0; if (M.holdWin) { if (MIS[M.type].win) MIS[M.type].win(); endMission(true); } else if (M.endAt) endMission(true); else endMission(false, M.type === 'recon' ? 'הסוללה נגמרה' : 'נגמר הזמן'); }
@@ -151,7 +151,7 @@ function update(dt) {
   for (const b of WD.B) if (b.labelT > 0) b.labelT -= dt;
   updWeather(dt); updGear(dt); updTracks(dt); updFires(dt); updBirds(dt);
   if (M.slowT > 0) M.slowT -= dt / 0.3;
-  hudTick();
+  hudTick(); NQ.sim = false;
 }
 
 /* ---------- מזג אוויר: טיפות, גרגרי חול וטיפות על העדשה (בקואורדינטות מסך) ---------- */

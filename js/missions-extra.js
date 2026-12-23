@@ -299,7 +299,7 @@ function swapDrone() {
   if (!M || !M.drones || M.over) return;
   M.drones[M.di] = { drone, loadout, selW }; M.di ^= 1; ({ drone, loadout, selW } = M.drones[M.di]);
   cam.x = drone.ocx; cam.y = drone.ocy; cam.slew = null; staticT = 0.35;
-  buildWeapRow(); $('flareN').textContent = drone.flares; setLbl('altBtn', drone.altHigh ? 'גובה: רב' : 'גובה: נמוך'); $('altBtn').classList.toggle('on', drone.altHigh);
+  buildWeapRow(); $('flareN').textContent = drone.flares; setLbl('altBtn', drone.altHigh ? 'גובה: רב' : 'גובה: נמוך', drone.altHigh ? 'גובה רב' : 'גובה'); $('altBtn').classList.toggle('on', drone.altHigh);
   radio(`עברתם לרחפן ״${drone.D.name}״`, 'good'); SFX.click();
 }
 

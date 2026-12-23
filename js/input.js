@@ -7,7 +7,7 @@
 const AVATAR = bustSVG('sop');
 const TUT = {
   step: -1, t: 0, steps: [
-    { k: 'brief', txt: 'זה התדריך. כאן בוחרים רחפן וחימוש — הרימונים המונחים חינמיים ומספיקים למשימה הזו. לחצו <b>המראה</b>.', el: () => $('brGo'), done: () => !!M },
+    { k: 'brief', txt: 'זה התדריך. למעלה קוראים מה המטרה, ובלשונית <b>רחפן וחימוש</b> מתחמשים. הרימונים שכבר טעונים חינמיים ומספיקים כאן. לחצו <b>המראה</b>.', el: () => $('brGo'), done: () => !!M },
     { k: 'look', txt: 'אני <b>עין</b>, מפעילת החיישנים. <b>גררו את המסך</b> כדי להסתכל סביב (במחשב: עכבר או WASD).', done: () => TUT.moved > 45 },
     { k: 'zoom', txt: 'יופי! עכשיו <b>הגדילו</b> — צביטה, גלגלת, או הכפתור ＋.', el: () => $('zIn'), done: () => cam.zt >= 3 },
     { k: 'find', txt: 'העיגול הכתום הוא אזור המודיעין. הזיזו אליו את המצלמה עד שהיעד <b>יסומן בצהוב</b>. החיצים בקצה המסך מראים לאן.', done: () => M && M.targets && M.targets.some(t => t.revealed) },
@@ -21,11 +21,10 @@ function tutStart(at) { if (!tutOn()) return; TUT.step = at; TUT.t = 0; TUT.move
 function tutEnd(skip) { if (S) { S.tut = 9; save(); } TUT.step = -1; $('tut').classList.add('hidden'); if (skip) toast('ההדרכה דולגה — אפשר תמיד לפתוח את ״איך משחקים״'); }
 function tutShow() {
   const st = TUT.steps[TUT.step]; if (!st) return tutEnd();
-  const box = $('tut'); box.classList.remove('hidden');
+  const box = $('tut'); box.className = st.k === 'brief' ? 'brief' : '';
   box.querySelector('.tb').innerHTML = `<div class="tav">${AVATAR}</div><div class="tt"><div class="tn">עין · מפעילת חיישנים <small>${TUT.step + 1}/${TUT.steps.length}</small></div><div>${st.txt}</div>
     <div class="tbtns">${st.btn ? '<button class="btn sm pri" onclick="tutNext()">הבנתי ▸</button>' : ''}<button class="btn sm" onclick="tutEnd(true)">דלגו על ההדרכה</button></div></div>`;
   box.querySelector('.tb').style.animation = 'none'; void box.offsetWidth; box.querySelector('.tb').style.animation = '';
-  const el = st.el && st.el(); if (el && st.k === 'brief') setTimeout(() => { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { } }, 350);
 }
 function tutNext() { TUT.step++; TUT.t = 0; if (TUT.step >= TUT.steps.length) return tutEnd(); SFX.click(); tutShow(); }
 function tutTick(dt) {
@@ -56,8 +55,8 @@ function bindInput() {
   hudIcons();
   const on = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); auInit(); if (!M || M.over || paused) { if (id === 'pauseBtn') fn(); return; } fn(); });
   on('pauseBtn', UI.pause);
-  on('objBtn', () => $('objBox').classList.toggle('hidden'));
-  $('objBox').addEventListener('click', () => $('objBox').classList.add('hidden'));
+  on('objBtn', () => showObjs($('objBox').classList.contains('hidden')));
+  on('goal', () => showObjs(true)); $('objBox').addEventListener('click', () => showObjs(false));
   on('zIn', () => { cam.zt = clamp(cam.zt * 1.6, 1, maxZoom()); });
   on('zOut', () => { cam.zt = clamp(cam.zt / 1.6, 1, maxZoom()); });
   on('thBtn', toggleThermal); on('markBtn', doMark); on('flareBtn', () => deployFlares(false));
@@ -123,9 +122,9 @@ function frame(t) {
   gfxTick((t - lastT0) / 1000); lastT0 = t;
   if (M && M.slowT > 0) dt *= 0.3; // הילוך איטי לרגע אחרי חיסול מפקד
   // מאחורי התפריטים העולם רק רקע — מציירים אותו בפריים אחד מכל ארבעה
-  try { update(dt); updAmbient(dt); heroTick(t); if (M || frameN % 4 === 0) render(); tutTick(dt); } catch (err) { console.error(err); }
+  try { NQ.sim = false; update(dt); updAmbient(dt); heroTick(t); if (M || frameN % 4 === 0) render(); tutTick(dt); } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
-addEventListener('resize', resize);
+addEventListener('resize', () => { resize(); if (M && drone) hudInsets(); });
 resize(); bindInput(); showMenu(); requestAnimationFrame(frame);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
