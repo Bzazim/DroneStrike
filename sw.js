@@ -1,6 +1,6 @@
 // Service worker: רשת קודם (כדי שעדכונים יגיעו מיד), ומטמון כשאין רשת.
-const CACHE = 'dronestrike-v16';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'dronestrike-v17';
+const ASSETS = ['./', './index.html', './css/style.css', './js/core.js', './js/world.js', './js/game.js', './js/missions.js', './js/missions-extra.js', './js/systems.js', './js/cycle.js', './js/render.js', './js/ui.js', './js/input.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
