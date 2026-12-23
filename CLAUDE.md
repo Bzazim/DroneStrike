@@ -68,6 +68,8 @@
 - **פרטים**: עקבות (`M.tracks`), שריפות (`M.fires`, `igniteNear`), ציפורים (`M.birds`), קישוטים (`buildDeco`), רטט (`vib`), הילוך איטי (`slowmo`, `M.slowT`), הערכת נזק לפני/אחרי (`snap`, `M.bda`).
 - **סיפור**: מפקד יריב לכל אזור (`S.nem`, `nemOf`, `nemEscaped`, `nemKilled`), לוח מודיעין (`S.intel`, `INTEL_PIECES`) שפותח את `MIS.boss` (״ראש הרשת״, `bossCard`).
   דמויות בקשר: `hq()` (מגדלור) ו־`sop()` (עין). לחץ בינלאומי `S.pressure` → `pressureLvl`, `heavyBanned`, `airBanned`.
+- **הדרכה** (`TUT`, `tutStart`, `tutTick`, `tutEnd`): ״עין״ (`AVATAR`) מלווה את המשימה הראשונה בבועה וחץ אל הכפתור (`#tut`); מתקדמת לפי פעולות. `S.tut` (0 = בהדרכה, 9 = הסתיימה).
+  משחק חדש פותח מסך קצר (`UI.welcome`) במקום עזרה ארוכה; העזרה בפרקים מתקפלים (`helpify`). בתדריך, הוספת תחמושת מעדכנת רק את השורות (`briefRows`, `briefLoadUpd`).
 - **שמירה**: `localStorage` (`dsSave`, גרסה 5: `xp`, `perks`, `ach`, `stars`, `nem`, `intel`, `pressure`, `best`, `daily`, ו־`camp` לכל 8 האזורים; שמירות גרסה 1–4 משודרגות), הגדרות ב־`dsSettings` (כולל `fpv`, `vib`, `thPal`).
 
 ## הנחיות

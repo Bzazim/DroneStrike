@@ -137,7 +137,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(94,245,154,0)}50%{box-shadow:0 0 0 4px rgba(94,245,154,.18)}}
-.screen>.wrap{animation:fadeUp .32s ease both}.sheet{animation:fadeUp .26s ease both}.msg{animation:slideIn .25s ease both}
+.screen>.wrap{animation:fadeUp .32s ease both}.sheet{animation:fadeUp .26s ease both}.sheet.na{animation:none}.msg{animation:slideIn .25s ease both}
 .card{transition:border-color .15s,transform .15s,box-shadow .15s}.card.click:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .art{position:relative;aspect-ratio:200/120;border-radius:10px;overflow:hidden;border:1px solid var(--line2);background:#060907}
 .art svg{width:100%;height:100%;display:block}
@@ -169,6 +169,18 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .hb .ico{width:18px;height:18px;flex:none}.hb .lbl{white-space:nowrap}
 .wb .wmini{width:44px;height:20px;display:block;margin:-2px auto 0}
 @media (max-height:520px){#leftCol .hb .lbl{display:none}#leftCol .hb{min-width:40px}.wb .wmini{width:36px;height:16px}}
+/* ---------- הדרכה ---------- */
+#tut{position:fixed;inset:0;z-index:12;pointer-events:none}
+#tut .tb{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(112px + env(safe-area-inset-bottom));width:min(440px,calc(100vw - 24px));display:flex;gap:10px;align-items:flex-start;background:rgba(10,18,14,.96);border:1px solid var(--acc2);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:auto;font-size:14px;line-height:1.5;animation:fadeUp .3s ease both}
+#tut .tav,.tav{width:52px;height:52px;flex:none;border-radius:12px;overflow:hidden;border:1px solid var(--line2)}.tav svg{width:100%;height:100%;display:block}
+#tut .tn{font-weight:800;color:var(--acc);font-size:12.5px;margin-bottom:2px}#tut .tn small{color:var(--dim);font-weight:500;margin-inline-start:6px}
+#tut .tbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#tut .tar{position:absolute;width:44px;height:50px;color:var(--gold);font-size:40px;line-height:50px;text-align:center;text-shadow:0 0 12px rgba(255,209,102,.7);animation:tbob .8s ease-in-out infinite alternate;display:none}
+#tut .tar.up{}#tut .tar:not(.up){transform:rotate(180deg)}
+#tut .tring{position:absolute;border:2px solid var(--gold);border-radius:14px;box-shadow:0 0 0 4px rgba(255,209,102,.18);animation:glowPulse 1.4s infinite;display:none}
+@keyframes tbob{from{margin-top:0}to{margin-top:10px}}
+@media (max-height:520px){#tut .tb{bottom:auto;top:calc(52px + env(safe-area-inset-top));width:min(420px,60vw)}}
+details.hs{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#0a110e}details.hs summary{cursor:pointer;padding:9px 12px;font-weight:700;color:var(--acc);list-style:none}details.hs summary::before{content:"◂ ";color:var(--dim)}details.hs[open] summary::before{content:"▾ "}details.hs ul{margin:0 0 8px;padding-inline-start:28px}
 #toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:20;background:#10261a;border:1px solid var(--acc2);color:#dfffea;padding:9px 16px;border-radius:10px;font-size:14px;transition:opacity .4s;pointer-events:none}
 </style>
 </head>
@@ -207,6 +219,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 <div id="screen" class="screen"></div>
 <div id="modal" class="modal hidden"></div>
 <div id="toast" class="hidden"></div>
+<div id="tut" class="hidden"><div class="tring"></div><div class="tar">▼</div><div class="tb"></div></div>
 
 <script>
 'use strict';
@@ -4286,7 +4299,7 @@ function showScreen(html, keepScroll) {
 function hideScreen() { $('screen').classList.add('hidden'); }
 function showModal(html, keepScroll) {
   const m = $('modal'), old = m.querySelector('.sheet'), y = old ? old.scrollTop : 0;
-  m.innerHTML = `<div class="sheet">${html}</div>`; m.classList.remove('hidden');
+  m.innerHTML = `<div class="sheet${keepScroll ? ' na' : ''}">${html}</div>`; m.classList.remove('hidden');
   if (keepScroll) m.querySelector('.sheet').scrollTop = y;
 }
 function hideModal() { $('modal').classList.add('hidden'); $('modal').innerHTML = ''; }
@@ -4337,10 +4350,10 @@ function showMenu() {
     </div>
     <p class="note" style="text-align:center;margin-top:28px">8 אזורים · 18 סוגי משימות · 9 רחפנים</p></div>`);
 }
-UI.cont = () => { auInit(); S = loadSave() || newSave(); for (const r of ZORDER) S.camp[r] = S.camp[r] || 0; S.best = S.best || {}; if (!regionOpen(S.region)) S.region = 'gaza'; ensureBoard(); save(); showBase('missions'); };
+UI.cont = () => { auInit(); S = loadSave() || newSave(); if (S.tut === undefined) S.tut = S.stats.done > 0 ? 9 : 0; for (const r of ZORDER) S.camp[r] = S.camp[r] || 0; S.best = S.best || {}; if (!regionOpen(S.region)) S.region = 'gaza'; ensureBoard(); save(); showBase('missions'); };
 UI.newGame = () => {
   auInit();
-  const go = () => { S = newSave(); ensureBoard(); save(); showBase('missions'); UI.help(); };
+  const go = () => { S = newSave(); S.tut = 0; ensureBoard(); save(); showBase('missions'); UI.welcome(); };
   if (loadSave()) confirmBox('להתחיל משחק חדש? ההתקדמות הקיימת תימחק.', 'משחק חדש', go); else go();
 };
 
@@ -4527,17 +4540,27 @@ UI.briefCamp = i => {
   BR = { camp: true, card, diff: card.diff, drone: did, load: defaultLoad(did, card) };
   renderBrief(false);
 };
+function briefRows() {
+  return compatible(BR.drone, BR.card).map(k => {
+    const W = WEAPONS[k], n = BR.load[k] || 0, st = stockOf(k), can = maxAdd(k) >= W.step;
+    return `<div class="slotRow wr"><span class="wico">${weaponMini(k)}</span><div class="nm">${W.name}<small>${W.free ? 'ללא הגבלה במלאי' : 'במלאי: ' + st} · ${W.step > 1 ? `${kgTxt(W.wt * W.step)} ק״ג ל־${W.step} כדורים` : `${kgTxt(W.wt)} ק״ג ליחידה`}</small></div>
+      <div class="step"><button onclick="UI.load('${k}',-1)" ${n <= 0 ? 'disabled' : ''} aria-label="פחות">−</button><b style="min-width:30px">${n}</b><button onclick="UI.load('${k}',1)" ${can ? '' : 'disabled'} aria-label="עוד">+</button><button onclick="UI.load('${k}',99)" ${can ? '' : 'disabled'} style="width:auto;padding:0 8px;font-size:12px">מקס</button></div>
+      <span class="note" style="min-width:52px;text-align:left">${kgTxt(n * W.wt)} ק״ג</span></div>`;
+  }).join('');
+}
+function briefLoadUpd() { // עדכון במקום: רק השורות, המשקל וכפתור ההמראה — בלי לבנות מחדש את כל החלון
+  const pay = payOf(BR.drone), used = loadKg(BR.load), r = $('brRows'); if (!r) return renderBrief(true);
+  r.innerHTML = briefRows(); $('brKg').textContent = kgTxt(used);
+  const f = $('brBar'); f.style.width = Math.min(100, used / pay * 100) + '%'; f.style.background = used / pay > 0.9 ? 'var(--warn)' : 'var(--acc2)';
+  $('brGo').disabled = used < 1;
+}
 function renderBrief(keep) {
   const { card, diff } = BR, T = MTYPES[card.type], Df = DIFFS[diff], D = Object.assign({}, DRONES[BR.drone], { pay: payOf(BR.drone) }), used = loadKg(BR.load), night = card.tod === 'night';
   for (const k of Object.keys(BR.load)) if (!compatible(BR.drone, card).includes(k)) delete BR.load[k];
   const diffs = BR.camp || BR.fixed ? `<button class="diff on" style="grid-column:span 5">${Df.name} — ${card.daily ? 'קבוע במבצע היומי' : BR.fixed ? `קבוע לפי הניסיון של ׳${nemOf(card.zone).name}׳` : 'קבוע בשלב מערכה'}</button>` : DIFFS.map((d, i) => `<button class="diff ${i === diff ? 'on' : ''}" onclick="UI.setDiff(${i})">${d.name}</button>`).join('');
   const drones = DORDER.filter(k => S.drones[k]).map(k => fleetCard(k, BR.drone, 'UI.setDrone')).join('');
-  const rows = compatible(BR.drone, card).map(k => {
-    const W = WEAPONS[k], n = BR.load[k] || 0, st = stockOf(k), can = maxAdd(k) >= W.step;
-    return `<div class="slotRow wr"><span class="wico">${weaponMini(k)}</span><div class="nm">${W.name}<small>${W.free ? 'ללא הגבלה במלאי' : 'במלאי: ' + st} · ${W.step > 1 ? `${kgTxt(W.wt * W.step)} ק״ג ל־${W.step} כדורים` : `${kgTxt(W.wt)} ק״ג ליחידה`}</small></div>
-      <div class="step"><button onclick="UI.load('${k}',-1)" ${n <= 0 ? 'disabled' : ''}>−</button><b style="min-width:30px">${n}</b><button onclick="UI.load('${k}',1)" ${can ? '' : 'disabled'}>+</button><button onclick="UI.load('${k}',99)" ${can ? '' : 'disabled'} style="width:auto;padding:0 8px;font-size:12px">מקס</button></div>
-      <span class="note" style="min-width:52px;text-align:left">${kgTxt(n * W.wt)} ק״ג</span></div>`;
-  }).join('');
+  const rows = briefRows();
+
   const missing = WORDER.filter(k => WEAPONS[k].cls > D.cls).map(k => WEAPONS[k].short);
   const cb = cardBonus(card), best = card.camp ? S.stars[starKey(card.zone, card.stage)] || 0 : 0;
   const conds = (card.mods || []).map(k => `<div class="slotRow"><div class="nm"><b style="color:var(--warn)">${MODS[k].icon} ${MODS[k].name}</b><small>${MODS[k].desc}</small></div><span class="price">+${Math.round(MODS[k].bonus * 100)}%</span></div>`).join('')
@@ -4556,11 +4579,11 @@ function renderBrief(keep) {
     ${Df.aa * ZONES[card.zone].aa >= 1.5 ? '<p class="note" style="color:var(--warn)">ייתכנו טילי כתף באזור — כשמופיעה התרעה, לוחצים על ״נוריות״.</p>' : ''}
     <p class="note">רמת הנ״מ תלויה באזור: בעזה לאויב כמעט אין אמצעים, בלבנון הרבה, ובתימן ובאיראן בינוני.</p>
     <div class="sec">רחפן — ${D.name} <small class="note">${D.type}</small></div><div class="dthumbs">${drones}</div>
-    <div class="sec">חימוש — משקל ${kgTxt(used)}/${D.pay} ק״ג</div>
-    <div style="height:8px;border-radius:4px;background:#1b2822;overflow:hidden;margin-bottom:6px"><div style="height:100%;width:${Math.min(100, used / D.pay * 100)}%;background:${used / D.pay > 0.9 ? 'var(--warn)' : 'var(--acc2)'}"></div></div>${rows}
+    <div class="sec">חימוש — משקל <span id="brKg">${kgTxt(used)}</span>/${D.pay} ק״ג</div>
+    <div style="height:8px;border-radius:4px;background:#1b2822;overflow:hidden;margin-bottom:6px"><div id="brBar" style="height:100%;transition:width .25s ease,background .25s;width:${Math.min(100, used / D.pay * 100)}%;background:${used / D.pay > 0.9 ? 'var(--warn)' : 'var(--acc2)'}"></div></div><div id="brRows">${rows}</div>
     ${missing.length ? `<p class="note">לא נתמך ב״${D.name}״: ${missing.join(', ')}</p>` : ''}
     <p class="note">תחמושת שלא תנוצל תחזור למלאי. נוריות: ${upv('flares') + perk('flares')} · תקיפות מטוס במלאי: ${restricted(card) || pressureLvl() ? 'אסורות במשימה' : S.air}</p>
-    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" style="flex:1" ${used < 1 ? 'disabled' : ''} onclick="UI.launch()">המראה ▶</button><button class="btn" onclick="hideModal()">ביטול</button></div>`, keep);
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" id="brGo" style="flex:1" ${used < 1 ? 'disabled' : ''} onclick="UI.launch()">המראה ▶</button><button class="btn" onclick="hideModal()">ביטול</button></div>`, keep);
 }
 UI.briefDaily = () => { auInit(); if (S.stats.done < 3) return; const card = dailyCard(), did = S.drones[S.lastDrone] ? S.lastDrone : 'wasp'; BR = { fixed: true, card, diff: card.diff, drone: did, load: defaultLoad(did, card) }; renderBrief(false); };
 UI.briefSurv = () => { auInit(); if (rankIdx(S.xp) < 2) return; const card = newCard('survival', S.region); card.tod = 'day'; const did = S.drones[S.lastDrone] ? S.lastDrone : 'wasp'; BR = { surv: true, card, diff: S.lastDiff.survival || 1, drone: did, load: defaultLoad(did, card) }; renderBrief(false); };
@@ -4574,7 +4597,7 @@ UI.setDrone = k => { BR.drone = k; BR.load = defaultLoad(k, BR.card); renderBrie
 UI.load = (k, d) => { // d: 1 / -1 צעד אחד, 99 = כמה שנכנס
   const W = WEAPONS[k], n = BR.load[k] || 0;
   if (d < 0) BR.load[k] = Math.max(0, n - W.step); else BR.load[k] = n + (d === 99 ? maxAdd(k) : Math.min(W.step, maxAdd(k)));
-  if (!BR.load[k]) delete BR.load[k]; renderBrief(true);
+  if (!BR.load[k]) delete BR.load[k]; SFX.click(); briefLoadUpd();
 };
 UI.launch = () => {
   const lo = []; for (const k of WORDER) { const n = Math.min(BR.load[k] || 0, stockOf(k)); if (n > 0) lo.push({ w: k, n }); }
@@ -4698,6 +4721,7 @@ function showDebrief() {
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" style="flex:1" onclick="UI.toBase()">חזרה לבסיס</button>${M.src && (!M.win || M.src.camp) ? `<button class="btn" onclick="UI.retry()">${M.win ? 'שוב, לשיפור כוכבים' : 'ניסיון חוזר'}</button>` : ''}${rk1 > rk0 ? '<button class="btn" onclick="UI.toPilot()">יכולות</button>' : ''}</div>
   </div></div>`);
   if (newAch.length) setTimeout(() => SFX.buy(), 400);
+  if (tutOn() && TUT.step >= 1) tutEnd();
   setTimeout(() => { const b = $('xpb'); if (b) b.style.width = b.dataset.w + '%'; }, 120);
 }
 UI.toBase = () => { demoInit(); showBase('missions'); };
@@ -4718,7 +4742,8 @@ UI.settings = () => {
 UI.tog = k => { SET[k] = !SET[k]; saveSet(); auVol(); if (k === 'sound' && !SET.sound) humStop(); else if (k === 'sound' && M && !M.over) humStart(); UI.settings(); };
 UI.vol = v => { SET.vol = +v; saveSet(); auVol(); };
 UI.reset = () => confirmBox('למחוק את כל ההתקדמות?', 'מחיקה', () => { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } S = null; M = null; paused = false; humStop(); showMenu(); });
-UI.help = () => showModal(`<button class="x" onclick="closeModal()" aria-label="סגירה">✕</button><div class="help"><h2>איך משחקים</h2>
+const helpify = h => { let n = 0; return h.replace(/<h3>(.*?)<\/h3><ul>([\s\S]*?)<\/ul>/g, (m, t, b) => `<details class="hs"${n++ === 0 ? ' open' : ''}><summary>${t}</summary><ul>${b}</ul></details>`); };
+UI.help = () => showModal(helpify(`<button class="x" onclick="closeModal()" aria-label="סגירה">✕</button><div class="help"><h2>איך משחקים</h2>
   <p>אתם מפעילי רחפן. הרחפן חג לבד מעל אזור המשימה, ואתם מזיזים את המצלמה, עושים זום, מזהים ויורים. הירי תמיד הולך למרכז הכוונת.</p>
   <h3>בטלפון</h3><ul>
   <li>גרירה — הזזת המצלמה. צביטה — זום. הקשה על המפה — המצלמה עוברת לשם.</li>
@@ -4779,7 +4804,7 @@ UI.help = () => showModal(`<button class="x" onclick="closeModal()" aria-label="
   <li>כשכוחותינו או בניין החטופים בטווח הפגיעה, הכוונת מאדימה וצריך ללחוץ פעמיים כדי לאשר.</li>
   <li>אחרי כל משימה מקבלים כסף, ובחנות קונים רחפנים, תחמושת, חיישנים ומיגון.</li>
   <li>רחפן שנפגע — משלמים על תיקון. רחפן שהופל — המשימה נכשלת ומשלמים על שיקום.</li></ul></div>
-  <div style="margin-top:12px"><button class="btn pri" onclick="closeModal()">הבנתי</button></div>`);
+  <div style="margin-top:12px"><button class="btn pri" onclick="closeModal()">הבנתי</button></div>`));
 UI.pause = () => {
   if (!M || M.over) return; paused = true; firing = false; $('fireBtn').classList.remove('held');
   showModal(`<h2>הפסקה</h2><p class="note">מבצע ׳${esc(M.card.name)}׳ · ${MTYPES[M.type].name}</p>
@@ -4885,6 +4910,61 @@ function toggleOrbit() {
   const b = $('banner'); b.textContent = 'הקישו על המפה (או על המפה הקטנה) כדי להעביר לשם את מסלול הרחפן'; b.classList.toggle('hidden', !orbitMode); SFX.click();
 }
 
+/* =====================================================================
+   הדרכה אינטראקטיבית: ״עין״, מפעילת החיישנים, מלווה את המשימה הראשונה
+   עם בועת דיבור וחץ שמצביע על הכפתור הנכון. מתקדמת לפי מה שהשחקן עושה.
+   ===================================================================== */
+const AVATAR = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="avg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3a2b"/><stop offset="1" stop-color="#0b1510"/></linearGradient></defs>
+<rect width="64" height="64" rx="14" fill="url(#avg)"/><path d="M14 64c2-13 9-19 18-19s16 6 18 19z" fill="#4b5a37"/><path d="M26 45l6 7 6-7" fill="#3c4a2c"/>
+<circle cx="32" cy="29" r="12" fill="#c9a27e"/><path d="M19 28c0-10 6-15 13-15s13 5 13 15c-3-5-7-7-13-7s-10 2-13 7z" fill="#2b2018"/>
+<path d="M18 30a14 14 0 0 1 28 0" fill="none" stroke="#1a1f1c" stroke-width="3"/><rect x="15" y="27" width="6" height="9" rx="3" fill="#1a1f1c"/><rect x="43" y="27" width="6" height="9" rx="3" fill="#1a1f1c"/>
+<path d="M46 34q0 8-9 8" fill="none" stroke="#1a1f1c" stroke-width="2"/><circle cx="36" cy="42" r="2" fill="#5ef59a"/><circle cx="28" cy="29" r="1.4" fill="#1a1f1c"/><circle cx="36" cy="29" r="1.4" fill="#1a1f1c"/><path d="M29 35q3 2 6 0" fill="none" stroke="#8a5a40" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+const TUT = {
+  step: -1, t: 0, steps: [
+    { k: 'brief', txt: 'זה התדריך. כאן בוחרים רחפן וחימוש — הרימונים המונחים חינמיים ומספיקים למשימה הזו. לחצו <b>המראה</b>.', el: () => $('brGo'), done: () => !!M },
+    { k: 'look', txt: 'אני <b>עין</b>, מפעילת החיישנים. <b>גררו את המסך</b> כדי להסתכל סביב (במחשב: עכבר או WASD).', done: () => TUT.moved > 45 },
+    { k: 'zoom', txt: 'יופי! עכשיו <b>הגדילו</b> — צביטה, גלגלת, או הכפתור ＋.', el: () => $('zIn'), done: () => cam.zt >= 3 },
+    { k: 'find', txt: 'העיגול הכתום הוא אזור המודיעין. הזיזו אליו את המצלמה עד שהיעד <b>יסומן בצהוב</b>. החיצים בקצה המסך מראים לאן.', done: () => M && M.targets && M.targets.some(t => t.revealed) },
+    { k: 'fire', txt: 'מצוין! שימו את <b>הכוונת</b> על היעד ולחצו <b>אש</b>. לרימון יש זמן נפילה — חכו לפיצוץ.', el: () => $('fireBtn'), done: () => M && (M.stats.shots > 0 || shots.length > 0) },
+    { k: 'orbit', txt: 'הרחפן חג לבד. <b>הזז מסלול</b> מעביר אותו למקום אחר — וגם הקשה על המפה הקטנה.', el: () => $('orbitBtn'), btn: true },
+    { k: 'mark', txt: '<b>סמן</b> מזהה מי חמוש ומי אזרח (מזום x4). את השאר כבר תגלו לבד — השמידו את כל היעדים!', el: () => $('markBtn'), btn: true },
+  ],
+};
+function tutOn() { return S && S.tut === 0; }
+function tutStart(at) { if (!tutOn()) return; TUT.step = at; TUT.t = 0; TUT.moved = 0; TUT.cx = cam.x; TUT.cy = cam.y; tutShow(); }
+function tutEnd(skip) { if (S) { S.tut = 9; save(); } TUT.step = -1; $('tut').classList.add('hidden'); if (skip) toast('ההדרכה דולגה — אפשר תמיד לפתוח את ״איך משחקים״'); }
+function tutShow() {
+  const st = TUT.steps[TUT.step]; if (!st) return tutEnd();
+  const box = $('tut'); box.classList.remove('hidden');
+  box.querySelector('.tb').innerHTML = `<div class="tav">${AVATAR}</div><div class="tt"><div class="tn">עין · מפעילת חיישנים <small>${TUT.step + 1}/${TUT.steps.length}</small></div><div>${st.txt}</div>
+    <div class="tbtns">${st.btn ? '<button class="btn sm pri" onclick="tutNext()">הבנתי ▸</button>' : ''}<button class="btn sm" onclick="tutEnd(true)">דלגו על ההדרכה</button></div></div>`;
+  box.querySelector('.tb').style.animation = 'none'; void box.offsetWidth; box.querySelector('.tb').style.animation = '';
+  const el = st.el && st.el(); if (el && st.k === 'brief') setTimeout(() => { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { } }, 350);
+}
+function tutNext() { TUT.step++; TUT.t = 0; if (TUT.step >= TUT.steps.length) return tutEnd(); SFX.click(); tutShow(); }
+function tutTick(dt) {
+  if (TUT.step < 0 || !tutOn()) return;
+  const st = TUT.steps[TUT.step]; if (!st) return;
+  const box = $('tut');
+  if (st.k !== 'brief' && (!M || M.over)) { box.classList.add('hidden'); return; }
+  if (st.k === 'brief' && $('modal').classList.contains('hidden') && !M) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  if (M && TUT.cx !== undefined) { TUT.moved += Math.hypot(cam.x - TUT.cx, cam.y - TUT.cy); TUT.cx = cam.x; TUT.cy = cam.y; }
+  TUT.t += dt;
+  if (!st.btn && TUT.t > 0.6 && st.done()) { if (st.k === 'brief') { TUT.step++; TUT.moved = 0; TUT.cx = cam.x; TUT.cy = cam.y; TUT.t = 0; tutShow(); } else tutNext(); return; }
+  const ar = box.querySelector('.tar'), el = st.el && st.el();
+  if (el && el.offsetParent !== null) {
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, up = y > innerHeight * 0.55;
+    ar.style.display = 'block'; ar.style.left = (x - 22) + 'px'; ar.style.top = (up ? r.top - 58 : r.bottom + 8) + 'px'; ar.classList.toggle('up', up);
+    const ring = box.querySelector('.tring'); ring.style.display = 'block'; ring.style.left = (r.left - 6) + 'px'; ring.style.top = (r.top - 6) + 'px'; ring.style.width = (r.width + 12) + 'px'; ring.style.height = (r.height + 12) + 'px';
+  } else { ar.style.display = 'none'; box.querySelector('.tring').style.display = 'none'; }
+}
+UI.welcome = () => showModal(`<div class="art" style="margin-bottom:12px">${droneArt('hawk')}</div>
+  <div style="display:flex;gap:12px;align-items:center"><div class="tav" style="width:64px;height:64px">${AVATAR}</div><div><h2 style="margin:0">ברוכים הבאים לחמ״ל</h2>
+  <p class="note" style="font-size:14px;margin:4px 0 0">אתם מפעילי רחפן: מזהים, מחליטים ויורים — בלי לפגוע באזרחים. אני אלווה אתכם בטיסה הראשונה.</p></div></div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px"><button class="btn pri" onclick="UI.tutGo()">טיסה ראשונה עם הדרכה ▶</button><button class="btn" onclick="tutEnd(true);hideModal()">אני יודע לשחק — דלגו</button></div>`);
+UI.tutGo = () => { hideModal(); UI.briefCamp(0); tutStart(0); };
+
 /* ---------- קלט ---------- */
 function bindInput() {
   hudIcons();
@@ -4954,7 +5034,7 @@ let lastT = performance.now();
 function frame(t) {
   let dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000)); lastT = t; frameN++;
   if (M && M.slowT > 0) dt *= 0.3; // הילוך איטי לרגע אחרי חיסול מפקד
-  try { update(dt); render(); } catch (err) { console.error(err); }
+  try { update(dt); render(); tutTick(dt); } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
 addEventListener('resize', resize);
