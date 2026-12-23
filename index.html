@@ -133,6 +133,42 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .help h3{color:var(--acc);font-size:15px;margin:16px 0 4px}
 .toggle{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px dashed var(--line);font-size:15px}
 .note{font-size:12.5px;color:var(--dim);line-height:1.5}
+/* ---------- שפה עיצובית: כרטיסים עם איורים, האנגר, מעברים ---------- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(94,245,154,0)}50%{box-shadow:0 0 0 4px rgba(94,245,154,.18)}}
+.screen>.wrap{animation:fadeUp .32s ease both}.sheet{animation:fadeUp .26s ease both}.msg{animation:slideIn .25s ease both}
+.card{transition:border-color .15s,transform .15s,box-shadow .15s}.card.click:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.art{position:relative;aspect-ratio:200/120;border-radius:10px;overflow:hidden;border:1px solid var(--line2);background:#060907}
+.art svg{width:100%;height:100%;display:block}
+.card.img{padding:0;overflow:hidden;gap:0}.card.img>.art{border:0;border-radius:0;border-bottom:1px solid var(--line)}.card.img>.cb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:7px}
+.art .badge{position:absolute;top:7px;right:7px;background:rgba(6,12,9,.82);border:1px solid var(--line2);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.art .badge.l{right:auto;left:7px}.art .badge.g{color:var(--acc);border-color:var(--acc2)}.art .badge.y{color:var(--gold);border-color:#8a7330}.art .badge.r{color:var(--bad);border-color:#8a2a24}
+.lockov{position:absolute;inset:0;background:rgba(4,8,6,.62);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;font-weight:700;color:#c9d6cd;font-size:13px;text-align:center;padding:6px}
+.lockov b{font-size:22px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;background:linear-gradient(135deg,#0f1813,#0a100d);border:1px solid var(--line2);border-radius:14px;padding:12px;margin-bottom:6px}
+.hero .art{border-radius:12px;align-self:start}.hero h2{margin:0;font-size:24px}.kicker{font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:2px;color:var(--acc);direction:ltr;text-align:right}
+@media (max-width:720px){.hero{grid-template-columns:1fr}}
+.sbars{display:flex;flex-direction:column;gap:6px;margin:6px 0}.sbar{display:grid;grid-template-columns:78px 1fr 48px;align-items:center;gap:8px;font-size:12.5px;color:var(--dim)}
+.sbar i{height:7px;border-radius:4px;background:#1b2822;overflow:hidden;display:block}.sbar i b{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:4px}.sbar span:last-child{color:var(--txt);text-align:left;direction:ltr}
+.fleet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fc{background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden;cursor:pointer;text-align:right;padding:0;display:flex;flex-direction:column}
+.fc .art{border:0;border-radius:0}.fc .nm{padding:6px 9px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:6px;align-items:center}.fc .nm small{color:var(--dim);font-weight:500;font-size:11px}
+.fc.on{border-color:var(--acc);animation:glowPulse 2.2s infinite}.fc.lk{cursor:default}
+.wgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.pc{font-size:12px;line-height:1.45}.pc .pro{color:var(--acc)}.pc .con{color:#ffb0a8}
+.ugrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.ugrid .art{aspect-ratio:200/90}
+.cnt{font:800 18px/1 ui-monospace,Menlo,monospace;color:var(--gold)}
+.dthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}.dthumbs .fc .nm{font-size:12.5px;padding:4px 7px}
+.wico{display:inline-block;width:54px;height:32px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#0a110e;flex:none}.wico svg{width:100%;height:100%;display:block}
+.slotRow .nm{display:flex;flex-direction:column}.slotRow.wr{gap:9px;flex-wrap:wrap}.slotRow.wr .nm{flex:1 1 150px;min-width:0}
+@media (max-width:560px){.slotRow.wr>.note:last-child{display:none}.slotRow.wr .step{margin-inline-start:auto}}
+@media (max-width:560px),(max-height:520px){#rightCol .hb .lbl,#leftCol .hb .lbl{font-size:0}#rightCol .hb .lbl b{font-size:13px;margin-inline-start:2px}#rightCol .hb,#leftCol .hb{min-width:46px}}
+.grade{font:900 68px/1 ui-monospace,Menlo,Consolas,monospace;text-align:center;letter-spacing:2px}.grade.S{color:#5cf0ff;text-shadow:0 0 24px rgba(92,240,255,.45)}.grade.A{color:var(--acc);text-shadow:0 0 20px rgba(94,245,154,.35)}.grade.B{color:var(--gold)}.grade.C{color:var(--warn)}.grade.D{color:var(--bad)}
+.dhead{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center}.xpbar{height:9px;border-radius:5px;background:#1b2822;overflow:hidden}.xpbar b{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.tips{display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.45}.tips div{padding:6px 9px;border-radius:8px;background:#0a110e;border-inline-start:3px solid var(--warn)}.tips div.ok{border-color:var(--acc)}
+.hb .ico{width:18px;height:18px;flex:none}.hb .lbl{white-space:nowrap}
+.wb .wmini{width:44px;height:20px;display:block;margin:-2px auto 0}
+@media (max-height:520px){#leftCol .hb .lbl{display:none}#leftCol .hb{min-width:40px}.wb .wmini{width:36px;height:16px}}
 #toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:20;background:#10261a;border:1px solid var(--acc2);color:#dfffea;padding:9px 16px;border-radius:10px;font-size:14px;transition:opacity .4s;pointer-events:none}
 </style>
 </head>
@@ -270,8 +306,8 @@ const UPGRADES = [
   { id: 'thermal', cat: 'sensor', name: 'מצלמה תרמית', desc: 'רואים חום: אנשים מתחת לעצים ובלילה. ב־HD רואים גם אנשים בתוך מבנים בבירור. פותח משימות לילה.', levels: [{ v: 0 }, { v: 1, price: 2200 }, { v: 2, price: 4800 }], show: v => ['אין', 'רגילה', 'HD'][v] },
   { id: 'laser', cat: 'sensor', name: 'מסמן לייזר', desc: 'טילים ננעלים על מטרה בתנועה שבכוונת.', levels: [{ v: 0 }, { v: 1, price: 2600 }], show: v => v ? 'מותקן' : 'אין' },
   { id: 'ai', cat: 'sensor', name: 'זיהוי אוטומטי', desc: 'מסמן לבד חמושים ורכבי אויב שנמצאים במסך (בזום מספיק).', levels: [{ v: 0 }, { v: 1, price: 5500 }], show: v => v ? 'מותקן' : 'אין' },
-  { id: 'radar', cat: 'sensor', name: 'מכ״ם SAR', desc: 'מכ״ם שרואה דרך ערפל, גשם וסופת חול: מזג האוויר כמעט לא מסתיר את התמונה.', levels: [{ v: 0 }, { v: 1, price: 5200 }], show: v => v ? 'מותקן' : 'אין' },
-  { id: 'sigint', cat: 'sensor', name: 'יירוט תקשורת', desc: 'מראה מי מדבר בטלפון עכשיו: תצפיתנים, אנשי קשר ומפקדים מסומנים בגל ובסימון אוטומטי.', levels: [{ v: 0 }, { v: 1, price: 3800 }], show: v => v ? 'מותקן' : 'אין' },
+  { id: 'radar', rank: 3, cat: 'sensor', name: 'מכ״ם SAR', desc: 'מכ״ם שרואה דרך ערפל, גשם וסופת חול: מזג האוויר כמעט לא מסתיר את התמונה.', levels: [{ v: 0 }, { v: 1, price: 5200 }], show: v => v ? 'מותקן' : 'אין' },
+  { id: 'sigint', rank: 2, cat: 'sensor', name: 'יירוט תקשורת', desc: 'מראה מי מדבר בטלפון עכשיו: תצפיתנים, אנשי קשר ומפקדים מסומנים בגל ובסימון אוטומטי.', levels: [{ v: 0 }, { v: 1, price: 3800 }], show: v => v ? 'מותקן' : 'אין' },
   { id: 'stab', cat: 'sensor', name: 'מייצב ירי', desc: 'מקטין בחצי את הפיזור של כל הנשקים.', levels: [{ v: 1 }, { v: 0.55, price: 1800 }], show: v => v < 1 ? 'מותקן' : 'אין' },
   { id: 'armor', cat: 'support', name: 'מיגון', desc: 'הרחפן עמיד יותר לפגיעות.', levels: [{ v: 1 }, { v: 1.25, price: 2000 }, { v: 1.5, price: 5000 }], show: v => '+' + Math.round((v - 1) * 100) + '%' },
   { id: 'flares', cat: 'support', name: 'מטען נוריות', desc: 'נוריות מטעות טילי כתף. יותר נוריות בכל משימה.', levels: [{ v: 3 }, { v: 5, price: 1200 }, { v: 8, price: 3200 }], show: v => v + ' נוריות' },
@@ -296,13 +332,19 @@ Object.assign(MTYPES, {
   launch: { name: 'ציד משגרים', icon: '⇡', base: 880, desc: 'משגרי רקטות מוסתרים יורים מדי פעם. כל שיגור חושף את האזור — מצאו והשמידו אותם לפני שיספיקו לירות שוב.' },
 });
 const MORDER = ['strike', 'cas', 'rescue', 'recon', 'convoy', 'defend', 'launch'];
-const DIFFS = [
-  { name: 'קל', mult: 1, time: 1.3, en: 0.7, aa: 0, acc: 0.6, force: 'מעט' },
-  { name: 'בינוני', mult: 1.6, time: 1.12, en: 1, aa: 1, acc: 0.8, force: 'בינוני' },
-  { name: 'קשה', mult: 2.4, time: 1, en: 1.3, aa: 2, acc: 1, force: 'רב' },
-  { name: 'קשה מאוד', mult: 3.4, time: 0.9, en: 1.6, aa: 3, acc: 1.2, force: 'רב מאוד' },
-  { name: 'מומחה', mult: 5, time: 0.8, en: 2, aa: 4, acc: 1.4, force: 'מסיבי' },
+const DIFFS = [ // הקושי בא גם ממורכבות: מודיעין שגוי, אויב שמגיב, פחות עזרים ועצירה בפגיעה באזרחים
+  { name: 'קל', mult: 1, time: 1.3, en: 0.7, aa: 0, acc: 0.6, force: 'מעט', intelErr: 0, react: 0, assist: 2, civFail: 0 },
+  { name: 'בינוני', mult: 1.6, time: 1.12, en: 1, aa: 1, acc: 0.8, force: 'בינוני', intelErr: 0, react: 0.25, assist: 2, civFail: 0 },
+  { name: 'קשה', mult: 2.4, time: 1, en: 1.2, aa: 2, acc: 1, force: 'רב', intelErr: 0.25, react: 0.45, assist: 1, civFail: 0 },
+  { name: 'קשה מאוד', mult: 3.4, time: 0.92, en: 1.4, aa: 3, acc: 1.15, force: 'רב מאוד', intelErr: 0.4, react: 0.6, assist: 0, civFail: 4 },
+  { name: 'מומחה', mult: 5, time: 0.85, en: 1.6, aa: 4, acc: 1.3, force: 'מסיבי', intelErr: 0.5, react: 0.75, assist: 0, civFail: 3 },
 ];
+function diffFeatures(i) { const D = DIFFS[i], f = [];
+  if (D.react) f.push(`האויב מגיב לפיצוצים: ${D.react >= 0.6 ? 'רוב' : 'חלק'} מהחמושים מתפזרים ומתחבאים, וטנדרים בורחים`);
+  if (D.intelErr) f.push(`מודיעין לא מדויק: ${Math.round(D.intelErr * 100)}% מהיעדים מחוץ לעיגול — העדכון מגיע מאוחר`);
+  if (D.assist < 2) f.push(D.assist ? 'פחות עזרים: אין חיצים ליעדים שעוד לא זוהו' : 'בלי עזרים: אין חיצים ליעדים, אין עיגול ״נחיתה״, ואין חמושים במפה הקטנה');
+  if (D.civFail) f.push(`הדרג המדיני עוצר את המבצע אחרי ${D.civFail} נפגעים אזרחיים`);
+  return f; }
 function aaLabel(diff, zone) { const v = DIFFS[diff].aa * ZONES[zone].aa; return !v ? 'אין' : v < 0.7 ? 'נמוך' : v < 1.5 ? 'בינוני' : v < 2.5 ? 'גבוה' : 'גבוה מאוד'; }
 const TOD_TXT = { day: 'יום', dawn: 'שחר', dusk: 'דמדומים', night: 'לילה' };
 const TNAME = { hq: 'מפקדה', tel: 'משגר טילים בליסטיים', uav: 'אתר שיגור כטב״מים', factory: 'מפעל טילים', launcher: 'משגר רקטות', technical: 'טנדר חמוש', cache: 'מצבור נשק', depot: 'מחסן אמצעי לחימה', shaft: 'פיר מנהרה' };
@@ -406,6 +448,132 @@ const ACHIEVEMENTS = [
   { id: 'k100', icon: '✕', name: 'מאה', desc: '100 חמושים חוסלו בסך הכול.', test: () => S.stats.kills >= 100 },
   { id: 'rich', icon: '₪', name: 'תקציב גדול', desc: 'הגיעו לתקציב של ₪50,000.', test: () => S.money >= 50000 },
 ];
+
+/* =====================================================================
+   איורים מקוריים (SVG שנוצר בקוד): רחפנים, חימוש, ציוד, משימות ואייקונים.
+   הכול בתוך הקובץ — עובד בלי רשת, בלי נכסים חיצוניים ובלי רישוי.
+   ===================================================================== */
+let ARTN = 0;
+const ART_BODY = '#c9d0cb', ART_SHADE = '#8f9893', ART_DARK = '#262c29';
+function artFrame(inner, accent, code, vb) { // רקע אחיד: הדרגה כהה, רשת, פינות ותווית
+  const k = 'a' + (++ARTN), [w, h] = vb || [200, 120];
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid slice"><defs>
+<radialGradient id="g${k}" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#22332a"/><stop offset=".6" stop-color="#111a15"/><stop offset="1" stop-color="#060907"/></radialGradient>
+<pattern id="p${k}" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#1d3027" stroke-width=".7"/></pattern>
+<radialGradient id="l${k}" cx="50%" cy="35%" r="60%"><stop offset="0" stop-color="${accent}" stop-opacity=".18"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient>
+<filter id="s${k}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2.5" dy="4" stdDeviation="2.5" flood-color="#000" flood-opacity=".55"/></filter></defs>
+<rect width="${w}" height="${h}" fill="url(#g${k})"/><rect width="${w}" height="${h}" fill="url(#p${k})"/><rect width="${w}" height="${h}" fill="url(#l${k})"/>
+<g filter="url(#s${k})">${inner}</g>
+<g stroke="${accent}" stroke-width="1.4" fill="none" opacity=".75"><path d="M6 16V6H16M${w - 16} 6H${w - 6}V16M${w - 6} ${h - 16}V${h - 6}H${w - 16}M16 ${h - 6}H6V${h - 16}"/></g>
+ ${code ? `<text x="${w - 10}" y="${h - 9}" direction="ltr" unicode-bidi="embed" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8" fill="${accent}" opacity=".8" letter-spacing="1">${code}</text>` : ''}</svg>`;
+}
+const rotor = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#dfe6e2" fill-opacity=".10" stroke="#dfe6e2" stroke-opacity=".35" stroke-width=".8"/><path d="M${x - r * 0.9} ${y}L${x + r * 0.9} ${y}" stroke="#dfe6e2" stroke-opacity=".5" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="3.2" fill="${ART_DARK}" stroke="${ART_SHADE}"/>`;
+const DRONE_ART = {
+  wasp: a => { let s = ''; for (const [x, y] of [[-30, -20], [30, -20], [-30, 22], [30, 22]]) s += `<path d="M100 62L${100 + x} ${62 + y}" stroke="${ART_DARK}" stroke-width="4.5" stroke-linecap="round"/>`; for (const [x, y] of [[-30, -20], [30, -20], [-30, 22], [30, 22]]) s += rotor(100 + x, 62 + y, 15);
+    return s + `<rect x="88" y="52" width="24" height="22" rx="7" fill="${ART_BODY}" stroke="${ART_SHADE}"/><rect x="93" y="47" width="14" height="8" rx="3" fill="${a}"/><circle cx="100" cy="50" r="2.4" fill="#0b0f0d"/><rect x="95" y="66" width="10" height="4" rx="1" fill="${ART_SHADE}"/>`; },
+  fiber: a => { let s = '<path d="M100 76C96 92 120 98 112 118" fill="none" stroke="#d9c77a" stroke-width="1.2" stroke-dasharray="3 2"/>'; for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2 + Math.PI / 6, x = 100 + Math.cos(t) * 34, y = 62 + Math.sin(t) * 28; s += `<path d="M100 62L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${ART_DARK}" stroke-width="3.5" stroke-linecap="round"/>`; }
+    for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2 + Math.PI / 6; s += rotor(100 + Math.cos(t) * 34, 62 + Math.sin(t) * 28, 11); }
+    return s + `<circle cx="100" cy="62" r="13" fill="${ART_BODY}" stroke="${ART_SHADE}"/><circle cx="100" cy="74" r="6" fill="#b89a3c" stroke="#6b5a22"/><circle cx="100" cy="74" r="2" fill="#6b5a22"/><path d="M95 52h10l-2 -5h-6z" fill="${a}"/>`; },
+  viper: a => { let s = ''; for (const [x, y] of [[-34, -22], [34, -22], [-34, 24], [34, 24]]) s += `<path d="M100 62L${100 + x} ${62 + y}" stroke="${ART_DARK}" stroke-width="6" stroke-linecap="round"/>`; for (const [x, y] of [[-34, -22], [34, -22], [-34, 24], [34, 24]]) s += rotor(100 + x, 62 + y, 15) + `<circle cx="${100 + x}" cy="${62 + y}" r="9" fill="none" stroke="#dfe6e2" stroke-opacity=".25"/>`;
+    return s + `<path d="M84 50L116 50L122 64L116 78L84 78L78 64Z" fill="#7d8a72" stroke="#4d5746"/><path d="M88 54L112 54L116 64L112 74L88 74L84 64Z" fill="#94a184"/><rect x="97" y="30" width="6" height="22" rx="1.5" fill="${ART_DARK}"/><rect x="95" y="46" width="10" height="8" rx="2" fill="#3a4036"/><rect x="92" y="60" width="16" height="6" rx="1" fill="${a}" opacity=".85"/>`; },
+  kite: a => `<path d="M24 60L176 60L176 66L24 66Z" fill="${ART_BODY}" stroke="${ART_SHADE}"/><path d="M96 24L104 24L106 100L94 100Z" fill="${ART_BODY}" stroke="${ART_SHADE}"/><path d="M94 96L80 108L82 110L97 102M106 96L120 108L118 110L103 102" fill="${ART_SHADE}" stroke="${ART_DARK}" stroke-width=".6"/><ellipse cx="100" cy="30" rx="4" ry="6" fill="${a}"/><path d="M92 112L108 112" stroke="#dfe6e2" stroke-opacity=".6" stroke-width="2"/><rect x="40" y="60.5" width="12" height="5" fill="${a}" opacity=".6"/><rect x="148" y="60.5" width="12" height="5" fill="${a}" opacity=".6"/>`,
+  hawk: a => `<path d="M14 58L186 58L180 68L20 68Z" fill="${ART_BODY}" stroke="${ART_SHADE}"/><path d="M92 20Q100 10 108 20L110 96L90 96Z" fill="${ART_BODY}" stroke="${ART_SHADE}"/><ellipse cx="100" cy="22" rx="7" ry="9" fill="#e6ebe8" stroke="${ART_SHADE}"/><path d="M90 92L74 106L78 108L96 100M110 92L126 106L122 108L104 100" fill="${ART_SHADE}" stroke="${ART_DARK}" stroke-width=".6"/>
+    <rect x="52" y="68" width="5" height="22" rx="2.5" fill="#4b5244"/><path d="M52 90l2.5 5 2.5-5" fill="${a}"/><rect x="143" y="68" width="5" height="22" rx="2.5" fill="#4b5244"/><path d="M143 90l2.5 5 2.5-5" fill="${a}"/><circle cx="100" cy="40" r="4" fill="#0b0f0d" stroke="${a}"/>`,
+  eagle: a => `<path d="M6 54L194 54L190 64L10 64Z" fill="${ART_BODY}" stroke="${ART_SHADE}"/><path d="M93 14Q100 4 107 14L109 74L91 74Z" fill="${ART_BODY}" stroke="${ART_SHADE}"/><path d="M76 60L80 108M124 60L120 108" stroke="${ART_SHADE}" stroke-width="5" stroke-linecap="round"/><path d="M74 104L126 104L126 110L74 110Z" fill="${ART_SHADE}" stroke="${ART_DARK}" stroke-width=".6"/>
+    ${[38, 58, 142, 162].map(x => `<rect x="${x - 4}" y="64" width="8" height="18" rx="4" fill="#59604f"/><path d="M${x - 4} 66h8" stroke="${a}" stroke-width="1.5"/>`).join('')}<circle cx="100" cy="30" r="4.5" fill="#0b0f0d" stroke="${a}"/><path d="M96 76L104 76L100 84Z" fill="#dfe6e2" opacity=".5"/>`,
+  thunder: a => `<path d="M100 12L190 72L182 80L100 56L18 80L10 72Z" fill="${ART_BODY}" stroke="${ART_SHADE}"/><path d="M88 18Q100 2 112 18L116 104L84 104Z" fill="#b9c1bc" stroke="${ART_SHADE}"/>${[40, 64, 136, 160].map(x => `<rect x="${x - 4}" y="${72 - Math.abs(x - 100) * 0.55}" width="8" height="16" rx="3" fill="${ART_DARK}"/>`).join('')}
+    ${[[70, 60], [80, 66], [120, 66], [130, 60]].map(([x, y]) => `<rect x="${x - 3}" y="${y}" width="6" height="14" rx="3" fill="#59604f"/><path d="M${x - 3} ${y + 2}h6" stroke="${a}" stroke-width="1.5"/>`).join('')}<path d="M84 100L116 100L122 112L78 112Z" fill="${ART_SHADE}"/><circle cx="100" cy="24" r="4.5" fill="#0b0f0d" stroke="${a}"/>`,
+  shadow: a => `<path d="M100 14L184 92L150 88L126 100L100 90L74 100L50 88L16 92Z" fill="#59625d" stroke="#2f3532"/><path d="M100 22L160 80L100 70L40 80Z" fill="#6d7771" opacity=".7"/><path d="M92 40L108 40L104 52L96 52Z" fill="#1b201e"/><path d="M92 94L108 94" stroke="${a}" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M100 14L184 92" stroke="${a}" stroke-width=".8" opacity=".5"/><path d="M100 14L16 92" stroke="${a}" stroke-width=".8" opacity=".5"/>`,
+  phantom: a => `<path d="M100 10L188 84L170 88L160 82L150 92L136 86L124 98L112 90L100 100L88 90L76 98L64 86L50 92L40 82L30 88L12 84Z" fill="#3e4642" stroke="#1e2321"/><path d="M100 20L166 78L100 66L34 78Z" fill="#4c5651" opacity=".8"/><path d="M93 34L107 34L103 46L97 46Z" fill="#0f1211"/><path d="M100 10L188 84M100 10L12 84" stroke="${a}" stroke-width="1" opacity=".8"/><path d="M90 96Q100 104 110 96" stroke="${a}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="100" cy="56" r="3" fill="${a}" opacity=".7"/>`,
+};
+const DRONE_ACC = { wasp: '#5ef59a', kite: '#7cc8ff', hawk: '#ffd166', fiber: '#e8c95a', viper: '#9ccf6a', eagle: '#ffb347', thunder: '#ff8a5c', shadow: '#b48cff', phantom: '#5cf0ff' };
+const DRONE_CODE = { wasp: 'UAV-Q1', kite: 'UAV-R2', hawk: 'UAV-S3', fiber: 'FPV-F4', viper: 'UAV-A5', eagle: 'MALE-6', thunder: 'HVY-B7', shadow: 'LO-W8', phantom: 'LO-X9' };
+const droneArt = id => artFrame((DRONE_ART[id] || DRONE_ART.wasp)(DRONE_ACC[id] || '#5ef59a'), DRONE_ACC[id] || '#5ef59a', DRONE_CODE[id]);
+
+const WEAPON_ART = {
+  grenade: a => `<g transform="translate(100 60)"><ellipse rx="22" ry="11" fill="#4e5a3c" stroke="#2c3322"/><path d="M-22 0H22" stroke="#2c3322"/><rect x="-36" y="-4" width="14" height="8" fill="#3a4030"/><path d="M-36 -4l-8 -8h6l6 8zM-36 4l-8 8h6l6 -8z" fill="#3a4030"/><circle cx="22" cy="0" r="4" fill="${a}"/></g>`,
+  gun: a => { let s = ''; for (let i = 0; i < 9; i++) { const x = 30 + i * 16; s += `<rect x="${x}" y="52" width="12" height="16" rx="1" fill="#a07a3a" stroke="#5a4320"/><path d="M${x} 52h12l-6 -14z" fill="#c9a25a" stroke="#6b5226"/><rect x="${x - 2}" y="67" width="16" height="4" fill="#3a3e3a"/>`; } return s + `<rect x="24" y="70" width="152" height="3" fill="${a}" opacity=".5"/>`; },
+  hmg50: a => { let s = ''; for (let i = 0; i < 6; i++) { const x = 30 + i * 24; s += `<rect x="${x}" y="54" width="18" height="22" rx="1.5" fill="#a07a3a" stroke="#5a4320"/><path d="M${x} 54h18l-9 -24z" fill="#c9a25a" stroke="#6b5226"/><path d="M${x + 4} 40h10" stroke="#1d1d1d" stroke-width="3"/><rect x="${x - 3}" y="75" width="24" height="5" fill="#3a3e3a"/>`; } return s + `<rect x="22" y="80" width="156" height="3" fill="${a}" opacity=".5"/>`; },
+  missile: a => `<g transform="translate(100 60)"><rect x="-62" y="-6" width="104" height="12" rx="2" fill="#c3c9c2" stroke="#6f766f"/><path d="M42 -6Q62 0 42 6Z" fill="#3a3f3b"/><circle cx="54" cy="0" r="2.6" fill="${a}"/><path d="M-62 -6L-76 -18L-66 -6M-62 6L-76 18L-66 6" fill="#8e958e" stroke="#5d635d"/><path d="M10 -6L4 -14L18 -6M10 6L4 14L18 6" fill="#8e958e"/><rect x="-40" y="-6" width="6" height="12" fill="${a}" opacity=".8"/><path d="M-70 0h-18" stroke="#ffb347" stroke-width="4" stroke-linecap="round" opacity=".6"/></g>`,
+  loiter: a => `<g transform="translate(100 60)"><rect x="-54" y="-7" width="96" height="14" rx="6" fill="#9aa39a" stroke="#5d635d"/><path d="M-6 -7L-30 -42L-20 -42L8 -7M-6 7L-30 42L-20 42L8 7" fill="#b9c1b9" stroke="#6f766f"/><path d="M-50 -7L-62 -22L-56 -7M-50 7L-62 22L-56 7" fill="#7d857d"/><circle cx="44" cy="0" r="7" fill="#1a1f1c" stroke="${a}" stroke-width="1.5"/><circle cx="44" cy="0" r="2.5" fill="${a}"/><path d="M-58 -9v18" stroke="#dfe6e2" stroke-opacity=".6" stroke-width="2"/></g>`,
+  blade: a => `<g transform="translate(96 60)"><rect x="-62" y="-6" width="104" height="12" rx="2" fill="#aeb6af" stroke="#6f766f"/><path d="M42 -6Q62 0 42 6Z" fill="#3a3f3b"/><path d="M-62 -6L-76 -18L-66 -6M-62 6L-76 18L-66 6" fill="#8e958e"/>${[-30, -10, 10].map(x => `<path d="M${x} -6L${x + 10} -26L${x + 14} -24L${x + 6} -6M${x} 6L${x + 10} 26L${x + 14} 24L${x + 6} 6" fill="#e6ece8" stroke="#8e958e" stroke-width=".6"/>`).join('')}<circle cx="54" cy="0" r="2.6" fill="${a}"/></g>`,
+  swarm: a => [[60, 42], [140, 42], [80, 82], [124, 80]].map(([x, y]) => `<g transform="translate(${x} ${y}) scale(.72)">${[[-14, -10], [14, -10], [-14, 10], [14, 10]].map(([dx, dy]) => `<path d="M0 0L${dx} ${dy}" stroke="${ART_DARK}" stroke-width="3"/><circle cx="${dx}" cy="${dy}" r="8" fill="#dfe6e2" fill-opacity=".12" stroke="#dfe6e2" stroke-opacity=".4"/>`).join('')}<rect x="-6" y="-6" width="12" height="12" rx="3" fill="${ART_BODY}"/><circle r="2.5" fill="${a}"/></g>`).join('') + `<path d="M60 42L140 42L124 80L80 82Z" fill="none" stroke="${a}" stroke-dasharray="3 3" opacity=".5"/>`,
+  bomb: a => `<g transform="translate(96 60)"><path d="M-46 -14Q-30 -18 30 -14Q58 0 30 14Q-30 18 -46 14Z" fill="#59604f" stroke="#353a2f"/><path d="M-46 -14L-66 -26L-62 -14M-46 14L-66 26L-62 14M-50 0H-70" stroke="#353a2f" fill="#454b3d" stroke-width="2"/><rect x="0" y="-15" width="6" height="30" fill="${a}" opacity=".85"/><circle cx="46" cy="0" r="3" fill="#1a1f1c"/></g>`,
+  glide: a => `<g transform="translate(96 60)"><path d="M-44 -11Q-30 -14 28 -11Q52 0 28 11Q-30 14 -44 11Z" fill="#5f6655" stroke="#353a2f"/><path d="M-8 -11L-26 -50L-16 -50L8 -11M-8 11L-26 50L-16 50L8 11" fill="#aab2a5" stroke="#6b7266"/><path d="M-44 -11L-60 -22L-56 -11M-44 11L-60 22L-56 11" fill="#454b3d"/><rect x="14" y="-12" width="5" height="24" fill="${a}" opacity=".85"/></g>`,
+  bunker: a => `<g transform="translate(92 60)"><path d="M-58 -10L36 -10L70 0L36 10L-58 10Z" fill="#6b6f66" stroke="#3a3d37"/><path d="M36 -10L70 0L36 10Z" fill="#9aa093"/><path d="M-58 -10L-74 -22L-70 -10M-58 10L-74 22L-70 10" fill="#4a4e45"/><rect x="-20" y="-11" width="5" height="22" fill="${a}"/><rect x="-10" y="-11" width="5" height="22" fill="${a}" opacity=".6"/></g>`,
+  smoke: a => `<g><circle cx="128" cy="44" r="18" fill="#cfd3cd" opacity=".35"/><circle cx="146" cy="34" r="14" fill="#cfd3cd" opacity=".28"/><circle cx="112" cy="30" r="12" fill="#cfd3cd" opacity=".22"/><rect x="78" y="48" width="26" height="44" rx="4" fill="#5a6a4a" stroke="#34402a"/><rect x="78" y="58" width="26" height="6" fill="${a}" opacity=".7"/><rect x="84" y="40" width="14" height="9" rx="2" fill="#3a4030"/><path d="M98 42Q112 40 118 46" stroke="#cfd3cd" stroke-width="4" fill="none" opacity=".5"/></g>`,
+  illum: a => `<g><path d="M70 30Q100 4 130 30Z" fill="#e8e2c8" stroke="#a8a28a"/><path d="M70 30L96 70M130 30L104 70M100 18L100 70" stroke="#a8a28a" stroke-width=".8"/><rect x="94" y="68" width="12" height="20" rx="2" fill="#7a6e4a"/><circle cx="100" cy="94" r="8" fill="#fff6c8"/><circle cx="100" cy="94" r="20" fill="#ffe28a" opacity=".25"/><circle cx="100" cy="94" r="34" fill="#ffd166" opacity=".1"/></g>`,
+  decoyd: a => `<g><path d="M100 36L136 84L100 74L64 84Z" fill="${ART_BODY}" stroke="${ART_SHADE}"/><path d="M96 78h8" stroke="${a}" stroke-width="3"/>${[18, 30, 42].map(r => `<path d="M${100 - r} ${54 - r * 0.6}Q100 ${54 - r * 1.3} ${100 + r} ${54 - r * 0.6}" fill="none" stroke="${a}" stroke-width="1.6" opacity="${(1 - r / 54).toFixed(2)}"/>`).join('')}</g>`,
+  air: a => `<g transform="translate(100 62)"><path d="M0 -40L8 -10L60 14L60 22L8 12L6 32L18 42L18 46L0 42L-18 46L-18 42L-6 32L-8 12L-60 22L-60 14L-8 -10Z" fill="#9aa3a8" stroke="#5c6468"/><path d="M-3 -30h6v8h-6z" fill="#2a3036"/><path d="M-4 46h8" stroke="#ffb347" stroke-width="3" opacity=".7"/>${[-34, 34].map(x => `<rect x="${x - 2}" y="10" width="4" height="14" rx="2" fill="${a}"/>`).join('')}</g>`,
+};
+const WEAPON_ACC = { grenade: '#5ef59a', gun: '#ffd166', hmg50: '#ffb347', missile: '#ff5a4f', loiter: '#ff8a5c', blade: '#e6ece8', swarm: '#ff5a4f', bomb: '#ffb347', glide: '#7cc8ff', bunker: '#ff8a5c', smoke: '#cfd3cd', illum: '#ffd166', decoyd: '#b48cff', air: '#ffb347' };
+const weaponArt = id => artFrame((WEAPON_ART[id] || WEAPON_ART.grenade)(WEAPON_ACC[id] || '#5ef59a'), WEAPON_ACC[id] || '#5ef59a', (id || '').toUpperCase());
+/* אייקונים קטנים לחימוש (בכפתורי הנשק בזמן משחק) */
+const weaponMini = id => `<svg viewBox="0 0 200 120" class="wmini" aria-hidden="true">${(WEAPON_ART[id] || WEAPON_ART.grenade)(WEAPON_ACC[id] || '#5ef59a')}</svg>`;
+
+/* ציוד ושדרוגים: סמל אחיד בקו */
+const UP_GLYPH = {
+  zoom: '<circle cx="28" cy="28" r="14"/><path d="M38 38l14 14M22 28h12M28 22v12"/>', thermal: '<path d="M32 10v28a8 8 0 1 1-8 0V10a4 4 0 0 1 8 0z"/><circle cx="28" cy="46" r="4" fill="currentColor"/>',
+  laser: '<path d="M32 8L54 32L32 56L10 32Z"/><path d="M32 32L58 6" stroke-dasharray="3 3"/><circle cx="32" cy="32" r="3" fill="currentColor"/>', ai: '<rect x="12" y="12" width="40" height="40" rx="3" stroke-dasharray="6 4"/><circle cx="32" cy="28" r="6"/><path d="M22 46q10-10 20 0"/>',
+  stab: '<circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="8"/><path d="M32 6v10M32 48v10M6 32h10M48 32h10"/>', radar: '<path d="M14 46a24 24 0 0 1 36-30"/><path d="M22 46a14 14 0 0 1 20-18"/><circle cx="32" cy="40" r="3" fill="currentColor"/><path d="M32 40L50 22M20 56h24"/>',
+  sigint: '<path d="M32 30v26M24 56h16"/><circle cx="32" cy="24" r="4"/><path d="M20 14a16 16 0 0 0 0 20M44 14a16 16 0 0 1 0 20M14 8a24 24 0 0 0 0 32M50 8a24 24 0 0 1 0 32"/>', armor: '<path d="M32 6L52 14V30C52 44 42 52 32 58C22 52 12 44 12 30V14Z"/><path d="M32 16V48"/>',
+  flares: '<circle cx="32" cy="22" r="5" fill="currentColor"/><path d="M32 30C26 40 18 44 12 56M32 30C38 40 46 44 52 56M32 30V58"/>', maws: '<path d="M32 8L58 54H6Z"/><path d="M32 24v14M32 44v3"/>',
+  ew: '<path d="M36 6L18 34H30L26 58L46 28H34Z"/>', battery: '<rect x="10" y="20" width="40" height="24" rx="3"/><path d="M50 28h4v8h-4"/><rect x="15" y="25" width="10" height="14" fill="currentColor"/><rect x="28" y="25" width="10" height="14" fill="currentColor" opacity=".6"/>',
+  quiet: '<path d="M10 26h10l12-10v32L20 38H10z"/><path d="M42 24l14 16M56 24L42 40"/>', engine: '<circle cx="32" cy="32" r="18"/><path d="M32 14v36M14 32h36M19 19l26 26M45 19L19 45"/>', crew: '<path d="M44 10a10 10 0 0 0-12 13L12 43l9 9 20-20a10 10 0 0 0 13-12l-6 6-7-2-2-7z"/>',
+};
+const upgradeArt = id => artFrame(`<g transform="translate(68 28) scale(1)" fill="none" stroke="${'#5ef59a'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color:#5ef59a">${UP_GLYPH[id] || UP_GLYPH.zoom}</g>`, '#5ef59a', id.toUpperCase());
+
+/* כרטיסי משימה: מפה טקטית קטנה עם סמלים לפי סוג המשימה */
+function missionArt(type, zone, seed) {
+  const Z = ZONES[zone] || ZONES.gaza, r = mulberry32((seed || 7) >>> 0), g = Z.ground.map(v => Math.round(v * 0.55)), gc = `rgb(${g.join(',')})`;
+  let s = `<rect width="200" height="120" fill="${gc}"/>`;
+  if (Z.port || type === 'boats') s += '<path d="M0 0H62Q54 40 66 70T58 120H0Z" fill="#1d3a4a"/><path d="M62 0Q54 40 66 70T58 120" stroke="#cdbb8a" stroke-width="3" fill="none" opacity=".6"/>';
+  s += `<path d="M0 ${30 + r() * 20}H200M${70 + r() * 30} 0V120M0 ${86 + r() * 14}H200" stroke="#5c5a54" stroke-width="5" opacity=".75"/>`;
+  const B = []; for (let i = 0; i < 26; i++) { const x = r() * 190, y = r() * 112, w = 6 + r() * 12, h = 5 + r() * 10; if ((Z.port || type === 'boats') && x < 75) continue; B.push([x, y, w, h]); s += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${Z.bcol[i % 4]}" opacity=".55"/>`; }
+  const R = '#ff5a4f', Bl = '#5cc2ff', Y = '#ffd166', O = '#ffb347', tgt = (x, y, c = R) => `<g stroke="${c}" stroke-width="1.6" fill="none"><circle cx="${x}" cy="${y}" r="7"/><path d="M${x - 11} ${y}h6M${x + 5} ${y}h6M${x} ${y - 11}v6M${x} ${y + 5}v6"/></g>`;
+  const sym = {
+    strike: () => `<circle cx="120" cy="58" r="30" fill="none" stroke="${O}" stroke-dasharray="4 3" stroke-width="1.4"/>` + tgt(112, 52) + tgt(138, 70),
+    cas: () => `<path d="M20 100L80 70L130 64L180 30" fill="none" stroke="${Bl}" stroke-width="2.2" stroke-dasharray="5 3"/><circle cx="20" cy="100" r="4" fill="${Bl}"/>` + tgt(108, 50) + tgt(150, 80),
+    rescue: () => `<rect x="96" y="44" width="26" height="20" fill="none" stroke="${Y}" stroke-width="2"/><text x="160" y="96" font-size="18" font-weight="700" fill="#5ef59a" font-family="system-ui">H</text><path d="M122 60L156 88" stroke="${Bl}" stroke-dasharray="4 3" stroke-width="2"/>`,
+    recon: () => `<path d="M24 92Q70 40 120 70T186 34" fill="none" stroke="${Y}" stroke-dasharray="2 4" stroke-width="2"/><rect x="114" y="64" width="12" height="7" rx="1" fill="${Y}"/><circle cx="120" cy="68" r="14" fill="none" stroke="${O}" stroke-width="1.4"/>`,
+    convoy: () => [0, 1, 2, 3].map(i => `<rect x="${40 + i * 24}" y="${48 + i * 2}" width="16" height="7" rx="1.5" fill="${i ? '#c9c0a4' : R}"/>`).join('') + `<path d="M140 56L186 62" stroke="${R}" stroke-width="2" stroke-dasharray="4 3"/>`,
+    defend: () => `<circle cx="100" cy="60" r="12" fill="none" stroke="${Bl}" stroke-width="2.4"/>` + [[30, 20], [180, 40], [60, 110], [170, 100]].map(([x, y]) => `<path d="M${x} ${y}L${100 + (x - 100) * 0.3} ${60 + (y - 60) * 0.3}" stroke="${R}" stroke-width="2" marker-end=""/>`).join(''),
+    launch: () => [[70, 80], [120, 70], [150, 88]].map(([x, y]) => `<path d="M${x} ${y}Q${x + 10} ${y - 50} ${x + 40} ${y - 76}" stroke="#e9e6dc" stroke-width="2" fill="none" opacity=".7"/><circle cx="${x}" cy="${y}" r="3" fill="${R}"/>`).join('') + `<circle cx="120" cy="70" r="20" fill="none" stroke="${O}" stroke-dasharray="4 3"/>`,
+    pol: () => [[60, 60], [90, 40], [120, 76], [150, 50], [176, 84]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" fill="${i === 2 ? Y : '#d8e8dc'}"/><text x="${x}" y="${y - 9}" font-size="10" text-anchor="middle" fill="${Y}" font-family="system-ui">?</text>`).join(''),
+    knock: () => `<rect x="94" y="48" width="30" height="24" fill="none" stroke="${Y}" stroke-width="2"/><path d="M109 14V40M102 33l7 8 7-8" stroke="${O}" stroke-width="2.2" fill="none"/>${[0, 1, 2].map(i => `<circle cx="${132 + i * 10}" cy="${80 + i * 6}" r="3" fill="#a6f0bf"/>`).join('')}`,
+    tunnels: () => [[70, 50], [120, 84], [160, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#111"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${O}" stroke-dasharray="2 2"/>`).join('') + `<path d="M70 50Q100 70 120 84Q140 60 160 40" fill="none" stroke="${R}" stroke-dasharray="1 4" stroke-width="2"/>`,
+    scoot: () => `<rect x="62" y="70" width="22" height="7" fill="${R}"/><path d="M84 73Q110 70 120 52" stroke="${R}" stroke-width="2" stroke-dasharray="4 3" fill="none"/><path d="M120 52Q130 20 170 10" stroke="#e9e6dc" stroke-width="2" fill="none"/><rect x="50" y="62" width="30" height="24" fill="none" stroke="#d8e8dc" opacity=".6"/>`,
+    smuggle: () => `<path d="M0 22H200" stroke="${O}" stroke-width="2" stroke-dasharray="8 4"/>` + [[40, 40], [90, 56], [140, 72], [176, 92]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="16" height="7" rx="1.5" fill="${i === 2 ? R : '#c9c0a4'}"/>`).join(''),
+    downed: () => `<path d="M96 54L118 66M108 50L104 72" stroke="#c9d0cb" stroke-width="3.5"/><circle cx="108" cy="60" r="16" fill="none" stroke="${Y}" stroke-width="1.6"/><text x="150" y="40" font-size="16" font-weight="700" fill="#5ef59a" font-family="system-ui">H</text>` + [[50, 30], [170, 96], [40, 100]].map(([x, y]) => `<path d="M${x} ${y}L${108 + (x - 108) * 0.45} ${60 + (y - 60) * 0.45}" stroke="${R}" stroke-width="1.6"/>`).join(''),
+    dual: () => `<circle cx="64" cy="54" r="26" fill="none" stroke="#fff" stroke-dasharray="3 3" opacity=".7"/><circle cx="146" cy="70" r="26" fill="none" stroke="#fff" stroke-dasharray="3 3" opacity=".7"/>` + tgt(64, 54) + tgt(146, 70),
+    survival: () => `<circle cx="100" cy="60" r="12" fill="none" stroke="${Bl}" stroke-width="2.4"/>` + Array.from({ length: 10 }, (_, i) => { const a = i / 10 * 6.28; return `<path d="M${100 + Math.cos(a) * 58} ${60 + Math.sin(a) * 50}L${100 + Math.cos(a) * 22} ${60 + Math.sin(a) * 19}" stroke="${R}" stroke-width="1.6"/>`; }).join(''),
+    boats: () => `<path d="M30 60h30l6 -4H24z" fill="#9aa3aa"/>` + [[8, 20], [10, 96], [44, 108]].map(([x, y]) => `<path d="M${x} ${y}L${x + 8} ${y + 2}" stroke="#fff" stroke-width="3"/><path d="M${x + 8} ${y + 2}L${40} 58" stroke="${R}" stroke-dasharray="3 3"/>`).join(''),
+    fortress: () => `<path d="M40 110L100 30L160 110Z" fill="#4a4740" opacity=".8"/>` + [[78, 86], [100, 74], [124, 88]].map(([x, y], i) => `<rect x="${x - 5}" y="${y - 4}" width="10" height="8" fill="${i === 1 ? Y : '#111'}" stroke="#b7b2a6"/>`).join(''),
+    boss: () => `<rect x="92" y="44" width="34" height="26" fill="none" stroke="${R}" stroke-width="2.2"/>` + tgt(109, 57, Y) + `<path d="M130 66L170 96" stroke="${R}" stroke-dasharray="3 3" stroke-width="2"/><rect x="166" y="92" width="14" height="7" fill="#2a2d30" stroke="${R}"/>`,
+  };
+  s += (sym[type] || sym.strike)();
+  return artFrame(s, MTYPES[type] ? '#5ef59a' : '#5ef59a', (zone || '').toUpperCase());
+}
+
+/* אייקונים לממשק המשימה */
+const ICO = p => `<svg viewBox="0 0 24 24" class="ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICONS = {
+  th: ICO('<path d="M14 4v10a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/>'), mark: ICO('<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/>'),
+  laser: ICO('<path d="M12 3l8 9-8 9-8-9z"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>'), flare: ICO('<circle cx="12" cy="7" r="2.5" fill="currentColor"/><path d="M12 10c-2 4-5 6-7 10M12 10c2 4 5 6 7 10M12 10v10"/>'),
+  alt: ICO('<path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/>'), orbit: ICO('<path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/><circle cx="12" cy="12" r="2" fill="currentColor"/>'),
+  air: ICO('<path d="M12 2l2 6 7 4v2l-7-2-1 5 3 2v2l-4-1-4 1v-2l3-2-1-5-7 2v-2l7-4z"/>'), swap: ICO('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'),
+  hurry: ICO('<path d="M5 6l6 6-6 6M12 6l6 6-6 6"/>'), obj: ICO('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18h2"/>'),
+};
+
+/* ---------- פתיחה לפי דרגה, יתרונות וחסרונות ---------- */
+Object.entries({ wasp: 0, kite: 0, hawk: 1, fiber: 2, viper: 2, eagle: 3, thunder: 4, shadow: 5, phantom: 6 }).forEach(([k, r]) => DRONES[k].rank = r);
+Object.entries({ grenade: [0, 'חינם, מדויק מגובה נמוך', 'רדיוס קטן, נסחף ברוח'], gun: [0, 'כמעט בלי נזק סביבתי', 'לא פוגע ברכבים ובמבנים'], hmg50: [1, 'הורג בבטחה, פוגע ברכבים קלים', 'כבד, הפיזור גדל באש רציפה'],
+  missile: [0, 'מדויק נגד רכבים, ננעל עם לייזר', 'יקר, זמן מעוף'], loiter: [0, 'ננעלת לבד ורודפת', 'יקרה, נפגעת משיבוש'], blade: [3, 'אפס נזק לסביבה', 'חייב נעילה, יקר מאוד'], swarm: [3, 'ארבע מטרות בבת אחת', 'כבד, לא עובד בשיבוש'],
+  bomb: [2, 'מפילה מבנים, רדיוס גדול', 'מסוכנת לאזרחים ולכוחות'], glide: [3, 'מדויקת מגובה רב, קלה', 'דאייה ארוכה, נסחפת ברוח'], bunker: [3, 'חודרת בטון ומנהרות', 'רדיוס קטן, כבדה'],
+  smoke: [1, 'מסתיר את הכוחות שלנו', 'נסחף ברוח'], illum: [1, 'מאיר בלילה בלי תרמי', 'קצר מועד'], decoyd: [2, 'מושך נ״מ וטילי כתף', '30 שניות בלבד'] }).forEach(([k, [r, pro, con]]) => Object.assign(WEAPONS[k], { rank: r, pro, con }));
+const droneLocked = k => !(S && S.drones[k]) && rankIdx(S ? S.xp : 0) < (DRONES[k].rank || 0);
+const weaponLocked = k => rankIdx(S ? S.xp : 0) < (WEAPONS[k].rank || 0) && !(S && S.ammo[k] > 0);
+const rankName = i => RANKS[Math.min(i, RANKS.length - 1)][1];
 
 /* ---------- שמירה ---------- */
 let S = null;
@@ -1409,7 +1577,7 @@ function kill(e, src) {
   }
   if (!M) return;
   if (src === 'player') {
-    if (e.side === 'civ') { M.stats.civ++; radio(e.k === 'v' ? 'נפגע רכב אזרחי' : 'נפגעו אזרחים', 'warn'); }
+    if (e.side === 'civ') { M.stats.civ++; radio(e.k === 'v' ? 'נפגע רכב אזרחי' : 'נפגעו אזרחים', 'warn'); const cf = M.Df.civFail; if (cf && M.stats.civ >= cf && !M.over) later(0.8, () => endMission(false, `הדרג המדיני עצר את המבצע — ${M.stats.civ} נפגעים אזרחיים`)); else if (cf && M.stats.civ === cf - 1) hq(`עוד פגיעה באזרחים — והמבצע ייעצר!`, 'bad', true); }
     else if (e.side === 'friend') { M.stats.ff++; radio('פגיעה בכוחותינו!', 'bad', true); }
     else if (e.side === 'hostage') radio('חטוף נפגע מהירי שלנו!', 'bad', true);
     else if (e.side === 'enemy') M.stats.kills++;
@@ -1429,7 +1597,7 @@ function kill(e, src) {
 function explode(x, y, Rr, dmg, o) {
   o = o || {}; const src = o.src || 'player', bd = o.bdmg === undefined ? 1 : o.bdmg, lt = o.light === undefined ? 1 : o.light;
   if (o.small) fxPuff(x, y, o.big); else fxExplosion(x, y, Rr, false, o.fx);
-  const ruined = [];
+  const ruined = []; let hitE = false, hitD = false;
   for (const b of WD.bNear(x, y, Rr)) {
     if (b.ruined) continue;
     const inB = x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h, a = dmg * bd * (inB ? 1 : 0.45);
@@ -1440,12 +1608,13 @@ function explode(x, y, Rr, dmg, o) {
     if (!e.alive || e.gone) continue;
     if (e.inside) { const b = e.inside; if (ruined.includes(b) || b.ruined) { kill(e, src); continue; } if (circRect(x, y, Rr, b)) damage(e, dmg * 0.28 * Math.min(1.5, bd), src); continue; }
     const d = dist(x, y, e.x, e.y) - e.r;
-    if (d < Rr) { const f = d <= 0 ? 1 : 1 - d / Rr; let a = dmg * (0.25 + 0.75 * f); if (e.k !== 'p') a *= e.hard ? bd : lt; if (e.bunkerOnly && bd < 1.5) a *= 0.12; damage(e, a, src); }
+    if (d < Rr) { const f = d <= 0 ? 1 : 1 - d / Rr; let a = dmg * (0.25 + 0.75 * f); if (e.k !== 'p') a *= e.hard ? bd : lt; if (e.bunkerOnly && bd < 1.5) a *= 0.12; if (e.side === 'enemy') { if (e.decoy) hitD = true; else hitE = true; } damage(e, a, src); }
     else if (e.k === 'p' && d < Rr * 6 + 20 && !o.small) panic(e, x, y);
     else if (e.k === 'p' && o.small && d < 20 && chance(0.7)) panic(e, x, y);
   }
   if (M && HOOK().onRuin) for (const b of ruined) HOOK().onRuin(b, src);
   if (M && HOOK().onBlast) HOOK().onBlast(x, y, Rr, src);
+  if (M && src === 'player' && !o.small) { M.stats.shots = (M.stats.shots || 0) + 1; if (hitE || ruined.some(b => b.tgt)) M.stats.hits = (M.stats.hits || 0) + 1; if (hitD) M.stats.decoyHits = (M.stats.decoyHits || 0) + 1; enemyReact(x, y); }
 }
 /* פיצוצים: פרופיל לפי סוג הנשק וגודל הפיצוץ */
 const FXP = {
@@ -1741,6 +1910,7 @@ MIS.strike = {
       pts.push({ x: tg.x, y: tg.y }); tg.obj = true; tg.idx = M.targets.length + 1;
       const ir = (38 + M.diff * 12) * (perk('intel') ? 0.7 : 1), a = rnd(TAU), o = rnd(0, ir * 0.75);
       tg.intel = { x: tg.x + Math.cos(a) * o, y: tg.y + Math.sin(a) * o, r: ir };
+      misIntel(tg);
       M.targets.push(tg);
       if (tg.k === 's' && DECOY_ROLES.includes(tg.role) && M.diff >= 1 && chance(0.25 + M.diff * 0.1)) addDecoy(tg, ir);
       if (tg.k === 's' && M.diff >= 1 && chance(0.2 + M.diff * 0.05)) tg.camo = true;
@@ -2183,6 +2353,25 @@ MIS.launch = {
   },
 };
 
+/* ----- קושי: מודיעין שגוי ואויב שמגיב ----- */
+function misIntel(tg) { // לפעמים עיגול המודיעין במקום הלא נכון, והעדכון מגיע רק אחרי זמן
+  if (!chance(M.Df.intelErr || 0)) return;
+  const I = tg.intel, a = rnd(TAU), d = I.r * rnd(1.6, 2.4), good = { x: I.x, y: I.y, r: I.r };
+  tg.intel = { x: clamp(tg.x + Math.cos(a) * d, 60, WORLD - 60), y: clamp(tg.y + Math.sin(a) * d, 60, WORLD - 60), r: I.r }; tg.badIntel = true;
+  later(rnd(50, 80), () => { if (M.over || !tg.alive && tg.k !== 'b' || tg.revealed) return; tg.intel = good; tg.badIntel = false; sop(`עדכון מודיעין: יעד ${tg.idx || ''} נמצא במקום אחר — העיגול הוזז`, 'warn', true); });
+}
+function enemyReact(x, y) { // אחרי פיצוץ: חלק מהחמושים מתפזרים למבנים, וטנדרים חונים נוסעים משם
+  const p = M.Df.react || 0; if (!p || (M.reactT && M.t < M.reactT)) return; M.reactT = M.t + 8;
+  let n = 0;
+  for (const e of ents) {
+    if (!e.alive || e.inside || e.gone || e.side !== 'enemy' || e.ai || e.passive) continue;
+    const d = dist(e.x, e.y, x, y); if (d > 110 || d < 5) continue;
+    if (e.k === 'p' && (e.st === 'post' || e.st === 'idle' || e.st === 'move') && chance(p)) { if (goInside(e, 55, rnd(15, 35), true)) n++; }
+    else if (e.k === 'v' && e.role === 'technical' && e.st === 'park' && chance(p * 0.7)) { const k = farNode(e.x, e.y, 220), r = k >= 0 ? WD.route(WD.nodeNear(e.x, e.y), k) : null; if (r && r.length > 1) { setRoute(e, r); e.st = 'drive'; n++; } }
+  }
+  if (n >= 2 && !M.flags.reactMsg) { M.flags.reactMsg = true; sop('החמושים מתפזרים אחרי הפיצוץ — חלקם נכנסו למבנים', 'warn'); }
+}
+
 /* =====================================================================
    משימות נוספות (שלב 8): דפוסי חיים, הקש בגג, מנהרות, יורה ובורח, הברחה,
    רחפן שהופל, שני רחפנים, הישרדות, סירות נפץ ומתקן תת־קרקעי
@@ -2458,7 +2647,7 @@ MIS.dual = {
     for (const c of [c1, c2]) for (let i = 0; i < 2; i++) {
       let p = null; for (let t = 0; t < 40 && !p; t++) { const q = WD.openSpot(c.x + rnd(-120, 120), c.y + rnd(-120, 120), 20); if (M.targets.every(o => dist(o.x, o.y, q.x, q.y) > 60)) p = q; }
       if (!p) continue; const tg = mkS(pick(kinds), p.x, p.y, { obj: true }); tg.idx = M.targets.length + 1;
-      const ir = 45 + M.diff * 8, a = rnd(TAU), o = rnd(0, ir * 0.7); tg.intel = { x: tg.x + Math.cos(a) * o, y: tg.y + Math.sin(a) * o, r: ir }; M.targets.push(tg);
+      const ir = 45 + M.diff * 8, a = rnd(TAU), o = rnd(0, ir * 0.7); tg.intel = { x: tg.x + Math.cos(a) * o, y: tg.y + Math.sin(a) * o, r: ir }; misIntel(tg); M.targets.push(tg);
       for (let k = Math.round((1 + M.diff * 0.6) * M.Df.en); k > 0; k--) { const q = WD.freeSpot(tg.x + rnd(-14, 14), tg.y + rnd(-14, 14), 5); mkP('enemy', 'rifle', q.x, q.y, { st: 'post' }); }
     }
     placeAA(c1.x, c1.y, 200); placeAA(c2.x, c2.y, 200);
@@ -2482,7 +2671,7 @@ function swapDrone() {
   if (!M || !M.drones || M.over) return;
   M.drones[M.di] = { drone, loadout, selW }; M.di ^= 1; ({ drone, loadout, selW } = M.drones[M.di]);
   cam.x = drone.ocx; cam.y = drone.ocy; cam.slew = null; staticT = 0.35;
-  buildWeapRow(); $('flareN').textContent = drone.flares; $('altBtn').textContent = drone.altHigh ? 'גובה: רב' : 'גובה: נמוך'; $('altBtn').classList.toggle('on', drone.altHigh);
+  buildWeapRow(); $('flareN').textContent = drone.flares; setLbl('altBtn', drone.altHigh ? 'גובה: רב' : 'גובה: נמוך'); $('altBtn').classList.toggle('on', drone.altHigh);
   radio(`עברתם לרחפן ״${drone.D.name}״`, 'good'); SFX.click();
 }
 
@@ -3095,7 +3284,7 @@ function startMission(card, diff, droneId, lo) {
   drone.ocx = f.x; drone.ocy = f.y; drone.x = f.x + Math.cos(drone.ang) * D.orbit; drone.y = f.y + Math.sin(drone.ang) * D.orbit;
   cam.x = f.x; cam.y = f.y; cam.z = cam.zt = 2; cam.slew = null; M.home = { x: f.x, y: f.y };
   M.bda = (M.targets || []).slice(0, 5).map(t => ({ t, name: TNAME[t.role], before: snap(t.k === 'b' ? t.b.x + t.b.w / 2 : t.x, t.k === 'b' ? t.b.y + t.b.h / 2 : t.y) }));
-  showHUD();
+  showHUD(); staticT = 0.9; flashT = 0.2;
   radio(`${ZONES[card.zone].name} — ${card.camp ? `שלב ${card.stage + 1}` : 'מבצע'} ׳${card.name}׳: ${M.intro}`, '', false);
   const aaN = ents.filter(e => e.alive && (e.aa || e.role === 'manpads')).length;
   radio(aaN ? `מודיעין: יש נ״מ באזור (${aaLabel(diff, card.zone)}). שימו לב להתרעות.` : 'אין איום נ״מ על הרחפן במשימה הזו', aaN ? 'warn' : 'good');
@@ -3922,7 +4111,7 @@ function drawHUD(sc) {
       if (!edgeArrow(t.x, t.y, '#ffd166', 'יעד ' + (i + 1))) { brackets(p.x, p.y, q, q, q * 0.4, '#ffd166', 2); tag(unk ? `יעד ${i + 1}?` : `יעד ${i + 1}: ${TNAME[t.role]}`, p.x, p.y - q - 10 * u, '#ffd166', 12); }
       return;
     }
-    if (!edgeArrow(t.intel.x, t.intel.y, '#ffb347', 'יעד ' + (i + 1))) { const p = w2s(t.intel.x, t.intel.y); if (t.intel.r * sc > 40 * u) tag('יעד ' + (i + 1), p.x, p.y - t.intel.r * sc - 8 * u, '#ffb347', 11); else tag('יעד ' + (i + 1), p.x, p.y, '#ffb347', 11); }
+    if (M.Df.assist < 2 ? onScreen(t.intel.x, t.intel.y, 30) : !edgeArrow(t.intel.x, t.intel.y, '#ffb347', 'יעד ' + (i + 1))) { const p = w2s(t.intel.x, t.intel.y); if (t.intel.r * sc > 40 * u) tag('יעד ' + (i + 1), p.x, p.y - t.intel.r * sc - 8 * u, '#ffb347', 11); else tag('יעד ' + (i + 1), p.x, p.y, '#ffb347', 11); }
   });
   for (const b of WD.B) {
     if (!b.label || b.ruined) continue;
@@ -3999,7 +4188,7 @@ function drawHUD(sc) {
     if (lc) { const p = w2s(lc.x, lc.y), q = Math.max(9 * u, lc.r * sc * 1.9); ctx.strokeStyle = '#ff5a4f'; ctx.lineWidth = 1.6 * u; ctx.beginPath(); ctx.moveTo(p.x, p.y - q); ctx.lineTo(p.x + q, p.y); ctx.lineTo(p.x, p.y + q); ctx.lineTo(p.x - q, p.y); ctx.closePath(); ctx.stroke(); tag('נעילה', p.x, p.y - q - 8 * u, '#ff5a4f', 10); }
   }
   /* סחיפה ברוח: איפה הרימון/הפצצה ינחתו בפועל */
-  if (W && !W.auto && !W.track && !(s && canTrack(s.w) && lockCandidate())) {
+  if (M.Df.assist > 0 && W && !W.auto && !W.track && !(s && canTrack(s.w) && lockCandidate())) {
     const d = windDrift({ W, w: s.w, T: W.flight * (drone.altF < 0.85 ? 1.4 : 1) });
     if (Math.hypot(d.x, d.y) * sc > 6 * u) {
       const p = w2s(a.x + d.x, a.y + d.y); ctx.strokeStyle = 'rgba(120,200,255,0.75)'; ctx.lineWidth = 1.2 * u; ctx.setLineDash([3 * u, 3 * u]);
@@ -4075,7 +4264,7 @@ function drawMini() {
   for (const e of ents) if (e.alive && e.tag && !e.gone && !e.inside && e.marked) dot(e.x, e.y, 4.5, '#ffd166');
   if (M.hvt && M.hvt.alive && !M.hvt.gone) dot(M.hvt.x, M.hvt.y, 4, '#ffd166');
   if (M.type === 'recon') { if (M.lock) dot(M.tcar.x, M.tcar.y, 4, '#ffd166'); else if (M.lastSeen) dot(M.lastSeen.x, M.lastSeen.y, 4, '#ffb347'); }
-  for (const e of ents) if (e.alive && e.marked && e.side === 'enemy' && !e.inside && !e.gone && !e.hvt && e.role !== 'target' && !e.neutral) dot(e.x, e.y, 2.2, '#ff5a4f');
+  if (M.Df.assist > 0) for (const e of ents) if (e.alive && e.marked && e.side === 'enemy' && !e.inside && !e.gone && !e.hvt && e.role !== 'target' && !e.neutral) dot(e.x, e.y, 2.2, '#ff5a4f');
   if (M.areaC) { m.strokeStyle = 'rgba(255,180,70,0.8)'; m.lineWidth = 2 * lw; m.beginPath(); m.arc(M.areaC.x, M.areaC.y, M.areaC.r, 0, TAU); m.stroke(); }
   if (M.ship) dot(M.ship.x, M.ship.y, 6, '#5cc2ff');
   if (M.drones) { const o = M.drones[M.di ^ 1]; if (o) { dot(o.drone.x, o.drone.y, 4, '#ffffff'); m.strokeStyle = 'rgba(255,255,255,0.35)'; m.lineWidth = 1.5 * lw; m.beginPath(); m.arc(o.drone.ocx, o.drone.ocy, o.drone.orbit, 0, TAU); m.stroke(); } }
@@ -4139,13 +4328,14 @@ function showMenu() {
   const has = !!loadSave();
   showScreen(`<div class="wrap"><div class="logo">${GAME_NAME}</div>
     <div class="sub">חמ״ל רחפנים — תקיפה · סיוע לכוחות · חילוץ חטופים · סיור ומעקב</div>
+    <div class="art" style="max-width:380px;margin:0 auto 18px;box-shadow:0 10px 30px rgba(0,0,0,.45)">${droneArt(pick(['hawk', 'eagle', 'shadow', 'phantom', 'viper']))}</div>
     <div class="menu">
       ${has ? '<button class="btn pri" onclick="UI.cont()">המשך</button>' : ''}
       <button class="btn ${has ? '' : 'pri'}" onclick="UI.newGame()">משחק חדש</button>
       <button class="btn" onclick="UI.help()">איך משחקים</button>
       <button class="btn" onclick="UI.settings()">הגדרות</button>
     </div>
-    <p class="note" style="text-align:center;margin-top:28px">שם זמני · גרסה ראשונה</p></div>`);
+    <p class="note" style="text-align:center;margin-top:28px">8 אזורים · 18 סוגי משימות · 9 רחפנים</p></div>`);
 }
 UI.cont = () => { auInit(); S = loadSave() || newSave(); for (const r of ZORDER) S.camp[r] = S.camp[r] || 0; S.best = S.best || {}; if (!regionOpen(S.region)) S.region = 'gaza'; ensureBoard(); save(); showBase('missions'); };
 UI.newGame = () => {
@@ -4173,19 +4363,19 @@ function missionsHTML() {
   const reg = S.region, Z = ZONES[reg], C = CAMPAIGN[reg], done = S.camp[reg], st = C.stages;
   const chips = ZORDER.map(r => { const open = regionOpen(r);
     return `<button class="tab ${r === reg ? 'on' : ''}" ${open ? `onclick="UI.region('${r}')"` : ''} style="${open ? '' : 'opacity:.45'}">${open ? '' : '🔒 '}${ZONES[r].name}${open ? ` <small class="note">${S.camp[r]}/5</small>` : ''}</button>`; }).join('');
-  const locked = ZORDER.filter(r => !regionOpen(r)).map(r => `${ZONES[r].name} — נפתח אחרי ${CAMPAIGN[r].need[1]} שלבים ב${ZONES[CAMPAIGN[r].need[0]].name}`);
+  const locked = ZORDER.filter(r => !regionOpen(r) && regionOpen(CAMPAIGN[r].need[0])).map(r => `${ZONES[r].name} — נפתח אחרי ${CAMPAIGN[r].need[1]} שלבים ב${ZONES[CAMPAIGN[r].need[0]].name}`);
   const stages = st.map((x, i) => { const sn = S.stars[starKey(reg, i)] || 0; return i < done ? `<button class="tag g" onclick="UI.briefCamp(${i})" title="משחק חוזר לשיפור הכוכבים">${x.name} <span style="color:var(--gold)">${starsTxt(sn)}</span></button>` : `<span class="tag ${i === done ? 'w' : ''}">${i + 1} ${x.name}</span>`; }).join('');
-  const cc = done < st.length ? (() => { const x = st[done], T = MTYPES[x.type], c = campCard(reg); return `<div class="card click" onclick="UI.briefCamp()" style="border-color:var(--acc2)">
+  const cc = done < st.length ? (() => { const x = st[done], T = MTYPES[x.type], c = campCard(reg); return `<div class="card img click" onclick="UI.briefCamp()" style="border-color:var(--acc2)"><div class="art">${missionArt(x.type, reg, c.seed)}<span class="badge g">מערכה · שלב ${done + 1}/5</span><span class="badge l">${DIFFS[x.diff].name}</span></div><div class="cb">
       <h3><span class="ic">${T.icon}</span>שלב ${done + 1}: ${x.name}</h3>
       <div class="tags"><span class="tag">${T.name}</span><span class="tag">${DIFFS[x.diff].name}</span><span class="tag ${Z.aa >= 1 ? 'w' : ''}">איום נ״מ: ${aaLabel(x.diff, reg)}</span><span class="tag ${c.tod === 'night' ? 'n' : c.tod !== 'day' ? 'w' : ''}">${TOD_TXT[c.tod]}</span>${modTags(c)}</div>
-      <p>${T.desc}</p><div class="row"><span class="note">תגמול מערכה (×${CAMP_MULT})${cardBonus(c) ? ` + ${Math.round(cardBonus(c) * 100)}% תנאים` : ''}</span><span class="price">${fmtMoney(T.base * DIFFS[x.diff].mult * CAMP_MULT)}</span></div></div>`; })()
-    : `<div class="card"><h3>✔ המערכה ב${Z.name} הושלמה</h3><p>אפשר להמשיך במשימות הנוספות למטה.</p></div>`;
+      <p>${T.desc}</p><div class="row"><span class="note">תגמול מערכה (×${CAMP_MULT})${cardBonus(c) ? ` + ${Math.round(cardBonus(c) * 100)}% תנאים` : ''}</span><span class="price">${fmtMoney(T.base * DIFFS[x.diff].mult * CAMP_MULT)}</span></div></div></div>`; })()
+    : `<div class="card img"><div class="art">${missionArt('defend', reg, 99)}<span class="badge g">✔ הושלמה</span></div><div class="cb"><h3>✔ המערכה ב${Z.name} הושלמה</h3><p>אפשר לשחק שוב שלבים לשיפור כוכבים, או להמשיך במשימות הנוספות.</p></div></div>`;
   const N = nemOf(reg), iv = S.intel[reg] || 0, ready = iv >= INTEL_PIECES.length;
-  const board = `<div class="card ${ready ? 'click' : ''}" ${ready ? 'onclick="UI.briefBoss()"' : ''} style="border-color:${ready ? 'var(--bad)' : 'var(--line)'}">
+  const board = `<div class="card img ${ready ? 'click' : ''}" ${ready ? 'onclick="UI.briefBoss()"' : ''} style="border-color:${ready ? 'var(--bad)' : 'var(--line)'}"><div class="art">${missionArt('boss', reg, 31)}<span class="badge ${ready ? 'r' : 'y'}">${ready ? 'זמינה!' : `מודיעין ${iv}/${INTEL_PIECES.length}`}</span>${ready ? '' : `<div class="lockov" style="background:rgba(4,8,6,.45)"><b>☠</b>׳${N.name}׳</div>`}</div><div class="cb">
       <h3><span class="ic" style="color:${ready ? 'var(--bad)' : 'var(--warn)'}">☠</span>הרשת של ׳${N.name}׳ <small class="note">${N.lvl > 1 ? `ברח ${N.esc} פעמים · שמירה ${'▮'.repeat(N.lvl)}` : 'מפקד הרשת באזור'}</small></h3>
       <div class="tags">${INTEL_PIECES.map((x, i) => `<span class="tag ${i < iv ? 'g' : ''}">${i < iv ? '✔ ' + x : '? ' + x}</span>`).join('')}</div>
       <p>${ready ? `<b style="color:var(--bad)">המודיעין הושלם — ׳${N.name}׳ אותר במפקדה. משימת ״ראש הרשת״ זמינה!</b>` : `כל משימה שמושלמת באזור חושפת חלק ברשת (שלושה כוכבים — שניים). כשהלוח מלא, נפתחת משימה נגד ׳${N.name}׳ עצמו. אם תפגשו אותו קודם — חסלו אותו לפני שיברח.`}</p>
-      ${ready ? `<div class="row"><span class="note">${MTYPES.boss.name} · ${DIFFS[Math.min(4, 1 + N.lvl)].name}</span><span class="price">${fmtMoney(MTYPES.boss.base * DIFFS[Math.min(4, 1 + N.lvl)].mult * 2)}+</span></div>` : ''}</div>`;
+      ${ready ? `<div class="row"><span class="note">${MTYPES.boss.name} · ${DIFFS[Math.min(4, 1 + N.lvl)].name}</span><span class="price">${fmtMoney(MTYPES.boss.base * DIFFS[Math.min(4, 1 + N.lvl)].mult * 2)}+</span></div>` : ''}</div></div>`;
   const pl = pressureLvl(), pr = `<div class="row" style="margin:6px 0 2px"><span class="note">לחץ בינלאומי: <b style="color:${pl === 2 ? 'var(--bad)' : pl ? 'var(--warn)' : 'var(--acc)'}">${Math.round(S.pressure || 0)}%</b> — ${pl === 2 ? 'אין אישור לפצצות ולתקיפות מטוס' : pl ? 'אין אישור לתקיפות מטוס' : 'אין הגבלות'}. פגיעה באזרחים מעלה אותו, ומשימות נקיות מורידות.</span></div>
     <div style="height:6px;border-radius:3px;background:#1b2822;overflow:hidden;margin-bottom:6px"><div style="height:100%;width:${Math.round(S.pressure || 0)}%;background:${pl === 2 ? 'var(--bad)' : pl ? 'var(--warn)' : 'var(--acc2)'}"></div></div>`;
   return `<div class="tabs" style="border:0;margin-bottom:6px">${chips}</div>
@@ -4196,37 +4386,23 @@ function missionsHTML() {
   <div class="sec">מערכה: ${Z.name} — שלב ${Math.min(done + 1, st.length)}/${st.length}</div><div class="tags" style="margin-bottom:8px">${stages}</div>
   ${done ? '<p class="note" style="margin:0 0 8px">אפשר לשחק שוב שלב שהושלם (לחיצה עליו) כדי לשפר כוכבים. כל כוכב חדש שווה בונוס.</p>' : ''}
   <div class="grid">${cc}${board}</div>
-  <div class="sec">מצבים מיוחדים</div><div class="grid">${(() => { const d = dailyCard(), done = S.daily && S.daily.date === d.daily, T = MTYPES[d.type];
-    return `<div class="card click" onclick="UI.briefDaily()" style="border-color:var(--gold)"><h3><span class="ic" style="color:var(--gold)">☀</span>מבצע יומי · ${d.name.slice(5)}</h3>
+  <div class="sec">מצבים מיוחדים</div><div class="grid">${(() => { const d = dailyCard(), done = S.daily && S.daily.date === d.daily, T = MTYPES[d.type], lk = S.stats.done < 3;
+    return `<div class="card img ${lk ? '' : 'click'}" ${lk ? '' : 'onclick="UI.briefDaily()"'} style="border-color:var(--gold)"><div class="art">${missionArt(d.type, d.zone, d.seed)}<span class="badge y">☀ יומי</span>${done ? `<span class="badge l g">שיא: ${S.daily.best.toLocaleString('en-US')}</span>` : ''}${lk ? `<div class="lockov"><b>🔒</b>נפתח אחרי 3 משימות מוצלחות (${S.stats.done}/3)</div>` : ''}</div><div class="cb"><h3><span class="ic" style="color:var(--gold)">☀</span>מבצע יומי · ${d.name.slice(5)}</h3>
       <div class="tags"><span class="tag">${ZONES[d.zone].name}</span><span class="tag">${T.name}</span><span class="tag">${DIFFS[d.diff].name}</span>${modTags(d)}</div>
       <p>אותה משימה לכל השחקנים היום. התגמול המלא בפעם הראשונה, ואחר כך אפשר לשחק שוב לשיפור הניקוד.</p>
-      <div class="row"><span class="note">${done ? `הניקוד שלכם היום: <b style="color:var(--gold)">${S.daily.best.toLocaleString('en-US')}</b>` : 'עוד לא שיחקתם היום'}</span><span class="price">${fmtMoney(T.base * DIFFS[d.diff].mult)}+</span></div></div>`; })()}
-    <div class="card click" onclick="UI.briefSurv()"><h3><span class="ic">∞</span>הישרדות ב${Z.name}</h3><p>${MTYPES.survival.desc}</p>
-      <div class="row"><span class="note">שיא: <b style="color:var(--gold)">${(S.best.surv && S.best.surv[reg]) || 0}</b> גלים</span><span class="price">לפי מספר הגלים</span></div></div></div>
+      <div class="row"><span class="note">${done ? `הניקוד שלכם היום: <b style="color:var(--gold)">${S.daily.best.toLocaleString('en-US')}</b>` : 'עוד לא שיחקתם היום'}</span><span class="price">${fmtMoney(T.base * DIFFS[d.diff].mult)}+</span></div></div></div>`; })()}
+    ${(() => { const lk = rankIdx(S.xp) < 2, b = (S.best.surv && S.best.surv[reg]) || 0; return `<div class="card img ${lk ? '' : 'click'}" ${lk ? '' : 'onclick="UI.briefSurv()"'}><div class="art">${missionArt('survival', reg, 5)}<span class="badge">∞ הישרדות</span>${b ? `<span class="badge l y">שיא: ${b} גלים</span>` : ''}${lk ? `<div class="lockov"><b>🔒</b>נפתח בדרגה ״${rankName(2)}״</div>` : ''}</div><div class="cb"><h3><span class="ic">∞</span>הישרדות ב${Z.name}</h3><p>${MTYPES.survival.desc}</p>
+      <div class="row"><span class="note">שיא: <b style="color:var(--gold)">${b}</b> גלים</span><span class="price">לפי מספר הגלים</span></div></div></div>`; })()}</div>
   <div class="row" style="margin-top:16px;flex-wrap:wrap"><div class="sec" style="margin:0">משימות נוספות ב${Z.name} — אתם בוחרים את הקושי</div><button class="btn sm" onclick="UI.reroll()">רענון משימות</button></div>
   <div class="grid" style="margin-top:8px">${S.boards[reg].map((c, i) => {
     const T = MTYPES[c.type];
-    return `<div class="card click" onclick="UI.brief(${i})"><h3><span class="ic">${T.icon}</span>${T.name}</h3>
+    return `<div class="card img click" onclick="UI.brief(${i})"><div class="art">${missionArt(c.type, c.zone, c.seed)}<span class="badge">${T.icon} ${T.name}</span>${c.mods && c.mods.length ? `<span class="badge l y">${c.mods.map(k => MODS[k].icon).join(' ')}</span>` : ''}</div><div class="cb"><h3><span class="ic">${T.icon}</span>${T.name}</h3>
       <div class="tags"><span class="tag">מבצע ׳${esc(c.name)}׳</span><span class="tag ${c.tod === 'night' ? 'n' : c.tod !== 'day' ? 'w' : ''}">${TOD_TXT[c.tod]}</span>${modTags(c)}</div>
       <p>${T.desc}</p>
-      <div class="row"><span class="note">תגמול${cardBonus(c) ? ` (+${Math.round(cardBonus(c) * 100)}% תנאים)` : ''}</span><span class="price">${fmtMoney(T.base * (1 + cardBonus(c)))} – ${fmtMoney(T.base * 5 * (1 + cardBonus(c)))}</span></div></div>`;
+      <div class="row"><span class="note">תגמול${cardBonus(c) ? ` (+${Math.round(cardBonus(c) * 100)}% תנאים)` : ''} · ${(S.stats.types[c.type] || 0) ? `הושלם ${S.stats.types[c.type]}×` : 'סוג חדש!'}</span><span class="price">${fmtMoney(T.base * (1 + cardBonus(c)))} – ${fmtMoney(T.base * 5 * (1 + cardBonus(c)))}</span></div></div></div>`;
   }).join('')}</div>`;
 }
 UI.region = r => { if (!regionOpen(r)) return; S.region = r; ensureBoard(r); save(); SFX.click(); showBase('missions'); };
-function hangarHTML() {
-  const dr = DORDER.filter(k => S.drones[k]).map(k => {
-    const D = DRONES[k];
-    return `<div class="card"><h3><span class="ic">✈</span>${D.name} <small class="note">${D.type}</small></h3><p>${D.desc}</p>
-      <div class="stat"><div><span>מטען:</span> ${payOf(k)} ק״ג</div><div><span>עמידות:</span> ${Math.round(D.hp * upv('armor'))}</div><div><span>טווח חיישן:</span> ${D.sensor} מ׳</div><div><span>מהירות:</span> ${D.speed}</div>
-      <div><span>שיקום אחרי הפלה:</span> ${fmtMoney(D.repair * upv('crew') * (perk('repair') ? 0.7 : 1))}</div>${D.stealth < 1 ? '<div><span>חמקנות:</span> גבוהה</div>' : ''}</div></div>`;
-  }).join('');
-  const am = WORDER.map(k => { const W = WEAPONS[k]; return `<div class="slotRow"><div class="nm">${W.name}<small>${W.desc}</small></div><b>${W.free ? '∞' : S.ammo[k] || 0}</b></div>`; }).join('');
-  const ups = UPGRADES.map(u => `<div class="slotRow"><div class="nm">${u.name}</div><span class="note">${u.show(upv(u.id))}</span></div>`).join('');
-  return `<div class="sec">הרחפנים שלך</div><div class="grid">${dr}</div>
-    <div class="sec">מלאי תחמושת</div><div class="card">${am}<div class="slotRow"><div class="nm">תקיפת מטוס<small>פצצה כבדה ממטוס קרב, 7 שניות אחרי הקריאה</small></div><b>${S.air}</b></div></div>
-    <div class="sec">מערכות מותקנות</div><div class="card">${ups}</div>
-    <p class="note">דרגה, יכולות, הישגים וסטטיסטיקה — בלשונית ״טייס״.</p>`;
-}
 function pilotHTML() {
   const i = rankIdx(S.xp), cur = RANKS[i][0], nx = RANKS[i + 1], pts = perkPts();
   const bar = nx ? (S.xp - cur) / (nx[0] - cur) : 1;
@@ -4249,39 +4425,74 @@ function pilotHTML() {
       <div class="sec" style="margin-top:6px">הצלחות לפי סוג</div><div class="stat">${types}</div></div>`;
 }
 UI.perk = id => { const p = PERKS.find(x => x.id === id); if (perkPts() <= 0 || perk(id) >= p.max) return; S.perks[id] = perk(id) + 1; SFX.buy(); save(); toast(`${p.name}: רמה ${S.perks[id]}`); showBase('pilot'); };
+/* ---------- האנגר: הרחפן הנבחר, הצי, מחסן החימוש והמערכות ---------- */
+const DMAX = { pay: 110, hp: 220, sensor: 760, speed: 62 };
+function droneStats(k) {
+  const D = DRONES[k], bar = (l, v, m, t) => `<div class="sbar"><span>${l}</span><i><b style="width:${Math.round(clamp(v / m, 0.04, 1) * 100)}%"></b></i><span>${t}</span></div>`;
+  return `<div class="sbars">${bar('מטען', payOf(k), DMAX.pay, payOf(k) + ' ק״ג')}${bar('עמידות', D.hp * upv('armor'), DMAX.hp * 1.5, Math.round(D.hp * upv('armor')))}${bar('חיישן', D.sensor, DMAX.sensor, D.sensor + ' מ׳')}${bar('מהירות', D.speed, DMAX.speed, D.speed)}${bar('חמקנות', 1.3 - (D.stealth || 1), 0.9, D.stealth < 0.7 ? 'גבוהה' : D.stealth < 1 ? 'בינונית' : 'נמוכה')}</div>`;
+}
+const clsName = c => ['', 'רימונים, משוטטות ומקלע', 'גם טילים ומקלע כבד', 'גם פצצות'][c];
+function fleetCard(k, sel, act) {
+  const D = DRONES[k], own = !!S.drones[k], lk = droneLocked(k);
+  return `<button class="fc ${k === sel ? 'on' : ''} ${lk ? 'lk' : ''}" ${lk ? '' : `onclick="${act}('${k}')"`} aria-label="${D.name}"><div class="art">${droneArt(k)}${lk ? `<div class="lockov"><b>🔒</b>נפתח בדרגה<br>${rankName(D.rank)}</div>` : !own ? `<span class="badge y">${fmtMoney(priceOf(D.price))}</span>` : ''}</div>
+    <div class="nm">${D.name}<small>${own ? 'בצי' : lk ? 'נעול' : 'בחנות'}</small></div></button>`;
+}
+let HSEL = null;
+function hangarHTML() {
+  const sel = HSEL && DRONES[HSEL] ? HSEL : S.drones[S.lastDrone] ? S.lastDrone : 'wasp', D = DRONES[sel], own = !!S.drones[sel], lk = droneLocked(sel);
+  const hero = `<div class="hero"><div class="art">${droneArt(sel)}</div><div style="display:flex;flex-direction:column;gap:6px">
+      <div class="kicker">${DRONE_CODE[sel]}</div><h2>${D.name} <small class="note">${D.type}</small></h2><p class="note" style="font-size:13.5px;color:#c4d2c8;margin:0">${D.desc}</p>
+      ${droneStats(sel)}
+      <div class="tags"><span class="tag g">${clsName(D.cls)}</span>${D.autoFlare ? '<span class="tag g">נוריות אוטומטיות</span>' : ''}${D.fiber ? '<span class="tag g">חסין לשיבוש · כבל 650 מ׳</span>' : ''}<span class="tag">שיקום: ${fmtMoney(D.repair * upv('crew') * (perk('repair') ? 0.7 : 1))}</span></div>
+      <div style="display:flex;gap:8px;margin-top:4px">${own ? (S.lastDrone === sel ? '<span class="tag g" style="padding:8px 12px">✔ נבחר לטיסה הבאה</span>' : `<button class="btn pri sm" onclick="UI.pickDrone('${sel}')">בחירה לטיסה הבאה</button>`)
+        : lk ? `<span class="tag w" style="padding:8px 12px">🔒 נפתח בדרגה ״${rankName(D.rank)}״</span>` : `<button class="btn pri sm" ${S.money < priceOf(D.price) ? 'disabled' : ''} onclick="UI.buyDrone('${sel}','hangar')">קנייה · ${fmtMoney(priceOf(D.price))}</button>`}</div></div></div>`;
+  const fleet = DORDER.map(k => fleetCard(k, sel, 'UI.hsel')).join('');
+  const am = WORDER.map(k => { const W = WEAPONS[k], n = W.free ? '∞' : S.ammo[k] || 0, lkW = weaponLocked(k);
+    return `<div class="card img"><div class="art">${weaponArt(k)}${lkW ? `<div class="lockov"><b>🔒</b>נפתח בדרגה ${rankName(W.rank)}</div>` : `<span class="badge l ${n ? 'y' : ''}">במלאי: ${n}</span>`}</div><div class="cb"><h3 style="font-size:14.5px">${W.name}</h3>
+      <div class="pc"><div class="pro">＋ ${W.pro}</div><div class="con">－ ${W.con}</div></div></div></div>`; }).join('')
+    + `<div class="card img"><div class="art">${weaponArt('air')}<span class="badge l ${S.air ? 'y' : ''}">במלאי: ${S.air}</span></div><div class="cb"><h3 style="font-size:14.5px">תקיפת מטוס</h3><div class="pc"><div class="pro">＋ הרס גדול מאוד</div><div class="con">－ 7 שניות המתנה, אסורה בלחץ גבוה</div></div></div></div>`;
+  const ups = UPGRADES.map(u => { const lv = S.up[u.id] || 0, mx = u.levels.length - 1;
+    return `<div class="card img"><div class="art">${upgradeArt(u.id)}<span class="badge l ${lv ? 'g' : ''}">${u.show(upv(u.id))}</span></div><div class="cb"><h3 style="font-size:14px">${u.name}</h3><div class="lvl">${Array.from({ length: mx }, (_, i) => `<i class="${i < lv ? 'f' : ''}"></i>`).join('')}</div></div></div>`; }).join('');
+  return `${hero}<div class="sec">הצי — הקישו על רחפן כדי לראות אותו</div><div class="fleet">${fleet}</div>
+    <div class="sec">מחסן חימוש</div><div class="grid wgrid">${am}</div>
+    <div class="sec">מערכות מותקנות <small class="note">(שדרוגים — בלשונית ״חנות״)</small></div><div class="grid ugrid">${ups}</div>`;
+}
+UI.hsel = k => { HSEL = k; SFX.click(); showBase('hangar'); };
+UI.pickDrone = k => { if (!S.drones[k]) return; S.lastDrone = k; save(); SFX.buy(); toast(`״${DRONES[k].name}״ ייצא למשימה הבאה`); showBase('hangar'); };
 function shopHTML() {
-  const m = S.money, cls = maxOwnedCls();
+  const m = S.money, cls = maxOwnedCls(), ri = rankIdx(S.xp);
   const drones = DORDER.filter(k => !S.drones[k]).map(k => {
-    const D = DRONES[k];
-    return `<div class="card"><h3><span class="ic">✈</span>${D.name} <small class="note">${D.type}</small></h3><p>${D.desc}</p>
-      <div class="tags"><span class="tag">מטען ${D.pay} ק״ג</span><span class="tag">עמידות ${D.hp}</span><span class="tag">חיישן ${D.sensor} מ׳</span>${D.cls >= 2 ? '<span class="tag g">טילים ומקלע</span>' : ''}${D.cls >= 3 ? '<span class="tag g">פצצות</span>' : ''}${D.stealth < 1 ? '<span class="tag g">חמקן</span>' : ''}</div>
-      <div class="row"><span class="price">${fmtMoney(priceOf(D.price))}</span><button class="btn sm pri" ${m < priceOf(D.price) ? 'disabled' : ''} onclick="UI.buyDrone('${k}')">קנייה</button></div></div>`;
+    const D = DRONES[k], lk = droneLocked(k), pr = priceOf(D.price);
+    return `<div class="card img"><div class="art">${droneArt(k)}${lk ? `<div class="lockov"><b>🔒</b>נפתח בדרגה ״${rankName(D.rank)}״</div>` : ''}</div><div class="cb"><h3>${D.name} <small class="note">${D.type}</small></h3><p>${D.desc}</p>
+      ${droneStats(k)}
+      <div class="row"><span class="price">${fmtMoney(pr)}</span>${lk ? `<span class="tag w">דרגה ${D.rank + 1}</span>` : `<button class="btn sm pri" ${m < pr ? 'disabled' : ''} onclick="UI.buyDrone('${k}')">קנייה</button>`}</div></div></div>`;
   }).join('') || '<p class="note">יש לכם את כל הרחפנים.</p>';
   const clsTxt = ['', 'כל רחפן', 'מ״בז״ ומעלה', 'מ״עיט״ ומעלה'];
   const ammo = WORDER.filter(k => !WEAPONS[k].free).map(k => {
-    const W = WEAPONS[k];
-    return `<div class="card"><h3>${W.name}</h3><p>${W.desc}</p>
-      <div class="tags"><span class="tag">במלאי: ${S.ammo[k] || 0}</span><span class="tag ${cls < W.cls ? 'w' : ''}">${clsTxt[W.cls]}</span></div>
-      <div class="row"><span class="price">${fmtMoney(priceOf(W.price))} ל־${W.pack}</span><button class="btn sm pri" ${m < priceOf(W.price) ? 'disabled' : ''} onclick="UI.buyAmmo('${k}')">קנייה</button></div></div>`;
-  }).join('') + `<div class="card"><h3>תקיפת מטוס</h3><p>מטוס קרב מטיל פצצה כבדה על נקודת הכוונת, 7 שניות אחרי הקריאה. הרס גדול — היזהרו מכוחות קרובים.</p>
-      <div class="tags"><span class="tag">במלאי: ${S.air}</span><span class="tag">כל רחפן</span></div>
-      <div class="row"><span class="price">${fmtMoney(priceOf(AIRSTRIKE_PRICE))}</span><button class="btn sm pri" ${m < priceOf(AIRSTRIKE_PRICE) ? 'disabled' : ''} onclick="UI.buyAir()">קנייה</button></div></div>`;
+    const W = WEAPONS[k], lk = ri < (W.rank || 0), pr = priceOf(W.price);
+    return `<div class="card img"><div class="art">${weaponArt(k)}<span class="badge l ${S.ammo[k] ? 'y' : ''}">במלאי: ${S.ammo[k] || 0}</span>${lk ? `<div class="lockov"><b>🔒</b>נפתח בדרגה ״${rankName(W.rank)}״</div>` : ''}</div><div class="cb"><h3>${W.name}</h3><p>${W.desc}</p>
+      <div class="pc"><div class="pro">＋ ${W.pro}</div><div class="con">－ ${W.con}</div></div>
+      <div class="tags"><span class="tag ${cls < W.cls ? 'w' : ''}">${clsTxt[W.cls]}</span><span class="tag">${kgTxt(W.wt * W.step)} ק״ג${W.step > 1 ? ` ל־${W.step}` : ''}</span></div>
+      <div class="row"><span class="price">${fmtMoney(pr)} ל־${W.pack}</span>${lk ? `<span class="tag w">דרגה ${W.rank + 1}</span>` : `<button class="btn sm pri" ${m < pr ? 'disabled' : ''} onclick="UI.buyAmmo('${k}')">קנייה</button>`}</div></div></div>`;
+  }).join('') + `<div class="card img"><div class="art">${weaponArt('air')}<span class="badge l ${S.air ? 'y' : ''}">במלאי: ${S.air}</span></div><div class="cb"><h3>תקיפת מטוס</h3><p>מטוס קרב מטיל פצצה כבדה על נקודת הכוונת, 7 שניות אחרי הקריאה. הרס גדול — היזהרו מכוחות קרובים.</p>
+      <div class="row"><span class="price">${fmtMoney(priceOf(AIRSTRIKE_PRICE))}</span><button class="btn sm pri" ${m < priceOf(AIRSTRIKE_PRICE) ? 'disabled' : ''} onclick="UI.buyAir()">קנייה</button></div></div></div>`;
   const upCard = u => {
-    const lv = S.up[u.id] || 0, nx = u.levels[lv + 1];
-    return `<div class="card"><h3>${u.name}</h3><p>${u.desc}</p>
+    const lv = S.up[u.id] || 0, nx = u.levels[lv + 1], lk = ri < (u.rank || 0);
+    return `<div class="card img"><div class="art">${upgradeArt(u.id)}${lk ? `<div class="lockov"><b>🔒</b>נפתח בדרגה ״${rankName(u.rank)}״</div>` : ''}</div><div class="cb"><h3>${u.name}</h3><p>${u.desc}</p>
       <div class="row"><div class="lvl">${u.levels.slice(1).map((_, i) => `<i class="${i < lv ? 'f' : ''}"></i>`).join('')}</div><span class="note">${u.show(upv(u.id))}${nx ? ' ← ' + u.show(nx.v) : ''}</span></div>
-      <div class="row">${nx ? `<span class="price">${fmtMoney(priceOf(nx.price))}</span><button class="btn sm pri" ${m < priceOf(nx.price) ? 'disabled' : ''} onclick="UI.buyUp('${u.id}')">${lv ? 'שדרוג' : 'קנייה'}</button>` : '<span class="tag g">רמה מרבית</span>'}</div></div>`;
+      <div class="row">${nx ? `<span class="price">${fmtMoney(priceOf(nx.price))}</span>${lk ? '<span class="tag w">נעול</span>' : `<button class="btn sm pri" ${m < priceOf(nx.price) ? 'disabled' : ''} onclick="UI.buyUp('${u.id}')">${lv ? 'שדרוג' : 'קנייה'}</button>`}` : '<span class="tag g">רמה מרבית</span>'}</div></div></div>`;
   };
-  return `${perk('haggle') ? `<p class="note" style="color:var(--acc)">קשרים ברכש: ${perk('haggle') * 10}% הנחה על הכול</p>` : ''}<div class="sec">רחפנים</div><div class="grid">${drones}</div>
-    <div class="sec">נשק ותחמושת</div><div class="grid">${ammo}</div>
-    <div class="sec">חיישנים ומצלמות</div><div class="grid">${UPGRADES.filter(u => u.cat === 'sensor').map(upCard).join('')}</div>
-    <div class="sec">תמיכה ועמידות</div><div class="grid">${UPGRADES.filter(u => u.cat === 'support').map(upCard).join('')}</div>`;
+  return `${perk('haggle') ? `<p class="note" style="color:var(--acc)">קשרים ברכש: ${perk('haggle') * 10}% הנחה על הכול</p>` : ''}<p class="note">רחפנים, חימוש וחיישנים מתקדמים נפתחים לפי דרגה. הדרגה שלכם: <b style="color:var(--gold)">${rankOf(S.xp)}</b>.</p>
+    <div class="sec">רחפנים</div><div class="grid">${drones}</div>
+    <div class="sec">נשק ותחמושת</div><div class="grid wgrid">${ammo}</div>
+    <div class="sec">חיישנים ומצלמות</div><div class="grid ugrid">${UPGRADES.filter(u => u.cat === 'sensor').map(upCard).join('')}</div>
+    <div class="sec">תמיכה ועמידות</div><div class="grid ugrid">${UPGRADES.filter(u => u.cat === 'support').map(upCard).join('')}</div>`;
 }
 function pay(price) { price = priceOf(price); if (S.money < price) return false; S.money -= price; SFX.buy(); save(); return true; }
-UI.buyDrone = k => { if (pay(DRONES[k].price)) { S.drones[k] = 1; toast(`נקנה: ${DRONES[k].name}`); showBase('shop'); } };
-UI.buyAmmo = k => { const W = WEAPONS[k]; if (pay(W.price)) { S.ammo[k] = (S.ammo[k] || 0) + W.pack; toast(`נקנו ${W.pack} × ${W.name}`); showBase('shop'); } };
+UI.buyDrone = (k, back) => { if (droneLocked(k)) return; if (pay(DRONES[k].price)) { S.drones[k] = 1; toast(`נקנה: ${DRONES[k].name}`); showBase(back || 'shop'); } };
+UI.buyAmmo = k => { const W = WEAPONS[k]; if (rankIdx(S.xp) < (W.rank || 0)) return; if (pay(W.price)) { S.ammo[k] = (S.ammo[k] || 0) + W.pack; toast(`נקנו ${W.pack} × ${W.name}`); showBase('shop'); } };
 UI.buyAir = () => { if (pay(AIRSTRIKE_PRICE)) { S.air++; toast('נקנתה תקיפת מטוס'); showBase('shop'); } };
-UI.buyUp = id => { const u = UPGRADES.find(x => x.id === id), lv = S.up[id] || 0, nx = u.levels[lv + 1]; if (nx && pay(nx.price)) { S.up[id] = lv + 1; toast(`${u.name}: ${u.show(nx.v)}`); showBase('shop'); } };
+UI.buyUp = id => { const u = UPGRADES.find(x => x.id === id), lv = S.up[id] || 0, nx = u.levels[lv + 1]; if (rankIdx(S.xp) < (u.rank || 0)) return; if (nx && pay(nx.price)) { S.up[id] = lv + 1; toast(`${u.name}: ${u.show(nx.v)}`); showBase('shop'); } };
 UI.reroll = () => { S.boards[S.region] = null; ensureBoard(); save(); SFX.click(); showBase('missions'); };
 
 /* ---------- תדריך ---------- */
@@ -4320,10 +4531,10 @@ function renderBrief(keep) {
   const { card, diff } = BR, T = MTYPES[card.type], Df = DIFFS[diff], D = Object.assign({}, DRONES[BR.drone], { pay: payOf(BR.drone) }), used = loadKg(BR.load), night = card.tod === 'night';
   for (const k of Object.keys(BR.load)) if (!compatible(BR.drone, card).includes(k)) delete BR.load[k];
   const diffs = BR.camp || BR.fixed ? `<button class="diff on" style="grid-column:span 5">${Df.name} — ${card.daily ? 'קבוע במבצע היומי' : BR.fixed ? `קבוע לפי הניסיון של ׳${nemOf(card.zone).name}׳` : 'קבוע בשלב מערכה'}</button>` : DIFFS.map((d, i) => `<button class="diff ${i === diff ? 'on' : ''}" onclick="UI.setDiff(${i})">${d.name}</button>`).join('');
-  const drones = DORDER.filter(k => S.drones[k]).map(k => { const d = DRONES[k]; return `<button class="dopt ${k === BR.drone ? 'on' : ''}" onclick="UI.setDrone('${k}')"><span><b>${d.name}</b> <small>${d.type}</small></span><small>מטען ${d.pay} ק״ג · עמידות ${Math.round(d.hp * upv('armor'))}</small></button>`; }).join('');
+  const drones = DORDER.filter(k => S.drones[k]).map(k => fleetCard(k, BR.drone, 'UI.setDrone')).join('');
   const rows = compatible(BR.drone, card).map(k => {
     const W = WEAPONS[k], n = BR.load[k] || 0, st = stockOf(k), can = maxAdd(k) >= W.step;
-    return `<div class="slotRow"><div class="nm">${W.name}<small>${W.free ? 'ללא הגבלה במלאי' : 'במלאי: ' + st} · ${W.step > 1 ? `${kgTxt(W.wt * W.step)} ק״ג ל־${W.step} כדורים` : `${kgTxt(W.wt)} ק״ג ליחידה`}</small></div>
+    return `<div class="slotRow wr"><span class="wico">${weaponMini(k)}</span><div class="nm">${W.name}<small>${W.free ? 'ללא הגבלה במלאי' : 'במלאי: ' + st} · ${W.step > 1 ? `${kgTxt(W.wt * W.step)} ק״ג ל־${W.step} כדורים` : `${kgTxt(W.wt)} ק״ג ליחידה`}</small></div>
       <div class="step"><button onclick="UI.load('${k}',-1)" ${n <= 0 ? 'disabled' : ''}>−</button><b style="min-width:30px">${n}</b><button onclick="UI.load('${k}',1)" ${can ? '' : 'disabled'}>+</button><button onclick="UI.load('${k}',99)" ${can ? '' : 'disabled'} style="width:auto;padding:0 8px;font-size:12px">מקס</button></div>
       <span class="note" style="min-width:52px;text-align:left">${kgTxt(n * W.wt)} ק״ג</span></div>`;
   }).join('');
@@ -4331,7 +4542,7 @@ function renderBrief(keep) {
   const cb = cardBonus(card), best = card.camp ? S.stars[starKey(card.zone, card.stage)] || 0 : 0;
   const conds = (card.mods || []).map(k => `<div class="slotRow"><div class="nm"><b style="color:var(--warn)">${MODS[k].icon} ${MODS[k].name}</b><small>${MODS[k].desc}</small></div><span class="price">+${Math.round(MODS[k].bonus * 100)}%</span></div>`).join('')
     + (night ? `<div class="slotRow"><div class="nm"><b style="color:#a9b8ff">☾ לילה</b><small>חושך — המצלמה התרמית חיונית. טילי כתף מתקשים לאתר את הרחפן.</small></div><span class="price">+${Math.round(NIGHT_BONUS * 100)}%</span></div>` : '');
-  showModal(`<button class="x" onclick="hideModal()" aria-label="סגירה">✕</button><h2>${T.icon} ${T.name} — ${card.camp ? `שלב ${card.stage + 1}: ` : 'מבצע '}׳${esc(card.name)}׳</h2>
+  showModal(`<button class="x" onclick="hideModal()" aria-label="סגירה">✕</button><div class="art" style="margin:0 0 10px">${missionArt(card.type, card.zone, card.seed)}<span class="badge">${T.icon} ${T.name}</span><span class="badge l ${diff >= 3 ? 'r' : diff >= 2 ? 'y' : 'g'}">${Df.name}</span></div><h2>${T.icon} ${T.name} — ${card.camp ? `שלב ${card.stage + 1}: ` : 'מבצע '}׳${esc(card.name)}׳</h2>
     <div class="tags" style="margin:6px 0 10px"><span class="tag">${ZONES[card.zone].name} · ${ZONES[card.zone].desc}</span><span class="tag ${night ? 'n' : card.tod !== 'day' ? 'w' : ''}">${TOD_TXT[card.tod]}</span>${card.replay ? `<span class="tag g">משחק חוזר · שיא: ${starsTxt(best)}</span>` : ''}</div>
     <p class="note" style="font-size:14px;color:#c4d2c8">${T.desc}</p>
     ${ZONES[card.zone].strict ? '<p class="note" style="color:var(--warn)">כללי פתיחה באש מחמירים: פגיעה באזרחים עולה פי שניים בתגמול ובלחץ הבינלאומי.</p>' : ''}
@@ -4339,19 +4550,20 @@ function renderBrief(keep) {
     <div class="sec">כוכבים</div><div class="card" style="padding:8px 12px;gap:3px;font-size:13.5px"><div>★ השלמת המשימה</div><div>★ בלי פגיעה באזרחים ובכוחותינו</div><div>★ אתגר: ${CHALLENGES[card.ch || 'nodmg'].text}</div></div>
     <p class="note">ניסיון לדרגה הבאה, ובמשימות מערכה — בונוס על כל כוכב חדש.${restricted(card) ? ` <b style="color:var(--warn)">${(card.mods || []).includes('restrict') ? 'אזור רגיש' : 'לחץ בינלאומי חמור'}: פצצות ותקיפות מטוס לא זמינות.</b>` : pressureLvl() ? ' <b style="color:var(--warn)">לחץ בינלאומי: תקיפות מטוס לא זמינות.</b>' : ''}</p>
     <div class="sec">רמת קושי</div><div class="diffs">${diffs}</div>
+    ${diffFeatures(diff).length ? `<div class="tips" style="margin-top:8px">${diffFeatures(diff).map(t => `<div>${t}</div>`).join('')}</div>` : '<p class="note" style="margin:6px 0 0">קושי נוח: מודיעין מדויק וכל העזרים פעילים.</p>'}
     <div class="stat"><div><span>תגמול:</span> <b class="price">${fmtMoney(T.base * Df.mult * (card.camp && !card.replay ? CAMP_MULT : 1))}</b> + ${cb ? `${Math.round(cb * 100)}% תנאים + ` : ''}בונוסים</div><div><span>כוח אויב:</span> ${Df.force}</div><div><span>נ״מ:</span> ${aaLabel(diff, card.zone)}</div><div><span>זמן:</span> ${diff <= 1 ? 'נדיב' : diff <= 2 ? 'רגיל' : 'לחוץ'}</div></div>
     ${night && !upv('thermal') ? '<p class="note" style="color:var(--warn)">משימת לילה — בלי מצלמה תרמית כמעט לא רואים.</p>' : ''}
     ${Df.aa * ZONES[card.zone].aa >= 1.5 ? '<p class="note" style="color:var(--warn)">ייתכנו טילי כתף באזור — כשמופיעה התרעה, לוחצים על ״נוריות״.</p>' : ''}
     <p class="note">רמת הנ״מ תלויה באזור: בעזה לאויב כמעט אין אמצעים, בלבנון הרבה, ובתימן ובאיראן בינוני.</p>
-    <div class="sec">רחפן</div><div class="dlist">${drones}</div>
+    <div class="sec">רחפן — ${D.name} <small class="note">${D.type}</small></div><div class="dthumbs">${drones}</div>
     <div class="sec">חימוש — משקל ${kgTxt(used)}/${D.pay} ק״ג</div>
     <div style="height:8px;border-radius:4px;background:#1b2822;overflow:hidden;margin-bottom:6px"><div style="height:100%;width:${Math.min(100, used / D.pay * 100)}%;background:${used / D.pay > 0.9 ? 'var(--warn)' : 'var(--acc2)'}"></div></div>${rows}
     ${missing.length ? `<p class="note">לא נתמך ב״${D.name}״: ${missing.join(', ')}</p>` : ''}
     <p class="note">תחמושת שלא תנוצל תחזור למלאי. נוריות: ${upv('flares') + perk('flares')} · תקיפות מטוס במלאי: ${restricted(card) || pressureLvl() ? 'אסורות במשימה' : S.air}</p>
     <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" style="flex:1" ${used < 1 ? 'disabled' : ''} onclick="UI.launch()">המראה ▶</button><button class="btn" onclick="hideModal()">ביטול</button></div>`, keep);
 }
-UI.briefDaily = () => { auInit(); const card = dailyCard(), did = S.drones[S.lastDrone] ? S.lastDrone : 'wasp'; BR = { fixed: true, card, diff: card.diff, drone: did, load: defaultLoad(did, card) }; renderBrief(false); };
-UI.briefSurv = () => { auInit(); const card = newCard('survival', S.region); card.tod = 'day'; const did = S.drones[S.lastDrone] ? S.lastDrone : 'wasp'; BR = { surv: true, card, diff: S.lastDiff.survival || 1, drone: did, load: defaultLoad(did, card) }; renderBrief(false); };
+UI.briefDaily = () => { auInit(); if (S.stats.done < 3) return; const card = dailyCard(), did = S.drones[S.lastDrone] ? S.lastDrone : 'wasp'; BR = { fixed: true, card, diff: card.diff, drone: did, load: defaultLoad(did, card) }; renderBrief(false); };
+UI.briefSurv = () => { auInit(); if (rankIdx(S.xp) < 2) return; const card = newCard('survival', S.region); card.tod = 'day'; const did = S.drones[S.lastDrone] ? S.lastDrone : 'wasp'; BR = { surv: true, card, diff: S.lastDiff.survival || 1, drone: did, load: defaultLoad(did, card) }; renderBrief(false); };
 UI.briefBoss = () => {
   auInit(); if ((S.intel[S.region] || 0) < INTEL_PIECES.length) return;
   const card = bossCard(S.region), did = S.drones[S.lastDrone] ? S.lastDrone : 'wasp';
@@ -4374,6 +4586,30 @@ UI.launch = () => {
 
 /* ---------- סיכום משימה ---------- */
 const STAR_BONUS = 250;
+/* דירוג ביצועים: ציון 0–100, אות, ופירוט טעויות והזדמנויות */
+function perfGrade(r) {
+  const st = M.stats, acc = st.shots ? st.hits / st.shots : 1, opt = M.objs.filter(o => o.opt && !o.hidden), optD = opt.filter(o => o.done).length;
+  let sc;
+  if (M.win) { sc = 34 + r.sn * 11 + Math.round(acc * 14) + (M.dmgTaken ? 0 : 8) + (opt.length ? Math.round(optD / opt.length * 12) : 6); if (M.total < 5000 && !M.holdWin) sc += Math.round(clamp(M.timeLeft / M.total, 0, 0.5) * 16); else sc += 8; }
+  else sc = Math.min(32, r.sn * 6 + Math.round(acc * 12) + (M.t > 60 ? 6 : 0));
+  sc = clamp(Math.round(sc - st.civ * 8 - st.ff * 10 - (st.decoyHits || 0) * 3), 0, 100);
+  const g = sc >= 92 ? 'S' : sc >= 80 ? 'A' : sc >= 64 ? 'B' : sc >= 45 ? 'C' : 'D';
+  const bad = [], good = [], miss = (st.shots || 0) - (st.hits || 0);
+  if (st.civ) bad.push(`פגעתם ב־${st.civ} אזרחים. ליד אזרחים — מקלע או טיל ״להבים״, ושימו לב לאזהרה ״קרוב ל…״.`);
+  if (st.ff) bad.push(`ירי על כוחותינו (${st.ff}). לפני ירי כבד, בדקו שאין סימונים כחולים בעיגול הפגיעה.`);
+  if (miss >= 3) bad.push(`${miss} יריות לא פגעו באויב (דיוק ${Math.round(acc * 100)}%). חכו לנעילה, רדו לגובה נמוך, ובדקו את חץ הרוח.`);
+  if (st.decoyHits) bad.push(`ירי על פיתיון (${st.decoyHits}). סמנו בתרמי לפני שתוקפים — פיתיון קר.`);
+  if (M.dmgTaken) bad.push('הרחפן נפגע. כשיש ירי נ״מ — טפסו לגובה; כשיש טיל באוויר — נוריות מיד.');
+  if (M.alerts) bad.push(`תצפיתנים שמעו את הרחפן ${M.alerts > 1 ? M.alerts + ' פעמים' : ''} והחמושים התחבאו. טוסו גבוה ליד אזורי מגורים.`);
+  for (const o of opt) if (!o.done && !o.id.startsWith('ch')) bad.push(`הזדמנות שפוספסה: ${o.text.replace(/^בונוס: /, '').replace(/^★ /, '')}.`);
+  if (M.win && M.total < 5000 && !M.holdWin && M.timeLeft / M.total < 0.1) bad.push('סיימתם ברגע האחרון — תכננו מסלול בין היעדים מראש.');
+  if (M.win && !st.civ && !st.ff) good.push('בלי פגיעה באזרחים ובכוחותינו.');
+  if (st.shots >= 3 && acc >= 0.8) good.push(`דיוק גבוה: ${Math.round(acc * 100)}%.`);
+  if (M.win && !M.dmgTaken) good.push('הרחפן חזר בלי שריטה.');
+  if (opt.length && optD === opt.length) good.push('כל יעדי הבונוס הושלמו.');
+  if (M.tw && obj('tw').done) good.push(`התמודדתם עם התפנית: ${TWIST_INFO[M.tw.id].name}.`);
+  return { sc, g, acc, bad: bad.slice(0, 5), good: good.slice(0, 4) };
+}
 function mainDrone() { return !M.drones || M.di === 0 ? { drone, loadout } : M.drones[0]; }
 function computeStars() {
   if (!M.win) return [false, false, false];
@@ -4428,14 +4664,20 @@ function showDebrief() {
   const rk1 = rankIdx(S.xp);
   save();
   $('hud').classList.add('hidden');
-  const CH = M.ch ? CHALLENGES[M.ch].text : '';
+  const CH = M.ch ? CHALLENGES[M.ch].text : '', P = perfGrade(r);
+  const xpOf = x => { const i = rankIdx(x), a = RANKS[i][0], b = RANKS[i + 1] ? RANKS[i + 1][0] : a + 1; return clamp((x - a) / (b - a), 0, 1); };
+  const xp1 = xpOf(S.xp), xp0 = rk1 > rk0 ? 0 : xpOf(S.xp - r.xp - newAch.length * ACH_XP), nxR = RANKS[rk1 + 1];
   const starRows = [['השלמת המשימה', r.stars[0]], ['בלי פגיעה באזרחים ובכוחותינו', r.stars[1]], ['אתגר: ' + CH, r.stars[2]]]
     .map(([t, ok]) => `<div style="color:${ok ? 'var(--gold)' : 'var(--dim)'}">${ok ? '★' : '☆'} ${esc(t)}</div>`).join('');
   showScreen(`<div class="wrap" style="max-width:560px"><div class="card" style="margin-top:5vh">
     <h2 class="${M.win ? 'pos' : 'neg'}" style="margin:0">${M.win ? '✔ המשימה הושלמה' : '✖ המשימה נכשלה'}</h2>
     ${!M.win ? `<p style="margin:2px 0">${esc(M.reason)}</p>` : ''}
     <p class="note">מבצע ׳${esc(M.card.name)}׳ · ${MTYPES[M.type].name} · ${M.Df.name}${M.mods.length ? ' · ' + M.mods.map(k => MODS[k].name).join(', ') : ''}${M.tw ? ' · תפנית: ' + TWIST_INFO[M.tw.id].name : ''}</p>
-    <div style="font-size:34px;letter-spacing:6px;color:var(--gold);text-align:center;line-height:1.1">${starsTxt(r.sn)}</div>
+    <div class="dhead" style="margin:8px 0"><div><div class="grade ${P.g}">${P.g}</div><div class="note" style="text-align:center">ציון ${P.sc}/100</div></div>
+      <div><div style="font-size:30px;letter-spacing:5px;color:var(--gold);line-height:1.1">${starsTxt(r.sn)}</div>
+        <div class="note" style="margin:6px 0 3px">${rankOf(S.xp)} · +${r.xp + newAch.length * ACH_XP} ניסיון${nxR ? ` · עוד ${(nxR[0] - S.xp).toLocaleString('en-US')} ל״${nxR[1]}״` : ''}</div>
+        <div class="xpbar"><b id="xpb" style="width:${Math.round(xp0 * 100)}%" data-w="${Math.round(xp1 * 100)}"></b></div>
+        <div class="note" style="margin-top:4px">דיוק: ${M.stats.shots ? Math.round(P.acc * 100) + '%' : '—'} · זמן: ${mmss(M.t)}${M.stats.kills ? ` · חוסלו: ${M.stats.kills}` : ''}</div></div></div>
     <div style="font-size:13.5px;display:flex;flex-direction:column;gap:2px;margin:4px 0 2px">${starRows}</div>
     ${M.card.camp && M.win && r.sn > prevStars && prevStars ? `<p class="pos" style="margin:2px 0;font-weight:700">שיא חדש לשלב: ${starsTxt(r.sn)}</p>` : ''}
     <table class="res">${r.lines.map(([t, v]) => `<tr><td>${esc(t)}</td><td class="${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}">${v > 0 ? '+' : ''}${fmtMoney(v)}</td></tr>`).join('')}
@@ -4449,12 +4691,14 @@ function showDebrief() {
     ${ivGain ? `<p class="note" style="margin:3px 0">מודיעין על הרשת של ׳${nemOf(z).name}׳: <b style="color:var(--acc)">+${ivGain}</b> (${INTEL_PIECES.slice(ivBefore, ivBefore + ivGain).join(', ')}) — ${S.intel[z]}/${INTEL_PIECES.length}${S.intel[z] >= INTEL_PIECES.length ? ' · <b style="color:var(--bad)">משימת ״ראש הרשת״ נפתחה!</b>' : ''}</p>` : ''}
     <p class="note" style="margin:3px 0">לחץ בינלאומי: ${Math.round(S.pressure)}% <b class="${pD > 0 ? 'neg' : 'pos'}">(${pD > 0 ? '+' : ''}${pD})</b>${pressureLvl() === 2 ? ' — פצצות ותקיפות מטוס אסורות' : pressureLvl() ? ' — תקיפות מטוס אסורות' : ''}</p>
     ${newAch.map(a => `<p style="margin:4px 0;font-weight:700;color:var(--gold)">${a.icon} הישג חדש: ${a.name} <small class="note">— ${a.desc}</small></p>`).join('')}
+    ${P.good.length || P.bad.length ? `<div class="sec">תחקיר</div><div class="tips">${P.good.map(t => `<div class="ok">✔ ${esc(t)}</div>`).join('')}${P.bad.map(t => `<div>▲ ${esc(t)}</div>`).join('')}</div>` : ''}
     ${(M.bda || []).length ? `<div class="sec">הערכת נזק — לפני ואחרי</div><div style="display:flex;flex-direction:column;gap:8px">${M.bda.map((B, i) => `<div><div class="note" style="margin-bottom:3px">יעד ${i + 1}: ${B.name} — <b class="${B.dead ? 'pos' : 'neg'}">${B.dead ? 'הושמד' : 'לא הושמד'}</b></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${[['לפני', B.before], ['אחרי', B.after]].map(([l, src]) => `<div style="position:relative">${src ? `<img src="${src}" alt="${l}" style="width:100%;aspect-ratio:1;border-radius:8px;border:1px solid var(--line2);display:block;filter:grayscale(.35) contrast(1.1)">` : ''}<span class="tag" style="position:absolute;top:5px;right:5px">${l}</span></div>`).join('')}</div></div>`).join('')}</div>` : ''}
     ${M.newRegions && M.newRegions.length ? `<p class="pos" style="font-weight:700">נפתח אזור חדש: ${M.newRegions.map(r => ZONES[r].name).join(', ')}!</p>` : ''}
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" style="flex:1" onclick="UI.toBase()">חזרה לבסיס</button>${M.src && (!M.win || M.src.camp) ? `<button class="btn" onclick="UI.retry()">${M.win ? 'שוב, לשיפור כוכבים' : 'ניסיון חוזר'}</button>` : ''}${rk1 > rk0 ? '<button class="btn" onclick="UI.toPilot()">יכולות</button>' : ''}</div>
   </div></div>`);
   if (newAch.length) setTimeout(() => SFX.buy(), 400);
+  setTimeout(() => { const b = $('xpb'); if (b) b.style.width = b.dataset.w + '%'; }, 120);
 }
 UI.toBase = () => { demoInit(); showBase('missions'); };
 UI.toPilot = () => { demoInit(); showBase('pilot'); };
@@ -4510,6 +4754,10 @@ UI.help = () => showModal(`<button class="x" onclick="closeModal()" aria-label="
   <li><b>נחיל FPV</b> — ארבעה רחפנים שננעלים על מטרות שונות. <b>טיל ״להבים״</b> — פוגע רק במטרה הנעולה, בלי פיצוץ. <b>פצצת דאייה</b> — לא מאבדת דיוק בגובה רב.</li>
   <li><b>רימון עשן</b> — מסתיר את הכוחות שלנו מהאויב. <b>זיקוק תאורה</b> — מאיר בלילה. <b>רחפן פיתיון</b> — מושך את הנ״מ וטילי הכתף.</li>
   <li>תחמושת משוטטת עוברת לרגע למצלמת FPV מתוך הטיל (אפשר לכבות בהגדרות). הקשה על ״תרמי״ מחליפה: לבן חם ← שחור חם ← צבעוני ← כבוי.</li></ul>
+  <h3>קושי, דירוג ופתיחת ציוד</h3><ul>
+  <li>הקושי משנה את אופי המשימה, לא רק את כמות האויבים: מ״קשה״ האויב מגיב לפיצוצים ומתפזר, חלק מעיגולי המודיעין שגויים ומתעדכנים באיחור, והעזרים נעלמים. ב״קשה מאוד״ ומעלה הדרג המדיני עוצר את המבצע אחרי כמה נפגעים אזרחיים. בתדריך מופיעה הרשימה המלאה.</li>
+  <li>בסוף כל משימה מקבלים ציון (S עד D) לפי כוכבים, דיוק, נזק לרחפן, יעדי בונוס וזמן — ותחקיר עם מה שעבד ומה כדאי לשפר.</li>
+  <li>רחפנים, חימוש וחיישנים מתקדמים נפתחים לפי דרגה. המבצע היומי נפתח אחרי 3 הצלחות, וההישרדות בדרגה ״מפעיל בכיר״.</li></ul>
   <h3>משימות מיוחדות</h3><ul>
   <li><b>דפוסי חיים</b>: רק אחד מהחשודים הוא המפקד. הוא מלווה בשני שומרי ראש עם אקדחים, ומדבר בטלפון כשהמודיעין מודיע על שיחה. פגיעה בחף מפשע — כישלון.</li>
   <li><b>״הקש בגג״</b>: ירי אזהרה ליד הבית, סימון הבית כדי לספור מי בפנים, ורק כשאין אזרחים — תקיפה.</li>
@@ -4549,7 +4797,7 @@ function showHUD() {
   $('flareN').textContent = drone.flares; $('airN').textContent = S.air; $('airBtn').classList.toggle('dis', S.air <= 0);
   $('swapBtn').classList.toggle('hidden', !M.drones);
   $('laserBtn').classList.toggle('hidden', !upv('laser')); $('laserBtn').classList.remove('on'); $('hurryBtn').classList.add('hidden');
-  $('altBtn').textContent = 'גובה: נמוך'; $('altBtn').classList.remove('on'); $('orbitBtn').classList.remove('on'); $('banner').classList.add('hidden');
+  setLbl('altBtn', 'גובה: נמוך'); $('altBtn').classList.remove('on'); $('orbitBtn').classList.remove('on'); $('banner').classList.add('hidden');
   renderObjs(); buildWeapRow(); lastTimerTxt = '';
 }
 function renderObjs() {
@@ -4558,13 +4806,13 @@ function renderObjs() {
   $('objBox').innerHTML = `<h4>מבצע ׳${esc(M.card.name)}׳ — ${MTYPES[M.type].name} (${M.Df.name})</h4>` +
     vis.map(o => `<div class="o${o.done ? ' done' : ''}${o.fail ? ' fail' : ''}${o.opt ? ' opt' : ''}">${esc(o.text)}</div>`).join('');
   const req = vis.filter(o => !o.opt);
-  $('objBtn').textContent = `יעדים ${req.filter(o => o.done).length}/${req.length}`;
+  setLbl('objBtn', `יעדים ${req.filter(o => o.done).length}/${req.length}`);
 }
 function buildWeapRow() {
   const row = $('weapRow'); row.innerHTML = '';
   loadout.forEach((s, i) => {
     const b = document.createElement('button'); b.className = 'hb wb';
-    b.innerHTML = `<span>${WEAPONS[s.w].short}</span><small>${s.n}</small>`;
+    b.innerHTML = `${weaponMini(s.w)}<span>${WEAPONS[s.w].short}</span><small>${s.n}</small>`;
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); selW = i; updWeapRow(); SFX.click(); });
     row.appendChild(b);
   });
@@ -4580,7 +4828,7 @@ function hudTick() {
   $('flareBtn').classList.toggle('alert', emiss.length > 0);
   const moving = squads.some(q => q.state === 'move' && squadLead(q)), hb = $('hurryBtn');
   hb.classList.toggle('hidden', !moving);
-  if (moving) { const hs = squads.some(q => q.hurry > 0), txt = hs ? 'רצים!' : M.hurryCd > 0 ? `זרזו (${Math.ceil(M.hurryCd)})` : 'זרזו את הכוח'; if (hb.textContent !== txt) hb.textContent = txt; hb.classList.toggle('on', hs); hb.classList.toggle('dis', !hs && M.hurryCd > 0); }
+  if (moving) { const hs = squads.some(q => q.hurry > 0), txt = hs ? 'רצים!' : M.hurryCd > 0 ? `זרזו (${Math.ceil(M.hurryCd)})` : 'זרזו את הכוח'; setLbl('hurryBtn', txt); hb.classList.toggle('on', hs); hb.classList.toggle('dis', !hs && M.hurryCd > 0); }
 }
 function radio(text, cls, voice) {
   const box = $('msgs'), now = performance.now();
@@ -4596,7 +4844,14 @@ function radio(text, cls, voice) {
 function hq(text, cls, voice) { radio('מגדלור: ' + text, cls || 'hq', voice); }
 function sop(text, cls, voice) { radio('עין: ' + text, cls || 'sop', voice); }
 const TH_PALS = ['wh', 'bh', 'iron'], TH_PAL_TXT = { wh: 'לבן חם', bh: 'שחור חם', iron: 'צבעוני' };
-function thLabel() { $('thBtn').textContent = thermal ? 'תרמי: ' + TH_PAL_TXT[SET.thPal || 'wh'] : 'תרמי'; $('thBtn').classList.toggle('on', thermal); }
+function thLabel() { setLbl('thBtn', thermal ? 'תרמי: ' + TH_PAL_TXT[SET.thPal || 'wh'] : 'תרמי'); $('thBtn').classList.toggle('on', thermal); }
+/* כפתורי HUD: אייקון + תווית */
+function setLbl(id, t) { const b = $(id), l = b && b.querySelector('.lbl'); if (!l) { if (b) b.textContent = t; return; } if (l.textContent !== t) l.textContent = t; }
+function hudIcons() {
+  for (const [id, k] of [['thBtn', 'th'], ['markBtn', 'mark'], ['laserBtn', 'laser'], ['flareBtn', 'flare'], ['altBtn', 'alt'], ['orbitBtn', 'orbit'], ['airBtn', 'air'], ['swapBtn', 'swap'], ['hurryBtn', 'hurry'], ['objBtn', 'obj']]) {
+    const b = $(id); if (!b || b.querySelector('.ico')) continue; b.innerHTML = ICONS[k] + `<span class="lbl">${b.innerHTML}</span>`;
+  }
+}
 function toggleThermal() { // הקשה: כבוי ← לבן חם ← שחור חם ← צבעוני ← כבוי
   if (!upv('thermal')) { radio('אין מצלמה תרמית — אפשר לקנות בחנות', 'warn'); return; }
   const i = TH_PALS.indexOf(SET.thPal || 'wh');
@@ -4605,7 +4860,7 @@ function toggleThermal() { // הקשה: כבוי ← לבן חם ← שחור ח
 }
 function toggleAlt() {
   if (!drone || drone.down) return;
-  drone.altHigh = !drone.altHigh; $('altBtn').textContent = drone.altHigh ? 'גובה: רב' : 'גובה: נמוך'; $('altBtn').classList.toggle('on', drone.altHigh);
+  drone.altHigh = !drone.altHigh; setLbl('altBtn', drone.altHigh ? 'גובה: רב' : 'גובה: נמוך'); $('altBtn').classList.toggle('on', drone.altHigh);
   radio(drone.altHigh ? 'מטפסים לגובה רב — מחוץ לטווח מקלעי נ״מ, אבל התמונה רחוקה יותר' : 'יורדים לגובה נמוך — תמונה חדה וירי מדויק יותר'); SFX.click();
 }
 function toggleLaser() {
@@ -4632,6 +4887,7 @@ function toggleOrbit() {
 
 /* ---------- קלט ---------- */
 function bindInput() {
+  hudIcons();
   const on = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); auInit(); if (!M || M.over || paused) { if (id === 'pauseBtn') fn(); return; } fn(); });
   on('pauseBtn', UI.pause);
   on('objBtn', () => $('objBox').classList.toggle('hidden'));
