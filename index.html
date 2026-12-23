@@ -137,7 +137,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(94,245,154,0)}50%{box-shadow:0 0 0 4px rgba(94,245,154,.18)}}
-.screen>.wrap{animation:fadeUp .32s ease both}.sheet{animation:fadeUp .26s ease both}.sheet.na{animation:none}.msg{animation:slideIn .25s ease both}
+.screen>.wrap{animation:fadeUp .32s ease both}.sheet{animation:fadeUp .26s ease both}.sheet.na,.screen.na>.wrap{animation:none}
+.scats{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px;padding-bottom:2px;position:sticky;top:-14px;z-index:2;background:linear-gradient(180deg,rgba(5,9,7,.96),rgba(5,9,7,.85));padding-top:6px}
+.scat{padding:8px 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);font-weight:700;font-size:13.5px;color:var(--dim);white-space:nowrap;display:flex;gap:6px;align-items:center}
+@media (max-width:560px){.grid.wgrid,.grid.ugrid{grid-template-columns:1fr 1fr;gap:8px}.wgrid .dsc,.ugrid .dsc{display:none}.wgrid .card.img>.cb,.ugrid .card.img>.cb{padding:8px 9px 10px;gap:5px}.wgrid h3,.ugrid h3{font-size:13.5px}.wgrid .row,.ugrid .row{flex-wrap:wrap}.wgrid .tags,.ugrid .tags{display:none}}
+.scat.on{color:#062012;background:var(--acc);border-color:var(--acc)}.scat small{font-weight:600;opacity:.75}.msg{animation:slideIn .25s ease both}
 .card{transition:border-color .15s,transform .15s,box-shadow .15s}.card.click:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .art{position:relative;aspect-ratio:200/120;border-radius:10px;overflow:hidden;border:1px solid var(--line2);background:#060907}
 .art svg{width:100%;height:100%;display:block}
@@ -4294,7 +4298,7 @@ function drawMini() {
    ===================================================================== */
 const UI = {};
 function showScreen(html, keepScroll) {
-  const s = $('screen'), y = s.scrollTop; s.innerHTML = html; s.classList.remove('hidden'); s.scrollTop = keepScroll ? y : 0;
+  const s = $('screen'), y = s.scrollTop; s.classList.toggle('na', !!keepScroll); s.innerHTML = html; s.classList.remove('hidden'); s.scrollTop = keepScroll ? y : 0;
 }
 function hideScreen() { $('screen').classList.add('hidden'); }
 function showModal(html, keepScroll) {
@@ -4483,24 +4487,28 @@ function shopHTML() {
   const clsTxt = ['', 'כל רחפן', 'מ״בז״ ומעלה', 'מ״עיט״ ומעלה'];
   const ammo = WORDER.filter(k => !WEAPONS[k].free).map(k => {
     const W = WEAPONS[k], lk = ri < (W.rank || 0), pr = priceOf(W.price);
-    return `<div class="card img"><div class="art">${weaponArt(k)}<span class="badge l ${S.ammo[k] ? 'y' : ''}">במלאי: ${S.ammo[k] || 0}</span>${lk ? `<div class="lockov"><b>🔒</b>נפתח בדרגה ״${rankName(W.rank)}״</div>` : ''}</div><div class="cb"><h3>${W.name}</h3><p>${W.desc}</p>
+    return `<div class="card img"><div class="art">${weaponArt(k)}<span class="badge l ${S.ammo[k] ? 'y' : ''}">במלאי: ${S.ammo[k] || 0}</span>${lk ? `<div class="lockov"><b>🔒</b>נפתח בדרגה ״${rankName(W.rank)}״</div>` : ''}</div><div class="cb"><h3>${W.name}</h3><p class="dsc">${W.desc}</p>
       <div class="pc"><div class="pro">＋ ${W.pro}</div><div class="con">－ ${W.con}</div></div>
       <div class="tags"><span class="tag ${cls < W.cls ? 'w' : ''}">${clsTxt[W.cls]}</span><span class="tag">${kgTxt(W.wt * W.step)} ק״ג${W.step > 1 ? ` ל־${W.step}` : ''}</span></div>
       <div class="row"><span class="price">${fmtMoney(pr)} ל־${W.pack}</span>${lk ? `<span class="tag w">דרגה ${W.rank + 1}</span>` : `<button class="btn sm pri" ${m < pr ? 'disabled' : ''} onclick="UI.buyAmmo('${k}')">קנייה</button>`}</div></div></div>`;
-  }).join('') + `<div class="card img"><div class="art">${weaponArt('air')}<span class="badge l ${S.air ? 'y' : ''}">במלאי: ${S.air}</span></div><div class="cb"><h3>תקיפת מטוס</h3><p>מטוס קרב מטיל פצצה כבדה על נקודת הכוונת, 7 שניות אחרי הקריאה. הרס גדול — היזהרו מכוחות קרובים.</p>
+  }).join('') + `<div class="card img"><div class="art">${weaponArt('air')}<span class="badge l ${S.air ? 'y' : ''}">במלאי: ${S.air}</span></div><div class="cb"><h3>תקיפת מטוס</h3><p class="dsc">מטוס קרב מטיל פצצה כבדה על נקודת הכוונת, 7 שניות אחרי הקריאה. הרס גדול — היזהרו מכוחות קרובים.</p>
       <div class="row"><span class="price">${fmtMoney(priceOf(AIRSTRIKE_PRICE))}</span><button class="btn sm pri" ${m < priceOf(AIRSTRIKE_PRICE) ? 'disabled' : ''} onclick="UI.buyAir()">קנייה</button></div></div></div>`;
   const upCard = u => {
     const lv = S.up[u.id] || 0, nx = u.levels[lv + 1], lk = ri < (u.rank || 0);
-    return `<div class="card img"><div class="art">${upgradeArt(u.id)}${lk ? `<div class="lockov"><b>🔒</b>נפתח בדרגה ״${rankName(u.rank)}״</div>` : ''}</div><div class="cb"><h3>${u.name}</h3><p>${u.desc}</p>
+    return `<div class="card img"><div class="art">${upgradeArt(u.id)}${lk ? `<div class="lockov"><b>🔒</b>נפתח בדרגה ״${rankName(u.rank)}״</div>` : ''}</div><div class="cb"><h3>${u.name}</h3><p class="dsc">${u.desc}</p>
       <div class="row"><div class="lvl">${u.levels.slice(1).map((_, i) => `<i class="${i < lv ? 'f' : ''}"></i>`).join('')}</div><span class="note">${u.show(upv(u.id))}${nx ? ' ← ' + u.show(nx.v) : ''}</span></div>
       <div class="row">${nx ? `<span class="price">${fmtMoney(priceOf(nx.price))}</span>${lk ? '<span class="tag w">נעול</span>' : `<button class="btn sm pri" ${m < priceOf(nx.price) ? 'disabled' : ''} onclick="UI.buyUp('${u.id}')">${lv ? 'שדרוג' : 'קנייה'}</button>`}` : '<span class="tag g">רמה מרבית</span>'}</div></div></div>`;
   };
   return `${perk('haggle') ? `<p class="note" style="color:var(--acc)">קשרים ברכש: ${perk('haggle') * 10}% הנחה על הכול</p>` : ''}<p class="note">רחפנים, חימוש וחיישנים מתקדמים נפתחים לפי דרגה. הדרגה שלכם: <b style="color:var(--gold)">${rankOf(S.xp)}</b>.</p>
-    <div class="sec">רחפנים</div><div class="grid">${drones}</div>
-    <div class="sec">נשק ותחמושת</div><div class="grid wgrid">${ammo}</div>
-    <div class="sec">חיישנים ומצלמות</div><div class="grid ugrid">${UPGRADES.filter(u => u.cat === 'sensor').map(upCard).join('')}</div>
-    <div class="sec">תמיכה ועמידות</div><div class="grid ugrid">${UPGRADES.filter(u => u.cat === 'support').map(upCard).join('')}</div>`;
+    <div class="scats">${SHOP_CATS.map(([k, n, c]) => `<button class="scat ${SHOPC === k ? 'on' : ''}" onclick="UI.scat('${k}')">${n} <small>${c()}</small></button>`).join('')}</div>
+    ${SHOPC === 'drones' ? `<div class="grid">${drones}</div>` : SHOPC === 'ammo' ? `<div class="grid wgrid">${ammo}</div>`
+      : `<div class="grid ugrid">${UPGRADES.filter(u => u.cat === (SHOPC === 'sensor' ? 'sensor' : 'support')).map(upCard).join('')}</div>`}`;
 }
+/* קטגוריות בחנות: רואים רק קטגוריה אחת בכל פעם, בלי לגלול את כל החנות */
+let SHOPC = 'drones';
+const SHOP_CATS = [['drones', '✈ רחפנים', () => DORDER.filter(k => !S.drones[k]).length], ['ammo', '✸ חימוש', () => WORDER.filter(k => !WEAPONS[k].free).length + 1],
+  ['sensor', '◉ חיישנים', () => UPGRADES.filter(u => u.cat === 'sensor' && (S.up[u.id] || 0) < u.levels.length - 1).length], ['support', '⛨ תמיכה', () => UPGRADES.filter(u => u.cat === 'support' && (S.up[u.id] || 0) < u.levels.length - 1).length]];
+UI.scat = k => { SHOPC = k; SFX.click(); showBase('shop'); const sc = document.querySelector('.scats'); if (sc && $('screen').scrollTop > sc.offsetTop) $('screen').scrollTop = sc.offsetTop - 10; };
 function pay(price) { price = priceOf(price); if (S.money < price) return false; S.money -= price; SFX.buy(); save(); return true; }
 UI.buyDrone = (k, back) => { if (droneLocked(k)) return; if (pay(DRONES[k].price)) { S.drones[k] = 1; toast(`נקנה: ${DRONES[k].name}`); showBase(back || 'shop'); } };
 UI.buyAmmo = k => { const W = WEAPONS[k]; if (rankIdx(S.xp) < (W.rank || 0)) return; if (pay(W.price)) { S.ammo[k] = (S.ammo[k] || 0) + W.pack; toast(`נקנו ${W.pack} × ${W.name}`); showBase('shop'); } };
