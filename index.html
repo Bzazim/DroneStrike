@@ -398,7 +398,7 @@ const hasMod = k => !!(M && M.mods && M.mods.includes(k));
 const gpsOn = () => hasMod('gps') && !(drone && drone.D.fiber);
 /* לחץ בינלאומי: פגיעה באזרחים מעלה אותו, ומעליו הדרג המדיני מגביל נשק */
 const pressureLvl = () => S && S.pressure >= 65 ? 2 : S && S.pressure >= 35 ? 1 : 0;
-const heavyBanned = () => hasMod('restrict') || pressureLvl() >= 2;
+const heavyBanned = () => hasMod('restrict') || (pressureLvl() >= 2 && !(M && M.type === 'fortress')); // במתקן התת־קרקעי חייבים פצצה חודרת
 const airBanned = () => heavyBanned() || pressureLvl() >= 1;
 
 /* ---------- תפניות באמצע משימה ---------- */
@@ -4518,7 +4518,7 @@ UI.reroll = () => { S.boards[S.region] = null; ensureBoard(); save(); SFX.click(
 
 /* ---------- תדריך ---------- */
 let BR = null;
-const restricted = card => !!(card && (card.mods || []).includes('restrict')) || pressureLvl() >= 2;
+const restricted = card => !!(card && (card.mods || []).includes('restrict')) || (pressureLvl() >= 2 && !(card && card.type === 'fortress'));
 const compatible = (did, card) => WORDER.filter(k => WEAPONS[k].cls <= DRONES[did].cls && !(restricted(card) && HEAVY.includes(k)));
 const kgTxt = v => (Math.round(v * 10) / 10).toLocaleString('en-US');
 const loadKg = L => Object.entries(L).reduce((a, [k, n]) => a + n * WEAPONS[k].wt, 0);
@@ -4561,6 +4561,7 @@ function briefLoadUpd() { // עדכון במקום: רק השורות, המשק�
   r.innerHTML = briefRows(); $('brKg').textContent = kgTxt(used);
   const f = $('brBar'); f.style.width = Math.min(100, used / pay * 100) + '%'; f.style.background = used / pay > 0.9 ? 'var(--warn)' : 'var(--acc2)';
   $('brGo').disabled = used < 1;
+  if ($('brRec')) $('brRec').innerHTML = recHTML();
 }
 function renderBrief(keep) {
   const { card, diff } = BR, T = MTYPES[card.type], Df = DIFFS[diff], D = Object.assign({}, DRONES[BR.drone], { pay: payOf(BR.drone) }), used = loadKg(BR.load), night = card.tod === 'night';
@@ -4586,6 +4587,7 @@ function renderBrief(keep) {
     ${night && !upv('thermal') ? '<p class="note" style="color:var(--warn)">משימת לילה — בלי מצלמה תרמית כמעט לא רואים.</p>' : ''}
     ${Df.aa * ZONES[card.zone].aa >= 1.5 ? '<p class="note" style="color:var(--warn)">ייתכנו טילי כתף באזור — כשמופיעה התרעה, לוחצים על ״נוריות״.</p>' : ''}
     <p class="note">רמת הנ״מ תלויה באזור: בעזה לאויב כמעט אין אמצעים, בלבנון הרבה, ובתימן ובאיראן בינוני.</p>
+    <div id="brRec">${recHTML()}</div>
     <div class="sec">רחפן — ${D.name} <small class="note">${D.type}</small></div><div class="dthumbs">${drones}</div>
     <div class="sec">חימוש — משקל <span id="brKg">${kgTxt(used)}</span>/${D.pay} ק״ג</div>
     <div style="height:8px;border-radius:4px;background:#1b2822;overflow:hidden;margin-bottom:6px"><div id="brBar" style="height:100%;transition:width .25s ease,background .25s;width:${Math.min(100, used / D.pay * 100)}%;background:${used / D.pay > 0.9 ? 'var(--warn)' : 'var(--acc2)'}"></div></div><div id="brRows">${rows}</div>
@@ -4601,6 +4603,60 @@ UI.briefBoss = () => {
   BR = { fixed: true, card, diff: card.diff, drone: did, load: defaultLoad(did, card) }; renderBrief(false);
 };
 UI.setDiff = i => { BR.diff = i; renderBrief(true); };
+/* ---------- המלצת חמ״ל לחימוש: לפי סוג המשימה, האזור והתנאים ---------- */
+// לכל סוג: [נשק, כמות מומלצת, למה]
+const REC = {
+  strike: [['missile', 2, 'טנדרים ומשגרים'], ['bomb', 2, 'מחסנים ומבנים'], ['loiter', 1, 'מפקד שנמלט ברכב'], ['grenade', 8, 'חמושים ליד היעדים']],
+  cas: [['gun', 150, 'חמושים ליד הכוח — בלי לפגוע בו'], ['hmg50', 75, 'מארבים וטנדרים קלים'], ['smoke', 2, 'חיפוי על הכוח כשהוא תחת אש'], ['loiter', 1, 'טנדר חמוש שמגיע']],
+  rescue: [['gun', 150, 'שומרים ליד הבניין — בלי להרוס אותו'], ['blade', 1, 'פגיעה מדויקת ליד החטופים'], ['smoke', 2, 'חיפוי על כוח החילוץ'], ['grenade', 6, 'חמושים בשטח פתוח']],
+  recon: [['loiter', 1, 'השמדת הרכב ביעד הסופי'], ['missile', 1, 'גיבוי לרכב המטרה']],
+  convoy: [['missile', 3, 'משאיות וטנדרים'], ['swarm', 1, 'כמה רכבים בבת אחת'], ['loiter', 2, 'רכבים בתנועה'], ['hmg50', 75, 'טנדרי ליווי']],
+  defend: [['hmg50', 100, 'חוליות שמסתערות על המוצב'], ['gun', 150, 'חמושים קרוב לכוחותינו'], ['swarm', 1, 'גל גדול'], ['grenade', 10, 'חוליות בשטח פתוח']],
+  launch: [['missile', 3, 'משגרים'], ['loiter', 1, 'משגר שנחשף לרגע'], ['bomb', 1, 'כמה משגרים קרובים']],
+  pol: [['blade', 1, 'חיסול מדויק — בלי לפגוע בחשודים חפים מפשע'], ['gun', 100, 'שומרי הראש'], ['grenade', 4, 'גיבוי']],
+  knock: [['grenade', 4, 'ירי אזהרה ליד הבית'], ['missile', 2, 'השמדת הבית אחרי הפינוי'], ['bomb', 1, 'הבית קורס בפגיעה אחת']],
+  tunnels: [['bunker', 2, 'חודרת לפירים'], ['missile', 2, 'פיר שנמצא'], ['gun', 100, 'חמושים שמגיחים']],
+  scoot: [['loiter', 2, 'נעילה על משגר בנסיעה'], ['missile', 2, 'משגר שעוצר לשגר'], ['swarm', 1, 'משגר והמלווים']],
+  smuggle: [['missile', 2, 'משאית הברחה'], ['loiter', 1, 'משאית בנסיעה'], ['blade', 1, 'בלי לפגוע במשאיות סמוכות']],
+  downed: [['hmg50', 100, 'חוליות שרצות לשרידים'], ['gun', 150, 'חמושים ליד צוות האיסוף'], ['smoke', 2, 'חיפוי על הצוות'], ['grenade', 8, 'חמושים בשטח פתוח']],
+  dual: [['missile', 3, 'יעדים מבוצרים'], ['loiter', 1, 'יעד בתנועה'], ['grenade', 8, 'שומרים']],
+  survival: [['hmg50', 150, 'גלים של חמושים'], ['swarm', 1, 'גל גדול'], ['gun', 150, 'חמושים קרוב למוצב'], ['smoke', 2, 'חיפוי']],
+  boats: [['hmg50', 100, 'סירות נפץ מהירות'], ['loiter', 2, 'נעילה על סירה'], ['gun', 150, 'סירות קרובות']],
+  fortress: [['bunker', 2, 'רק חודרת עוברת את הבטון'], ['bomb', 1, 'גיבוי לכניסה'], ['missile', 2, 'עמדות נ״מ']],
+  boss: [['bunker', 1, 'מפקדה מבוצרת'], ['missile', 3, 'הרכב המשוריין'], ['loiter', 1, 'ננעלת על הרכב בבריחה'], ['blade', 1, 'המפקד בשטח פתוח']],
+};
+function recFor(card, diff) {
+  let r = (REC[card.type] || REC.strike).map(([w, n, why]) => ({ w, n, why }));
+  const mods = card.mods || [], Z = ZONES[card.zone];
+  if (card.type === 'strike') { const K = REGION_KINDS[card.zone] || []; if (K.includes('shaft')) r.splice(2, 0, { w: 'bunker', n: 1, why: 'פירי מנהרה' }); if (K.includes('factory')) r.find(x => x.w === 'bomb').n = 3; }
+  if (restricted(card)) { r = r.filter(x => !HEAVY.includes(x.w)); if (!r.some(x => x.w === 'blade')) r.unshift({ w: 'blade', n: 1, why: 'אזור רגיש — פגיעה בלי נזק סביבתי' }); }
+  if (card.tod === 'night' && !upv('thermal')) r.push({ w: 'illum', n: 2, why: 'לילה בלי תרמי — מאיר את האזור' });
+  if (DIFFS[diff].aa * Z.aa >= 1.5) r.push({ w: 'decoyd', n: 1, why: 'הרבה נ״מ — מושך את האש' });
+  if (mods.includes('gps')) r.forEach(x => { if (x.w === 'loiter' || x.w === 'blade') x.why += ' (נעילה עלולה להתנתק בשיבוש)'; });
+  if (mods.includes('wind')) r.forEach(x => { if (x.w === 'grenade' || x.w === 'bomb') x.why += ' — שימו לב לחץ הרוח'; });
+  const seen = new Set(); return r.filter(x => !seen.has(x.w) && seen.add(x.w));
+}
+function recStatus(x) { // מה מצב הנשק המומלץ לרחפן ולמלאי הנוכחיים
+  const W = WEAPONS[x.w], inLoad = BR.load[x.w] || 0;
+  if (!compatible(BR.drone, BR.card).includes(x.w)) return W.cls > DRONES[BR.drone].cls ? { t: `דורש ${['', '', '״בז״', '״עיט״'][W.cls]} ומעלה`, c: 'w' } : { t: 'אסור במשימה', c: 'w' };
+  if (inLoad) return { t: `✔ טעון ${inLoad}`, c: 'g' };
+  if (weaponLocked(x.w)) return { t: `🔒 דרגה ${rankName(W.rank)}`, c: '' };
+  if (stockOf(x.w) <= 0) return { t: 'אין במלאי — בחנות', c: 'w' };
+  return { t: `במלאי ${stockOf(x.w) === Infinity ? '∞' : stockOf(x.w)}`, c: '' };
+}
+function recHTML() {
+  const r = recFor(BR.card, BR.diff), need = Math.max(...r.map(x => WEAPONS[x.w].cls)), D = DRONES[BR.drone];
+  return `<div class="sec">המלצת חמ״ל לחימוש</div><div class="card" style="padding:8px 10px;gap:6px">
+    ${r.map(x => { const st = recStatus(x); return `<div class="slotRow wr" style="border-bottom:1px dashed var(--line);padding:5px 0"><span class="wico">${weaponMini(x.w)}</span><div class="nm"><b style="font-size:13.5px">${WEAPONS[x.w].name}</b><small>${x.why}</small></div><span class="tag ${st.c}">${st.t}</span></div>`; }).join('')}
+    ${need > D.cls ? `<p class="note" style="color:var(--warn);margin:2px 0">חלק מההמלצות דורשות רחפן גדול יותר (${['', '', '״בז״', '״עיט״'][need]} ומעלה).</p>` : ''}
+    <button class="btn sm pri" onclick="UI.recLoad()" style="align-self:flex-start">טען חימוש מומלץ ⚡</button></div>`;
+}
+UI.recLoad = () => { // ממלאים לפי ההמלצה — במסגרת המלאי והמשקל — ואת השאר ברימונים
+  const L = {}, pay = payOf(BR.drone), c = compatible(BR.drone, BR.card); BR.load = L;
+  for (const x of recFor(BR.card, BR.diff)) { if (!c.includes(x.w)) continue; const W = WEAPONS[x.w]; let n = Math.min(x.n, stockOf(x.w)); n = Math.floor(n / W.step) * W.step; while (n > 0 && loadKg(L) + n * W.wt > pay + 1e-9) n -= W.step; if (n > 0) L[x.w] = n; }
+  if (c.includes('grenade')) { const n = Math.min(12, Math.floor(pay - loadKg(L))); if (n > 0) L.grenade = (L.grenade || 0) + n; }
+  SFX.buy(); toast('נטען החימוש המומלץ'); renderBrief(true);
+};
 UI.setDrone = k => { BR.drone = k; BR.load = defaultLoad(k, BR.card); renderBrief(true); };
 UI.load = (k, d) => { // d: 1 / -1 צעד אחד, 99 = כמה שנכנס
   const W = WEAPONS[k], n = BR.load[k] || 0;
